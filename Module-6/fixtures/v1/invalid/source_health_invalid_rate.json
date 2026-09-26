@@ -1,0 +1,10 @@
+{
+  "event_id": "sh-evt-001",
+  "source_id": "sensor-eo-ir-01",
+  "state": "HEALTHY",
+  "last_seen": "2026-09-23T06:00:01.000Z",
+  "frame_rate": -5.0,
+  "time_offset_ms": 12.4,
+  "drop_count": 0,
+  "reason": "Invalid negative frame rate"
+}

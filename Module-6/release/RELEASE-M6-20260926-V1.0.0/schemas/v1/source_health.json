@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/source_health.json",
+  "title": "SourceHealthPayload",
+  "description": "Payload produced by Module 1 describing the health, latency, and ingestion status of a data source.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "source_id",
+    "state",
+    "last_seen",
+    "frame_rate",
+    "time_offset_ms",
+    "drop_count",
+    "reason"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this health event."
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the data acquisition source."
+    },
+    "state": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Operational state of the source (e.g., 'HEALTHY', 'DEGRADED', 'OFFLINE')."
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the last frame or heartbeat was observed."
+    },
+    "frame_rate": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Current incoming frame rate in frames per second."
+    },
+    "time_offset_ms": {
+      "type": "number",
+      "description": "Clock skew or transmission latency offset in milliseconds."
+    },
+    "drop_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Cumulative or interval dropped frame count."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Diagnostic reason or status summary."
+    }
+  }
+}

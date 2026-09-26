@@ -1,0 +1,16 @@
+{
+  "event_id": "ue-evt-001",
+  "parent_frame_id": "sf-evt-001",
+  "model_id": "yolov8-marine-v2",
+  "model_hash": "sha256:d41d8cd98f00b204e9800998ecf8427e",
+  "class": "vessel",
+  "track_id": "trk-9921",
+  "confidence": 0.94,
+  "region": {
+    "x": 120,
+    "y": 340,
+    "width": 64,
+    "height": 48
+  },
+  "observed_at": "2026-09-23T06:00:00.120Z"
+}

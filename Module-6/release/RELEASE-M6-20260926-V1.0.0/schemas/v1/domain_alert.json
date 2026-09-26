@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/domain_alert.json",
+  "title": "DomainAlertPayload",
+  "description": "Payload produced by Module 3 fusing local unit events into an explainable domain risk alert.",
+  "type": "object",
+  "required": [
+    "alert_id",
+    "supporting_event_ids",
+    "risk_level",
+    "confidence",
+    "explanation",
+    "missing_evidence",
+    "valid_until"
+  ],
+  "properties": {
+    "alert_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this domain alert."
+    },
+    "supporting_event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "List of UnitEvent or SourceFrame IDs that justify this alert."
+    },
+    "risk_level": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Risk categorization (e.g. 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL')."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Fusion confidence score between 0.0 and 1.0."
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-interpretable explanation of why the risk was triggered."
+    },
+    "missing_evidence": {
+      "type": ["array", "string", "object"],
+      "description": "Documentation of gaps, missing sensor feeds, or unverified context."
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Expiration timestamp for the validity of this alert."
+    }
+  }
+}

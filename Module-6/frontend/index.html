@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA — Operations Overview</title>
+  <meta name="description" content="NEXORA — Unified Operations Intelligence. Enterprise monitoring dashboard for Module 6 Integration Bus, Deployment, and Assurance.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app-container">
+
+    <!-- A. LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Sidebar Navigation">
+      <div class="sidebar-header">
+        <div class="brand-symbol" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">NEXORA</span>
+          <span class="brand-subtitle">OPS INTELLIGENCE</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link active" data-view="overview" id="nav-overview" role="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Overview
+        </a>
+        <a class="nav-link" data-view="activity" id="nav-activity" role="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          Live Activity
+        </a>
+        <a class="nav-link" data-view="health" id="nav-health" role="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+          </svg>
+          System Health
+        </a>
+        <a class="nav-link" data-view="registry" id="nav-registry" role="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="3" x2="6" y2="15"></line>
+            <circle cx="18" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <path d="M18 9a9 9 0 0 1-9 9"></path>
+          </svg>
+          Message Registry
+        </a>
+        <a class="nav-link" data-view="audit" id="nav-audit" role="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Audit & Assurance
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="footer-meta">Air-Gapped Prototype</span>
+        <span class="footer-badge">Frozen Contracts v1.0</span>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+      <!-- B. TOP NAVIGATION BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-header-title">Operations Overview</h1>
+          <span class="env-tag">AIR-GAPPED PS-1</span>
+        </div>
+
+        <div class="topbar-right">
+          <div id="system-connection-badge" class="status-pill status-neutral">
+            <span class="status-dot"></span>BACKEND NOT CONNECTED
+          </div>
+
+          <button id="theme-toggle-btn" class="theme-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button id="demo-toggle-btn" class="demo-toggle-btn" title="Toggle Synthetic Demonstration Traffic">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Run Demo Mode
+          </button>
+
+          <div class="operator-badge" title="Authenticated Operator Identity">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            OP-01
+          </div>
+        </div>
+      </header>
+
+      <!-- DEMO MODE BANNER -->
+      <div id="demo-banner" class="demo-banner">
+        <span><strong>[DEMO MODE ACTIVE]</strong> Displaying synthetic test records compliant with Version 1 frozen schemas. Real system backend is not connected.</span>
+        <span>SYNTHETIC TELEMETRY</span>
+      </div>
+
+      <!-- MAIN SCROLLABLE CONTENT -->
+      <main class="view-container">
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-section active">
+
+          <!-- C. SYSTEM OVERVIEW (Top 4 Metrics) -->
+          <div class="overview-grid">
+            <div class="summary-card">
+              <span class="summary-label">Overall System Status</span>
+              <span class="summary-value" id="metric-system-status">Not Connected</span>
+              <div class="summary-foot">
+                <span id="metric-system-sub">Backend listener offline</span>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <span class="summary-label">Healthy Modules</span>
+              <span class="summary-value" id="metric-healthy-modules">0 / 6</span>
+              <div class="summary-foot">
+                <span id="metric-healthy-sub">No confirmed heartbeats</span>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <span class="summary-label">Active Services</span>
+              <span class="summary-value" id="metric-active-services">Unavailable</span>
+              <div class="summary-foot">
+                <span>NATS JetStream Standalone</span>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <span class="summary-label">Recent Events</span>
+              <span class="summary-value" id="metric-recent-events">0 Ingested</span>
+              <div class="summary-foot">
+                <span>Passive listener window</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- F. OPERATIONAL PIPELINE -->
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">Operational Pipeline</h2>
+              <span class="section-desc">Inter-module sequential dataflow across hierarchical tiers</span>
+            </div>
+          </div>
+
+          <div class="pipeline-card">
+            <div class="pipeline-diagram">
+              <div class="pipeline-step" id="pipe-step-1">
+                <span class="step-num">M1</span>
+                <span class="step-title">Trusted Ingestion</span>
+                <div id="pipe-badge-1" class="status-pill status-neutral"><span class="status-dot"></span>Not Connected</div>
+              </div>
+
+              <span class="pipeline-arrow">&rarr;</span>
+
+              <div class="pipeline-step" id="pipe-step-2">
+                <span class="step-num">M2</span>
+                <span class="step-title">Unit Event Production</span>
+                <div id="pipe-badge-2" class="status-pill status-neutral"><span class="status-dot"></span>Not Connected</div>
+              </div>
+
+              <span class="pipeline-arrow">&rarr;</span>
+
+              <div class="pipeline-step" id="pipe-step-3">
+                <span class="step-num">M3</span>
+                <span class="step-title">Domain Fusion</span>
+                <div id="pipe-badge-3" class="status-pill status-neutral"><span class="status-dot"></span>Not Connected</div>
+              </div>
+
+              <span class="pipeline-arrow">&rarr;</span>
+
+              <div class="pipeline-step" id="pipe-step-4">
+                <span class="step-num">M4</span>
+                <span class="step-title">Central Recommendation</span>
+                <div id="pipe-badge-4" class="status-pill status-neutral"><span class="status-dot"></span>Not Connected</div>
+              </div>
+
+              <span class="pipeline-arrow">&rarr;</span>
+
+              <div class="pipeline-step" id="pipe-step-5">
+                <span class="step-num">M5</span>
+                <span class="step-title">Operational Picture</span>
+                <div id="pipe-badge-5" class="status-pill status-neutral"><span class="status-dot"></span>Not Connected</div>
+              </div>
+            </div>
+
+            <div class="infrastructure-bar">
+              <div>
+                <span class="infra-title">Module 6: Shared Integration & Assurance Infrastructure</span>
+                <p class="infra-desc">NATS JetStream Bus | Strict Schema Validation | Central Health Aggregator</p>
+              </div>
+              <div id="pipe-bus-status" class="status-pill status-neutral"><span class="status-dot"></span>Not Connected</div>
+            </div>
+          </div>
+
+          <!-- D. MODULE HEALTH (6 Compact Cards) -->
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">Module Health</h2>
+              <span class="section-desc">Real-time status and heartbeats across all six system modules</span>
+            </div>
+          </div>
+
+          <div class="module-grid" id="overview-module-grid"></div>
+
+          <!-- G. RECENT ALERTS -->
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">Recent Alerts</h2>
+              <span class="section-desc">Domain risk alerts and security policy warnings</span>
+            </div>
+          </div>
+
+          <div class="data-panel">
+            <div class="panel-header">
+              <span class="panel-title">Active Alert Ledger</span>
+            </div>
+            <div class="table-responsive">
+              <table class="enterprise-table">
+                <thead>
+                  <tr>
+                    <th>Alert ID</th>
+                    <th>Source</th>
+                    <th>Risk Severity</th>
+                    <th>Explanation</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-alerts-body">
+                  <tr>
+                    <td colspan="5">
+                      <div class="empty-box">
+                        <span class="empty-title">No active alerts.</span>
+                        <span class="empty-desc">Zero security alerts, perimeter breaches, or risk anomalies reported in current observation window.</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- VIEW 2: LIVE ACTIVITY -->
+        <section id="view-activity" class="view-section">
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">Live Activity Feed</h2>
+              <span class="section-desc">Stream of contract-validated operational messages on NATS JetStream</span>
+            </div>
+          </div>
+
+          <div class="data-panel">
+            <div class="panel-header">
+              <span class="panel-title">Recent Event Log</span>
+              <button id="clear-activity-btn" class="demo-toggle-btn" style="padding: 2px 8px;">Clear View</button>
+            </div>
+            <div class="table-responsive">
+              <table class="enterprise-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Event Type</th>
+                    <th>Source Module</th>
+                    <th>Message ID</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="activity-table-body">
+                  <tr>
+                    <td colspan="6">
+                      <div class="empty-box">
+                        <span class="empty-title">No live events in current window.</span>
+                        <span class="empty-desc">Connect backend API or engage Demo Mode to observe live activity on NATS JetStream.</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SYSTEM HEALTH -->
+        <section id="view-health" class="view-section">
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">System Health</h2>
+              <span class="section-desc">Subsystem status, telemetry, and heartbeat monitoring</span>
+            </div>
+          </div>
+
+          <div class="module-grid" id="full-health-grid"></div>
+        </section>
+
+        <!-- VIEW 4: MESSAGE REGISTRY -->
+        <section id="view-registry" class="view-section">
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">Message Registry</h2>
+              <span class="section-desc">Authoritative catalog of nine frozen Version 1 message contracts (schemas/registry.json)</span>
+            </div>
+          </div>
+
+          <div class="data-panel">
+            <div class="panel-header">
+              <span class="panel-title">Registered Message Contracts</span>
+            </div>
+            <div class="table-responsive">
+              <table class="enterprise-table">
+                <thead>
+                  <tr>
+                    <th>NATS Subject</th>
+                    <th>Message Type</th>
+                    <th>Producer</th>
+                    <th>Authorized Consumers</th>
+                    <th>Schema Contract Path</th>
+                  </tr>
+                </thead>
+                <tbody id="registry-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: AUDIT & ASSURANCE -->
+        <section id="view-audit" class="view-section">
+          <div class="section-title-row">
+            <div>
+              <h2 class="section-heading">Audit & Assurance</h2>
+              <span class="section-desc">Cryptographic provenance, contract validation results, and assurance ledger</span>
+            </div>
+          </div>
+
+          <div class="overview-grid" style="margin-bottom: var(--space-xl);">
+            <div class="summary-card">
+              <span class="summary-label">Release ID</span>
+              <span class="summary-value mono" style="font-size: 15px;">RELEASE-M6-V1.0</span>
+              <div class="summary-foot"><span>Cryptographically Signed</span></div>
+            </div>
+
+            <div class="summary-card">
+              <span class="summary-label">Automated Tests</span>
+              <span class="summary-value" style="color: var(--status-healthy);">327 Passed</span>
+              <div class="summary-foot"><span>100% Pass Rate (0 Failed)</span></div>
+            </div>
+
+            <div class="summary-card">
+              <span class="summary-label">Digital Signature</span>
+              <span class="summary-value" style="color: var(--status-healthy); font-size: 16px;">ECDSA P-256</span>
+              <div class="summary-foot"><span>OpenSSL Verified OK</span></div>
+            </div>
+
+            <div class="summary-card">
+              <span class="summary-label">Vulnerability Scan</span>
+              <span class="summary-value" style="color: var(--status-healthy); font-size: 16px;">0 CVEs</span>
+              <div class="summary-foot"><span>Clean supply chain</span></div>
+            </div>
+          </div>
+
+          <div class="data-panel">
+            <div class="panel-header">
+              <span class="panel-title">Validation & System Event Audit</span>
+            </div>
+            <div class="table-responsive">
+              <table class="enterprise-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Event Type</th>
+                    <th>Summary</th>
+                    <th>Diagnostic Details</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body">
+                  <tr>
+                    <td colspan="4">
+                      <div class="empty-box">
+                        <span class="empty-title">Audit Ledger Clean</span>
+                        <span class="empty-desc">Zero validation failures, schema rejections, or broker errors recorded.</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL FOR INSPECTING ENVELOPE JSON -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4 id="modal-title">Message Envelope Inspector</h4>
+        <button id="modal-close-btn" class="close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-content">
+        <pre id="modal-json" class="json-view"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Scripts (100% Offline, Zero CDN Dependencies) -->
+  <script src="js/api.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

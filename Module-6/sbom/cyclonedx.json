@@ -1,0 +1,355 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "description": "An implementation of JSON Schema validation for Python",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema",
+      "purl": "pkg:pypi/jsonschema@4.26.0",
+      "scope": "required",
+      "type": "library",
+      "version": "4.26.0"
+    },
+    {
+      "description": "Data validation using Python type hints",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pydantic",
+      "purl": "pkg:pypi/pydantic@2.13.5",
+      "scope": "required",
+      "type": "library",
+      "version": "2.13.5"
+    },
+    {
+      "description": "NATS client for Python",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "nats-py",
+      "purl": "pkg:pypi/nats-py@2.16.0",
+      "scope": "required",
+      "type": "library",
+      "version": "2.16.0"
+    },
+    {
+      "description": "Classes Without Boilerplate",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "attrs",
+      "purl": "pkg:pypi/attrs@26.1.0",
+      "scope": "required",
+      "type": "library",
+      "version": "26.1.0"
+    },
+    {
+      "description": "The JSON Schema meta-schemas and vocabularies, exposed as a Registry",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema-specifications",
+      "purl": "pkg:pypi/jsonschema-specifications@2025.9.1",
+      "scope": "required",
+      "type": "library",
+      "version": "2025.9.1"
+    },
+    {
+      "description": "JSON Referencing + Python",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "referencing",
+      "purl": "pkg:pypi/referencing@0.37.0",
+      "scope": "required",
+      "type": "library",
+      "version": "0.37.0"
+    },
+    {
+      "description": "Python bindings to Rust's persistent data structures (rpds)",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rpds-py",
+      "purl": "pkg:pypi/rpds-py@2026.6.3",
+      "scope": "required",
+      "type": "library",
+      "version": "2026.6.3"
+    },
+    {
+      "description": "Reusable constraint types to use with typing.Annotated",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "annotated-types",
+      "purl": "pkg:pypi/annotated-types@0.8.0",
+      "scope": "required",
+      "type": "library",
+      "version": "0.8.0"
+    },
+    {
+      "description": "Core functionality for Pydantic validation and serialization",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pydantic_core",
+      "purl": "pkg:pypi/pydantic_core@2.46.5",
+      "scope": "required",
+      "type": "library",
+      "version": "2.46.5"
+    },
+    {
+      "description": "Backported and Experimental Type Hints for Python 3.9+",
+      "licenses": [
+        {
+          "license": {
+            "id": "PSF-2.0"
+          }
+        }
+      ],
+      "name": "typing_extensions",
+      "purl": "pkg:pypi/typing_extensions@4.16.0",
+      "scope": "required",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "description": "Runtime typing introspection tools",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "typing-inspection",
+      "purl": "pkg:pypi/typing-inspection@0.4.4",
+      "scope": "required",
+      "type": "library",
+      "version": "0.4.4"
+    },
+    {
+      "description": "pytest: simple powerful testing with Python",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pytest",
+      "purl": "pkg:pypi/pytest@9.1.1",
+      "scope": "optional",
+      "type": "library",
+      "version": "9.1.1"
+    },
+    {
+      "description": "Pytest support for asyncio",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "pytest-asyncio",
+      "purl": "pkg:pypi/pytest-asyncio@1.4.0",
+      "scope": "optional",
+      "type": "library",
+      "version": "1.4.0"
+    },
+    {
+      "description": "Cross-platform colored terminal text.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "colorama",
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "scope": "optional",
+      "type": "library",
+      "version": "0.4.6"
+    },
+    {
+      "description": "brain-dead simple config-ini parsing",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "iniconfig",
+      "purl": "pkg:pypi/iniconfig@2.3.0",
+      "scope": "optional",
+      "type": "library",
+      "version": "2.3.0"
+    },
+    {
+      "description": "Core utilities for Python packages",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0 OR BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "packaging",
+      "purl": "pkg:pypi/packaging@26.3",
+      "scope": "optional",
+      "type": "library",
+      "version": "26.3"
+    },
+    {
+      "description": "plugin and hook calling mechanisms for python",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pluggy",
+      "purl": "pkg:pypi/pluggy@1.6.0",
+      "scope": "optional",
+      "type": "library",
+      "version": "1.6.0"
+    },
+    {
+      "description": "Pygments is a syntax highlighting package written in Python.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "Pygments",
+      "purl": "pkg:pypi/pygments@2.21.0",
+      "scope": "optional",
+      "type": "library",
+      "version": "2.21.0"
+    },
+    {
+      "description": "NATS JetStream message bus container image based on Alpine Linux",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "nats",
+      "properties": [
+        {
+          "name": "assurance:notes",
+          "value": "Underlying Alpine Linux packages (busybox, musl, apk) are UNAVAILABLE/UNVERIFIED offline without local container layer cache."
+        }
+      ],
+      "purl": "pkg:docker/nats@2.10.22-alpine",
+      "scope": "required",
+      "type": "container",
+      "version": "2.10.22-alpine"
+    },
+    {
+      "description": "Native NATS JetStream server binary executable (.venv/Scripts/nats-server.exe)",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "nats-server",
+      "properties": [
+        {
+          "name": "assurance:notes",
+          "value": "Local binary executable in .venv/Scripts/nats-server.exe for native laptop development without Docker."
+        }
+      ],
+      "purl": "pkg:generic/nats-server@2.15.0",
+      "scope": "optional",
+      "type": "application",
+      "version": "2.15.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "pkg:pypi/jsonschema@4.26.0",
+        "pkg:pypi/pydantic@2.13.5",
+        "pkg:pypi/nats-py@2.16.0"
+      ],
+      "ref": "pkg:pypi/module6-integration-bus@0.1.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "description": "Module 6: Integration Bus, Deployment and Assurance for AI Research Prototype",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary / Research Prototype"
+          }
+        }
+      ],
+      "name": "module6-integration-bus",
+      "purl": "pkg:pypi/module6-integration-bus@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    "timestamp": "2026-09-26T04:22:22Z",
+    "tools": [
+      {
+        "name": "module6-sbom-generator",
+        "vendor": "Module 6 Assurance",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "serialNumber": "urn:uuid:b7297671-333a-5862-9758-dc4f702b31d4",
+  "specVersion": "1.5",
+  "version": 1
+}

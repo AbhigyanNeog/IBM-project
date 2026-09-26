@@ -1,0 +1,9 @@
+{
+  "event_id": "shl-evt-001",
+  "state": "HEALTHY",
+  "version": "v1.2.0-rc3",
+  "checked_at": "2026-09-23T06:05:20.000Z",
+  "details": {
+    "status": "missing_service_id"
+  }
+}

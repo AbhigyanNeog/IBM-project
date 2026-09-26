@@ -1,0 +1,28 @@
+{
+  "capture_file": "demo_captured_stream.jsonl",
+  "captured_at_utc": "2026-09-26T04:45:50.270855+00:00",
+  "capture_start": "2026-09-26T04:45:50.189408+00:00",
+  "capture_end": "2026-09-26T04:45:50.270413+00:00",
+  "record_count": 5,
+  "subjects_captured": [
+    "hev.v1.domain.alert",
+    "hev.v1.recommendation",
+    "hev.v1.source.frame",
+    "hev.v1.source.health",
+    "hev.v1.unit.event"
+  ],
+  "message_types_captured": [
+    "DomainAlert",
+    "Recommendation",
+    "SourceFrame",
+    "SourceHealth",
+    "UnitEvent"
+  ],
+  "message_ids": [
+    "c14a6e96-f439-48cb-a342-3c41d6998dee",
+    "57da7515-404c-437d-a75b-7e0ed6148793",
+    "7a6faba5-d89c-470a-81ae-2a239e9e4382",
+    "d50e1d8e-3110-4ab2-8e18-a32a38fb9d65",
+    "542da8c8-6604-44dc-93b8-b00156c18f72"
+  ]
+}

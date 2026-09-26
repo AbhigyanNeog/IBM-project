@@ -1,0 +1,59 @@
+{
+  "version": "v1",
+  "messages": {
+    "SourceFrame": {
+      "subject": "hev.v1.source.frame",
+      "producer": "Module 1",
+      "consumers": ["Module 2", "Module 6"],
+      "schema_file": "v1/source_frame.json"
+    },
+    "SourceHealth": {
+      "subject": "hev.v1.source.health",
+      "producer": "Module 1",
+      "consumers": ["Module 3", "Module 5", "Module 6"],
+      "schema_file": "v1/source_health.json"
+    },
+    "UnitEvent": {
+      "subject": "hev.v1.unit.event",
+      "producer": "Module 2",
+      "consumers": ["Module 3", "Module 5", "Module 6"],
+      "schema_file": "v1/unit_event.json"
+    },
+    "DomainAlert": {
+      "subject": "hev.v1.domain.alert",
+      "producer": "Module 3",
+      "consumers": ["Module 4", "Module 5", "Module 6"],
+      "schema_file": "v1/domain_alert.json"
+    },
+    "Recommendation": {
+      "subject": "hev.v1.recommendation",
+      "producer": "Module 4",
+      "consumers": ["Module 5", "Module 6"],
+      "schema_file": "v1/recommendation.json"
+    },
+    "ApprovalDecision": {
+      "subject": "hev.v1.approval.decision",
+      "producer": "Module 5",
+      "consumers": ["Module 4", "Module 6"],
+      "schema_file": "v1/approval_decision.json"
+    },
+    "DecisionStatus": {
+      "subject": "hev.v1.decision.status",
+      "producer": "Module 4",
+      "consumers": ["Module 5", "Module 6"],
+      "schema_file": "v1/decision_status.json"
+    },
+    "StateUpdate": {
+      "subject": "hev.v1.state.update",
+      "producer": "Module 5 projector",
+      "consumers": ["Operator API", "God's Eye View clients"],
+      "schema_file": "v1/state_update.json"
+    },
+    "ServiceHealth": {
+      "subject": "hev.v1.service.health",
+      "producer": "every module",
+      "consumers": ["Module 6 health aggregator", "Module 5 status view"],
+      "schema_file": "v1/service_health.json"
+    }
+  }
+}

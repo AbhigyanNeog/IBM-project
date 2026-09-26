@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Offline Datasets (prevent accidental large archive commits)
+datasets/raw/*
+!datasets/raw/.gitkeep
+datasets/processed/*
+!datasets/processed/.gitkeep
+
+# Native NATS development artifacts
+.nats_server.pid
+.nats_data_native/
+
+# Cryptographic Private Keys & Secrets (strictly prohibited from git)
+*.key
+*private*.pem
+keys/
+.release_keys/
+.env
+!.env.example
+
+
+

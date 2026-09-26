@@ -1,0 +1,13 @@
+{
+  "alert_id": "da-evt-001",
+  "supporting_event_ids": [
+    "ue-evt-001"
+  ],
+  "risk_level": "HIGH",
+  "confidence": 0.89,
+  "explanation": "Target vessel entered restricted perimeter without active transponder beacon.",
+  "missing_evidence": [
+    "ais_broadcast_record"
+  ],
+  "valid_until": "2026-09-23T06:15:00.000Z"
+}

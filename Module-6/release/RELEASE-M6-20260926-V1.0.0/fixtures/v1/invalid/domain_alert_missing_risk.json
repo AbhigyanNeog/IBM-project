@@ -1,0 +1,10 @@
+{
+  "alert_id": "da-evt-001",
+  "supporting_event_ids": [
+    "ue-evt-001"
+  ],
+  "confidence": 0.89,
+  "explanation": "Missing required risk_level field.",
+  "missing_evidence": [],
+  "valid_until": "2026-09-23T06:15:00.000Z"
+}

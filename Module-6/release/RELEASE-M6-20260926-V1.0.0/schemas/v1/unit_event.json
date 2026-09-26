@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/unit_event.json",
+  "title": "UnitEventPayload",
+  "description": "Payload produced by Module 2 representing a localized inference, detection, or tracking event.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "parent_frame_id",
+    "model_id",
+    "model_hash",
+    "class",
+    "track_id",
+    "confidence",
+    "region",
+    "observed_at"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this unit inference event."
+    },
+    "parent_frame_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reference to the SourceFrame event_id from which this detection originated."
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the local AI model executing the inference."
+    },
+    "model_hash": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Digest (e.g. SHA-256) of model weights/binary for provenance assurance."
+    },
+    "class": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Detected entity classification label."
+    },
+    "track_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier linking sequential detections of the same entity."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Confidence score of the inference between 0.0 and 1.0."
+    },
+    "region": {
+      "type": ["object", "array"],
+      "description": "Spatial location (e.g. bounding box {x, y, width, height} or coordinate array)."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the event was observed/inferred."
+    }
+  }
+}

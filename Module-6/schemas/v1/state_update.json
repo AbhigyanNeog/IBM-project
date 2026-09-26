@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/state_update.json",
+  "title": "StateUpdatePayload",
+  "description": "Payload produced by Module 5 projector representing an operational state mutation for God's Eye View clients.",
+  "type": "object",
+  "required": [
+    "stream_version",
+    "entity_type",
+    "entity_id",
+    "operation",
+    "changed_at",
+    "payload_hash",
+    "payload"
+  ],
+  "properties": {
+    "stream_version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonically increasing sequence version of the state projection stream."
+    },
+    "entity_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Type of state entity (e.g., 'Track', 'Alert', 'Mission', 'Asset')."
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier of the projected entity."
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "State transition operation (e.g. 'UPSERT', 'DELETE', 'MERGE')."
+    },
+    "changed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the state modification was applied."
+    },
+    "payload_hash": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cryptographic digest of the entity projection state."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Updated entity projection properties or state snapshot."
+    }
+  }
+}

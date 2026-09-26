@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/decision_status.json",
+  "title": "DecisionStatusPayload",
+  "description": "Payload produced by Module 4 confirming commitment, execution status, or cancellation of a decision.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "recommendation_id",
+    "decision_id",
+    "status",
+    "reason",
+    "committed_at",
+    "audit_ref"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this decision status event."
+    },
+    "recommendation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the associated recommendation."
+    },
+    "decision_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the corresponding ApprovalDecision."
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Execution status (e.g. 'COMMITTED', 'EXECUTING', 'COMPLETED', 'FAILED')."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Status description or error diagnosis."
+    },
+    "committed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the status transition occurred."
+    },
+    "audit_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ledger reference or audit trail locator."
+    }
+  }
+}

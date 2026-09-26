@@ -1,0 +1,15 @@
+{
+  "stream_version": 42,
+  "entity_type": "TrackProjection",
+  "entity_id": "trk-9921",
+  "operation": "UPSERT",
+  "changed_at": "2026-09-23T06:05:16.120Z",
+  "payload_hash": "sha256:d857835116524345b80ee833c8721c56ef9a8cfbf386a5cf6e9e432c6d67e58a",
+  "payload": {
+    "track_id": "trk-9921",
+    "status": "INTERCEPT_UNDERWAY",
+    "assigned_unit": "patrol-asset-unit-9",
+    "speed_knots": 18.5,
+    "heading_deg": 142.0
+  }
+}

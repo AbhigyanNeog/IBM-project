@@ -1,0 +1,21 @@
+{
+  "message_id": "msg-550e8400-e29b-41d4-a716-446655440000",
+  "message_type": "SourceFrame",
+  "schema_version": "1.0.0",
+  "run_id": "run-20260923-alpha-001",
+  "producer": "module-1",
+  "produced_at": "2026-09-23T11:40:00Z",
+  "correlation_id": "corr-c73a218c-307f-47cf-b2f7-f1c5040e3f01",
+  "causation_id": "cause-c73a218c-307f-47cf-b2f7-f1c5040e3f01",
+  "payload": {
+    "event_id": "sf-101",
+    "source_id": "camera-feed-north-01",
+    "captured_at": "2026-09-23T11:39:59.850Z",
+    "received_at": "2026-09-23T11:40:00.010Z",
+    "frame_ref": "storage://frames/run-001/frame_000101.raw",
+    "sequence": 101,
+    "checksum": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "authorization_status": "AUTHORIZED",
+    "schema_version": "1.0.0"
+  }
+}

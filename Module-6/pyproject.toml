@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "module6-integration-bus"
+version = "0.1.0"
+description = "Module 6: Integration Bus, Deployment and Assurance for AI Research Prototype"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema==4.26.0",
+    "pydantic==2.13.5",
+    "nats-py==2.16.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+]
+
+[project.scripts]
+module6-validate = "module6.cli:main"
+module6-capture = "module6.capture:main"
+module6-replay = "module6.replay:main"
+module6-health = "module6.health_aggregator:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+pythonpath = ["src"]
+asyncio_mode = "auto"

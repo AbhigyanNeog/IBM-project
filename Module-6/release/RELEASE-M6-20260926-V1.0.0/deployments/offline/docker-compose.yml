@@ -1,0 +1,50 @@
+version: "3.8"
+
+# =============================================================================
+# MODULE 6: OFFLINE OPERATION DEPLOYMENT PROFILE (PS-1 AIR-GAPPED SIMULATION)
+#
+# Software-enforced offline environment:
+#   - Docker bridge network with internal: true (NO default gateway, NO external internet routing).
+#   - Bound strictly to 127.0.0.1 (loopback only).
+#   - Zero cloud dependencies, zero external services.
+#
+# Note on Physical Isolation:
+#   This Compose file provides an isolated software network boundary.
+#   True hardware air-gap isolation requires physical disconnection of all network
+#   cables, disabling wireless interfaces (Wi-Fi/Bluetooth), and transferring datasets
+#   strictly via verified offline removable media.
+#
+# Usage:
+#   Start: docker compose -f deployments/offline/docker-compose.yml up -d
+#   Stop:  docker compose -f deployments/offline/docker-compose.yml down
+# =============================================================================
+
+services:
+  nats:
+    image: nats:2.10.22-alpine
+    container_name: module6-nats-offline
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "127.0.0.1:4222:4222"   # Client port strictly bound to local loopback
+      - "127.0.0.1:8222:8222"   # HTTP monitoring and health port strictly bound to loopback
+    volumes:
+      - offline_nats_data:/data
+    networks:
+      - module6-offline-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+
+networks:
+  module6-offline-net:
+    name: module6_offline_net
+    driver: bridge
+    internal: true              # Air-gap assurance: strictly forbids outbound external network access
+
+volumes:
+  offline_nats_data:
+    name: module6_offline_nats_data

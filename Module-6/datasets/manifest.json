@@ -1,0 +1,85 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_at": "2026-09-23T12:00:00Z",
+  "description": "Registry of supported and imported offline datasets for PS-1 Air-Gapped Hierarchical AI System.",
+  "datasets": [
+    {
+      "dataset_id": "sample_synthetic",
+      "dataset_name": "Synthetic Laboratory Observation Dataset",
+      "source": "Module 6 In-House Test Suite",
+      "source_url": "local://fixtures/datasets/sample/sample_observations.jsonl",
+      "license": "MIT / Research Prototype Only",
+      "local_path": "fixtures/datasets/sample/sample_observations.jsonl",
+      "file_count": 1,
+      "total_size_bytes": 1177,
+      "sha256": "d6903146d303a944cbc6786ce4a41d43f276db65508895c212bd2af912db3409",
+      "imported_at": "2026-09-23T12:00:00Z",
+      "notes": "Synthetic test fixture used strictly for offline checksum, manifest validation, and adapter iteration tests. Not real sensor data."
+    },
+    {
+      "dataset_id": "mot17",
+      "dataset_name": "MOT17 Multi-Object Tracking Benchmark",
+      "source": "MOTChallenge Benchmark (Dendorfer et al.)",
+      "source_url": "https://motchallenge.net/data/MOT17/",
+      "license": "Non-commercial / CC BY-NC-SA 3.0",
+      "local_path": "",
+      "file_count": 0,
+      "total_size_bytes": 0,
+      "sha256": "",
+      "imported_at": "",
+      "notes": "Supported PS-1 benchmark source for pedestrian/ground object tracking. Status: SPECIFIED ONLY - NOT IMPORTED LOCALLY. Air-gapped manual import pending."
+    },
+    {
+      "dataset_id": "visdrone",
+      "dataset_name": "VisDrone Benchmark Aerial Video and Image Dataset",
+      "source": "AISKYEYE Lab / Tianjin University",
+      "source_url": "https://github.com/VisDrone/VisDrone-Dataset",
+      "license": "Academic Use Only",
+      "local_path": "",
+      "file_count": 0,
+      "total_size_bytes": 0,
+      "sha256": "",
+      "imported_at": "",
+      "notes": "Supported PS-1 aerial drone surveillance source. Status: SPECIFIED ONLY - NOT IMPORTED LOCALLY. Air-gapped manual import pending."
+    },
+    {
+      "dataset_id": "opensky",
+      "dataset_name": "OpenSky Network Historical Flight Tracking States",
+      "source": "The OpenSky Network association",
+      "source_url": "https://opensky-network.org/",
+      "license": "Open Data Commons Attribution License (ODC-By)",
+      "local_path": "",
+      "file_count": 0,
+      "total_size_bytes": 0,
+      "sha256": "",
+      "imported_at": "",
+      "notes": "Supported PS-1 flight vector tracking source. Status: SPECIFIED ONLY - NOT IMPORTED LOCALLY. Air-gapped manual import pending."
+    },
+    {
+      "dataset_id": "celestrak",
+      "dataset_name": "CelesTrak Orbital Ephemeris and Satellite TLE Data",
+      "source": "CelesTrak (Dr. T.S. Kelso)",
+      "source_url": "https://celestrak.org/",
+      "license": "Public domain / Public orbital ephemeris data",
+      "local_path": "",
+      "file_count": 0,
+      "total_size_bytes": 0,
+      "sha256": "",
+      "imported_at": "",
+      "notes": "Supported PS-1 satellite tracking and orbit propagation source. Status: SPECIFIED ONLY - NOT IMPORTED LOCALLY. Air-gapped manual import pending."
+    },
+    {
+      "dataset_id": "osm_india",
+      "dataset_name": "OpenStreetMap India Regional Extract",
+      "source": "OpenStreetMap Contributors / Geofabrik",
+      "source_url": "https://download.geofabrik.de/asia/india.html",
+      "license": "Open Database License (ODbL)",
+      "local_path": "",
+      "file_count": 0,
+      "total_size_bytes": 0,
+      "sha256": "",
+      "imported_at": "",
+      "notes": "Supported PS-1 geospatial boundary and map topology source. Status: SPECIFIED ONLY - NOT IMPORTED LOCALLY. Air-gapped manual import pending."
+    }
+  ]
+}

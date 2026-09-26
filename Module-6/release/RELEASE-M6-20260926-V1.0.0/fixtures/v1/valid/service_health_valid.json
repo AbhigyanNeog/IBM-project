@@ -1,0 +1,13 @@
+{
+  "event_id": "shl-evt-001",
+  "service_id": "module-2-unit-ai",
+  "state": "HEALTHY",
+  "version": "v1.2.0-rc3",
+  "checked_at": "2026-09-23T06:05:20.000Z",
+  "details": {
+    "gpu_utilization_pct": 68.4,
+    "vram_used_mb": 4200,
+    "inference_latency_ms": 14.2,
+    "active_models": ["yolov8-marine-v2"]
+  }
+}

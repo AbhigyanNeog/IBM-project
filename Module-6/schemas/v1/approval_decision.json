@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/approval_decision.json",
+  "title": "ApprovalDecisionPayload",
+  "description": "Payload produced by Module 5 representing a human operator approval, rejection, or modification decision.",
+  "type": "object",
+  "required": [
+    "decision_id",
+    "recommendation_id",
+    "evidence_hash",
+    "operator_id",
+    "role",
+    "decision",
+    "reason",
+    "signed_at"
+  ],
+  "properties": {
+    "decision_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this approval decision."
+    },
+    "recommendation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the recommendation being decided upon."
+    },
+    "evidence_hash": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Evidence hash verified by the operator prior to approval."
+    },
+    "operator_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identity of the human operator or authorization principal."
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Operational role/qualification of the operator (e.g., 'COMMANDER', 'SUPERVISOR')."
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Operator determination (e.g. 'APPROVED', 'REJECTED', 'MODIFIED')."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Operator notes, commentary, or grounds for the decision."
+    },
+    "signed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the decision was committed/signed."
+    }
+  }
+}

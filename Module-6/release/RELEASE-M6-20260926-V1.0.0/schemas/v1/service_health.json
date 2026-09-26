@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/service_health.json",
+  "title": "ServiceHealthPayload",
+  "description": "Payload produced by every module to report runtime health, telemetry, and version info to Module 6 aggregator and Module 5 status view.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "service_id",
+    "state",
+    "version",
+    "checked_at",
+    "details"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this health observation."
+    },
+    "service_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the reporting module or service instance."
+    },
+    "state": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Operational state (e.g., 'HEALTHY', 'DEGRADED', 'UNHEALTHY', 'STARTING')."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Semantic version or git commit identifier of the service."
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when health check was performed."
+    },
+    "details": {
+      "type": ["object", "string"],
+      "description": "Telemetry metrics, subsystem status, or diagnostic text."
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/source_frame.json",
+  "title": "SourceFramePayload",
+  "description": "Payload produced by Module 1 representing an acquired and ingested video/data frame.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "source_id",
+    "captured_at",
+    "received_at",
+    "frame_ref",
+    "sequence",
+    "checksum",
+    "authorization_status",
+    "schema_version"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this frame ingestion event."
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the data acquisition sensor/camera source."
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the sensor originally captured the frame."
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when Module 1 ingested the frame."
+    },
+    "frame_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reference path, URI, or storage locator for the binary frame."
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonically increasing sequence index from the source."
+    },
+    "checksum": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cryptographic digest (e.g. SHA-256) of raw frame data."
+    },
+    "authorization_status": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Trust/authorization verification state (e.g., 'AUTHORIZED', 'UNAUTHORIZED')."
+    },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Payload schema contract version."
+    }
+  }
+}

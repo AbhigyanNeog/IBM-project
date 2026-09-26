@@ -1,0 +1,11 @@
+{
+  "message_id": "msg-001",
+  "message_type": "InventedCustomEvent",
+  "schema_version": "1.0.0",
+  "run_id": "run-001",
+  "producer": "rogue-module",
+  "produced_at": "2026-09-23T11:40:00Z",
+  "correlation_id": "corr-001",
+  "causation_id": "cause-001",
+  "payload": {}
+}

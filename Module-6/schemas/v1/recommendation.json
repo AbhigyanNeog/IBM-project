@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/recommendation.json",
+  "title": "RecommendationPayload",
+  "description": "Payload produced by Module 4 presenting a recommended action/task for human approval.",
+  "type": "object",
+  "required": [
+    "recommendation_id",
+    "alert_ids",
+    "proposed_task",
+    "rationale",
+    "evidence_hash",
+    "policy_version",
+    "status",
+    "valid_until"
+  ],
+  "properties": {
+    "recommendation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this recommendation."
+    },
+    "alert_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "List of DomainAlert IDs that this recommendation addresses."
+    },
+    "proposed_task": {
+      "type": ["string", "object"],
+      "description": "Task descriptor or structured action specification proposed for execution."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Justification detailing policy alignment and operational grounds."
+    },
+    "evidence_hash": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cryptographic digest linking back to the input alert and event evidence."
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the policy rule engine used to generate the recommendation."
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Lifecycle state (e.g. 'PROPOSED', 'PENDING_APPROVAL', 'SUPERSEDED')."
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Expiration timestamp for acting upon this recommendation."
+    }
+  }
+}

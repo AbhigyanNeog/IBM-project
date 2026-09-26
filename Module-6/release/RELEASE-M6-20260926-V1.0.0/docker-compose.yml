@@ -1,0 +1,109 @@
+version: "3.8"
+
+# =============================================================================
+# MODULE 6: UNIFIED DOCKER COMPOSE DEPLOYMENT CONFIGURATION
+#
+# Deployment Profiles:
+#   1. laptop:  Single-developer workstation (default)
+#               Command: docker compose --profile laptop up -d (or docker compose up -d)
+#   2. team:    Multi-module team integration bench
+#               Command: docker compose --profile team up -d
+#   3. offline: PS-1 air-gapped simulation with isolated internal network
+#               Command: docker compose --profile offline up -d
+#
+# Dedicated standalone Compose configurations are also available under:
+#   - deployments/laptop/docker-compose.yml
+#   - deployments/team/docker-compose.yml
+#   - deployments/offline/docker-compose.yml
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Profile 1: Laptop Development (Default Profile)
+  # ---------------------------------------------------------------------------
+  nats:
+    image: nats:2.10.22-alpine
+    container_name: module6-nats-bus
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "4222:4222"   # Client port
+      - "8222:8222"   # HTTP monitoring and health port
+    volumes:
+      - nats_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    profiles:
+      - laptop
+
+  # ---------------------------------------------------------------------------
+  # Profile 2: Team Integration (Multi-Module Integration Bench)
+  # ---------------------------------------------------------------------------
+  nats-team:
+    image: nats:2.10.22-alpine
+    container_name: module6-nats-team
+    command: ["-js", "-sd", "/data", "-m", "8222", "--name", "module6-nats-team"]
+    ports:
+      - "4222:4222"   # Client port accessible across team nodes
+      - "8222:8222"   # Monitoring port
+    volumes:
+      - team_nats_data:/data
+    networks:
+      module6-team-net:
+        aliases:
+          - nats
+          - nats-bus
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    profiles:
+      - team
+
+  # ---------------------------------------------------------------------------
+  # Profile 3: Offline Operation (PS-1 Air-Gapped Simulation)
+  # ---------------------------------------------------------------------------
+  nats-offline:
+    image: nats:2.10.22-alpine
+    container_name: module6-nats-offline
+    command: ["-js", "-sd", "/data", "-m", "8222", "--name", "module6-nats-offline"]
+    ports:
+      - "127.0.0.1:4222:4222"   # Bound strictly to loopback
+      - "127.0.0.1:8222:8222"   # Bound strictly to loopback
+    volumes:
+      - offline_nats_data:/data
+    networks:
+      - module6-offline-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    profiles:
+      - offline
+
+networks:
+  module6-team-net:
+    name: module6_team_net
+    driver: bridge
+  module6-offline-net:
+    name: module6_offline_net
+    driver: bridge
+    internal: true              # Air-gap software enforcement: strictly NO default gateway or external internet egress
+
+volumes:
+  nats_data:
+    name: module6_nats_data
+  team_nats_data:
+    name: module6_team_nats_data
+  offline_nats_data:
+    name: module6_offline_nats_data

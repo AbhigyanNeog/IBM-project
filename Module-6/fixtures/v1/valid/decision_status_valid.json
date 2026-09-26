@@ -1,0 +1,9 @@
+{
+  "event_id": "ds-evt-001",
+  "recommendation_id": "rec-evt-001",
+  "decision_id": "dec-evt-001",
+  "status": "COMMITTED",
+  "reason": "Dispatch instructions transmitted to autonomous patrol asset unit-9.",
+  "committed_at": "2026-09-23T06:05:15.000Z",
+  "audit_ref": "audit://runs/20260923/transactions/tx-99014"
+}

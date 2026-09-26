@@ -1,0 +1,23 @@
+# =============================================================================
+# MODULE 6: RUNTIME DEPENDENCIES (EXPLICIT PINNING)
+#
+# Generated from verified local Python environment.
+# Zero external packages downloaded. All versions pinned to exact releases.
+# =============================================================================
+
+# Core Direct Dependencies
+jsonschema==4.26.0
+pydantic==2.13.5
+nats-py==2.16.0
+
+# Transitive Dependencies for jsonschema
+attrs==26.1.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.6.3
+
+# Transitive Dependencies for pydantic
+annotated-types==0.8.0
+pydantic_core==2.46.5
+typing_extensions==4.16.0
+typing-inspection==0.4.4

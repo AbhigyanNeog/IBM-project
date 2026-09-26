@@ -1,0 +1,250 @@
+{
+  "artifacts": [
+    {
+      "path": "datasets/manifest.json",
+      "sha256": "4f4d1e60ac324ed02e8a652cf47a1f14040c510fc9cfa8216cd61f64c71c87fd",
+      "size_bytes": 3713
+    },
+    {
+      "path": "deployments/laptop/docker-compose.yml",
+      "sha256": "9cb84185435ea9692d4b68a0044f9fd791868b4e46294ebf70c3200980f68ae9",
+      "size_bytes": 1217
+    },
+    {
+      "path": "deployments/offline/docker-compose.yml",
+      "sha256": "25583bb32e1e4733bd99e3ac717ffb6e77ceafac57eb4cb20df3197814bd69e0",
+      "size_bytes": 1850
+    },
+    {
+      "path": "deployments/offline/offline.env",
+      "sha256": "0389ec4bfa685c8d0a8e5b935997f93133c2d03050b5c2d7ab79a2eabafba900",
+      "size_bytes": 748
+    },
+    {
+      "path": "deployments/README.md",
+      "sha256": "1b3fd6110fee829adb0005f8b61c1003164cc79fe8c4cb7b206e1eaee391b037",
+      "size_bytes": 11621
+    },
+    {
+      "path": "deployments/team/docker-compose.yml",
+      "sha256": "e5807f51c52af88aacb5141a21a1fafd12f349d045fbdcf7d8639085973a549d",
+      "size_bytes": 1492
+    },
+    {
+      "path": "deployments/team/nats.conf",
+      "sha256": "a6fcf0e8b358dd920b66a6674c5bee053f4bb0c25a079940caad93c08b1ea641",
+      "size_bytes": 954
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "af8a96267831cb994c802bd2a0559ce8deeea5586be2edc682c7e45367160d8b",
+      "size_bytes": 3725
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "57f3d661834dea63907bf623dddac784f7a835346e4e3794271a964b8fdc5b48",
+      "size_bytes": 840
+    },
+    {
+      "path": "requirements-dev.txt",
+      "sha256": "3df515a5dae824f2f9512425f7f7db98d050f1a3d1d05f3c01ee4cd0a6688f8f",
+      "size_bytes": 556
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "aaeea6e06272294fb894c931b4e6991f1a94b0c3dc3250a5ecf2b4057dc6af98",
+      "size_bytes": 688
+    },
+    {
+      "path": "sbom/cyclonedx.json",
+      "sha256": "fec3a0e72a487383dd9a6c7ad79228ca903b515ac49abfbec09ae1687eb11cc9",
+      "size_bytes": 8828
+    },
+    {
+      "path": "sbom/license_inventory.json",
+      "sha256": "289cfc0104f50d653c94432eb2013e25958c33b6c69d8fe7a9be80d8968a7988",
+      "size_bytes": 13197
+    },
+    {
+      "path": "sbom/LICENSE_INVENTORY.md",
+      "sha256": "9a33a7671bbe1cf6361af79709769906a25211c9fe9521e3d0257fd9f93c6c78",
+      "size_bytes": 5481
+    },
+    {
+      "path": "sbom/spdx.json",
+      "sha256": "72db10b22c16da11c7863154db31b1107c1593ce4a619956146c95e20fe33911",
+      "size_bytes": 15868
+    },
+    {
+      "path": "schemas/registry.json",
+      "sha256": "3c82fa918976a3daa6efea3cf148fe73cfd24b230951b1e0768921f49a384215",
+      "size_bytes": 1857
+    },
+    {
+      "path": "schemas/v1/approval_decision.json",
+      "sha256": "04a4ff2684f3db63f952f8ef37c9f985a37658d950d0dd4f5e44d071cdf6e2bc",
+      "size_bytes": 1731
+    },
+    {
+      "path": "schemas/v1/decision_status.json",
+      "sha256": "e5a90da3e2d62bc1843ee544db837eb730f24b1e6bce4e6a43111a24d07a7846",
+      "size_bytes": 1482
+    },
+    {
+      "path": "schemas/v1/domain_alert.json",
+      "sha256": "52de5038d08b168b39eb1b0413408dbd43b9a563c05438215e3f7d35e07fa979",
+      "size_bytes": 1669
+    },
+    {
+      "path": "schemas/v1/envelope.json",
+      "sha256": "d3167fde1d14e2ecafea43ec2647684166d2b6e2f1cbeae43ee1991a034ee415",
+      "size_bytes": 2102
+    },
+    {
+      "path": "schemas/v1/recommendation.json",
+      "sha256": "11ce5eaa35566e2e13259368478755b9a9745d2c093e7c398a040aac4efb3bfe",
+      "size_bytes": 1861
+    },
+    {
+      "path": "schemas/v1/service_health.json",
+      "sha256": "5038015562164e6f17d1b2c856c808b8c39c5a9d39b184ed304a2a149d73a96f",
+      "size_bytes": 1379
+    },
+    {
+      "path": "schemas/v1/source_frame.json",
+      "sha256": "b08ede1aea4b5abe26cefdf031851554454b1b20fb4e5d78c979f212193f5707",
+      "size_bytes": 1881
+    },
+    {
+      "path": "schemas/v1/source_health.json",
+      "sha256": "8ac6a92d43f1c6c88b26694d791779bb4b61ea2e20da8742bb35030786e6813a",
+      "size_bytes": 1610
+    },
+    {
+      "path": "schemas/v1/state_update.json",
+      "sha256": "80e919b4a071e010695a5d91f263d4388d4df77e21693f2921a9808687e1e2f3",
+      "size_bytes": 1552
+    },
+    {
+      "path": "schemas/v1/unit_event.json",
+      "sha256": "d9e510d45ba7a33990105efb83b922ce18895789392126a1b9829da9c7cc40f3",
+      "size_bytes": 1903
+    },
+    {
+      "path": "security/vulnerability_report.json",
+      "sha256": "06fa6751cfe164e7a8b811461aeee3afdb058604d0d333bdd635f5fd56249547",
+      "size_bytes": 6214
+    },
+    {
+      "path": "security/VULNERABILITY_REPORT.md",
+      "sha256": "febeaa738ff279ab42825a2c3e270bdf6fa8be3c8f91e6cc6da21f3642819092",
+      "size_bytes": 6943
+    },
+    {
+      "path": "src/module6/__init__.py",
+      "sha256": "789acd79ef0a0a564f9d9bbc4e83ecf17bd1dec7e411e638ceec743289190ecb",
+      "size_bytes": 3712
+    },
+    {
+      "path": "src/module6/builder.py",
+      "sha256": "d07061e3781a238477b408ebe7b0ace22434cda33323181bed2c262249d63fce",
+      "size_bytes": 2671
+    },
+    {
+      "path": "src/module6/capture.py",
+      "sha256": "63d2941b79b38427883b3b005d2485f2dea9022a4892378aa996768f893d6304",
+      "size_bytes": 10600
+    },
+    {
+      "path": "src/module6/cli.py",
+      "sha256": "0463db0535b36b906f83fac124398380805f22911b8355281b919f6007bb9d00",
+      "size_bytes": 3927
+    },
+    {
+      "path": "src/module6/dataset_adapter.py",
+      "sha256": "2bec01548c77003093a74ce8fcad68526c89d8d21984dbca340a51d29dc7661d",
+      "size_bytes": 5325
+    },
+    {
+      "path": "src/module6/dataset_checksum.py",
+      "sha256": "4d9402e330d4229807ce3fe7fa00808424388788436293f897450c85ed7f3d40",
+      "size_bytes": 5859
+    },
+    {
+      "path": "src/module6/dataset_manifest.py",
+      "sha256": "ac1779502e49d1510605b194b25910f741737741df2b8a30d6a04d48af214e61",
+      "size_bytes": 8002
+    },
+    {
+      "path": "src/module6/errors.py",
+      "sha256": "d5f5208d6daecb192d297b1f420a5b4ec7c28211c6fa4e350d85254977b8c349",
+      "size_bytes": 1284
+    },
+    {
+      "path": "src/module6/health.py",
+      "sha256": "bced93d5798c3f939c60de918db7fde40d49bbfb76df096067c51efaeeba7c6d",
+      "size_bytes": 8063
+    },
+    {
+      "path": "src/module6/health_aggregator.py",
+      "sha256": "7e48178152539e1dda75fd5d5a37035b1431961f23cb91bb9b62c2cced1ce498",
+      "size_bytes": 15240
+    },
+    {
+      "path": "src/module6/mock_data.py",
+      "sha256": "4832ec6a59907b19b5e2f5505051078768358d6edb37a74816ee8f3d8ab3601f",
+      "size_bytes": 7753
+    },
+    {
+      "path": "src/module6/mock_publisher.py",
+      "sha256": "3db91b5ace142a5c30bfdecba1dd56efb9befb352c125881e40f363a1fedd745",
+      "size_bytes": 12280
+    },
+    {
+      "path": "src/module6/mock_subscriber.py",
+      "sha256": "3775520f67d8a73c26b6c16ccad43ae9ecc31caa532c26c798e5d16f250a9704",
+      "size_bytes": 5970
+    },
+    {
+      "path": "src/module6/mot17_adapter.py",
+      "sha256": "250bb7ef31933d29f1d24cd38e28bbced209a7f3c4a1aa8a19bb39781875161c",
+      "size_bytes": 23652
+    },
+    {
+      "path": "src/module6/nats_bus.py",
+      "sha256": "d7ae69343a5307b0c2bcd56922c421595475d79667fc4a5613d90215ae18a15a",
+      "size_bytes": 11989
+    },
+    {
+      "path": "src/module6/registry.py",
+      "sha256": "939366573268ac1cb7615b3ce10cab3c12d038479391605dff17e09bd9fd6d3e",
+      "size_bytes": 8908
+    },
+    {
+      "path": "src/module6/replay.py",
+      "sha256": "731677e6f981d8bcd2853736dd154603e8bf78bc522ace8c0f1384a1aa27ad0d",
+      "size_bytes": 12841
+    },
+    {
+      "path": "src/module6/serializer.py",
+      "sha256": "b1d6d169417643db3145904565dc9b9bc927da8fc0176fbdee000b00738c803f",
+      "size_bytes": 3295
+    },
+    {
+      "path": "src/module6/validator.py",
+      "sha256": "3fb6f8f36b0514d208cd486e7a7474afb5387a5ed591f434aff267a8877a8bb0",
+      "size_bytes": 9401
+    }
+  ],
+  "created_at": "2026-09-26T04:25:00Z",
+  "disclosures": {
+    "container_image_signing": "NOT_PERFORMED (Upstream base image nats:2.10.22-alpine is referenced; no custom container image was built or signed in Module 6)",
+    "key_management": "Private signing keys are held strictly in secure offline custody and are never committed to version control. The release public key is provided for independent signature verification."
+  },
+  "hash_algorithm": "SHA-256",
+  "manifest_version": "1.0.0",
+  "project": "module6-integration-bus",
+  "release_version": "0.1.0",
+  "signature_algorithm": "ECDSA-P256-SHA256",
+  "total_artifacts": 47
+}

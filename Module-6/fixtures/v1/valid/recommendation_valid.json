@@ -1,0 +1,16 @@
+{
+  "recommendation_id": "rec-evt-001",
+  "alert_ids": [
+    "da-evt-001"
+  ],
+  "proposed_task": {
+    "action": "INTERCEPT_PATROL",
+    "target_track": "trk-9921",
+    "priority": "IMMEDIATE"
+  },
+  "rationale": "High-confidence perimeter breach requires immediate visual verification and interception per Policy Directive 4.2.",
+  "evidence_hash": "sha256:8b4567e4b9e4a3d537f14b62db4030d97f2674e2d26f74a001a095ff37fa7478",
+  "policy_version": "v2.1.0",
+  "status": "PENDING_APPROVAL",
+  "valid_until": "2026-09-23T06:10:00.000Z"
+}

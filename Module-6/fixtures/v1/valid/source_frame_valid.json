@@ -1,0 +1,11 @@
+{
+  "event_id": "sf-evt-001",
+  "source_id": "sensor-eo-ir-01",
+  "captured_at": "2026-09-23T06:00:00.000Z",
+  "received_at": "2026-09-23T06:00:00.045Z",
+  "frame_ref": "hdfs://clusters/feed/frame_00001.bin",
+  "sequence": 1,
+  "checksum": "sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+  "authorization_status": "AUTHORIZED",
+  "schema_version": "1.0.0"
+}

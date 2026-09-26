@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibm-project.internal/schemas/v1/envelope.json",
+  "title": "CommonMessageEnvelope",
+  "description": "Standard message envelope required for all messages across the integration bus and audit streams.",
+  "type": "object",
+  "required": [
+    "message_id",
+    "message_type",
+    "schema_version",
+    "run_id",
+    "producer",
+    "produced_at",
+    "correlation_id",
+    "causation_id",
+    "payload"
+  ],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this message instance (e.g., UUIDv4)."
+    },
+    "message_type": {
+      "type": "string",
+      "enum": [
+        "SourceFrame",
+        "SourceHealth",
+        "UnitEvent",
+        "DomainAlert",
+        "Recommendation",
+        "ApprovalDecision",
+        "DecisionStatus",
+        "StateUpdate",
+        "ServiceHealth"
+      ],
+      "description": "Frozen v1 message type identifier."
+    },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the schema contract (e.g. '1.0.0' or 'v1')."
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Execution or mission run identifier for end-to-end tracing."
+    },
+    "producer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the module producing the message (e.g. 'module-1')."
+    },
+    "produced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of message generation."
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Trace ID linking all related messages across an operational lifecycle."
+    },
+    "causation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the message that directly triggered this message."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Message payload matching the specific message_type schema."
+    }
+  }
+}

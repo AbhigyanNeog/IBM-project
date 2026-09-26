@@ -1,0 +1,48 @@
+version: "3.8"
+
+# =============================================================================
+# MODULE 6: TEAM INTEGRATION DEPLOYMENT PROFILE
+#
+# Use case:
+#   Multi-module integration test bench for Modules 1 through 5 + Module 6.
+#   Provides a dedicated bridge network ('module6_team_net') enabling containerized
+#   modules to resolve NATS via DNS ('nats://nats:4222') while exposing ports
+#   4222 and 8222 to the host for workstation-based test harnesses.
+#
+# Usage:
+#   Start: docker compose -f deployments/team/docker-compose.yml up -d
+#   Stop:  docker compose -f deployments/team/docker-compose.yml down
+# =============================================================================
+
+services:
+  nats:
+    image: nats:2.10.22-alpine
+    container_name: module6-nats-team
+    command: ["-c", "/etc/nats/nats.conf"]
+    ports:
+      - "4222:4222"   # Client port (accessible by host and external team nodes)
+      - "8222:8222"   # HTTP monitoring and health port
+    volumes:
+      - team_nats_data:/data
+      - ./nats.conf:/etc/nats/nats.conf:ro
+    networks:
+      module6-team-net:
+        aliases:
+          - nats
+          - nats-bus
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+
+networks:
+  module6-team-net:
+    name: module6_team_net
+    driver: bridge
+
+volumes:
+  team_nats_data:
+    name: module6_team_nats_data
