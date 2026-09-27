@@ -1,0 +1,7 @@
+{
+  "source_id": "cam-001",
+  "name": "Front Entrance",
+  "path": "./data/replay/sample_video.mp4",
+  "format": "mp4",
+  "enabled": true
+}

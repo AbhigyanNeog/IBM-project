@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceFrame",
+  "type": "object",
+  "required": [
+    "event_id",
+    "source_id",
+    "captured_at",
+    "received_at",
+    "frame_ref",
+    "sequence",
+    "checksum",
+    "authorization_status",
+    "schema_version"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "source_id": { "type": "string" },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "received_at": { "type": "string", "format": "date-time" },
+    "frame_ref": { "type": "string" },
+    "sequence": { "type": "integer" },
+    "checksum": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "authorization_status": { "type": "string" },
+    "schema_version": { "type": "string" }
+  },
+  "additionalProperties": false
+}

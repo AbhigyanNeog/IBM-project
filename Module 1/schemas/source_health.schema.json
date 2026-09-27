@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceHealth",
+  "type": "object",
+  "required": [
+    "event_id",
+    "source_id",
+    "state",
+    "last_seen",
+    "frame_rate",
+    "time_offset_ms",
+    "drop_count",
+    "reason"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "source_id": { "type": "string" },
+    "state": { "type": "string" },
+    "last_seen": { "type": "string", "format": "date-time" },
+    "frame_rate": { "type": "number" },
+    "time_offset_ms": { "type": "number" },
+    "drop_count": { "type": "integer" },
+    "reason": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}

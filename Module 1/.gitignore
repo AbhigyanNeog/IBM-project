@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+.pytest_cache/
+coverage/
+.DS_Store
+logs/*.log
+data/frames/
+data/rejected/

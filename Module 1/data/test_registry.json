@@ -1,0 +1,11 @@
+[
+  {
+    "source_id": "cam-1",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "local test",
+    "expected_location": "lab",
+    "enabled": true,
+    "retention": "test-only"
+  }
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "source_id": "replay-lab-01",
+    "type": "replay",
+    "owner": "module1",
+    "permitted_purpose": "controlled Module 1 replay testing",
+    "expected_location": "local-test-lab",
+    "enabled": true,
+    "retention": "test-only"
+  },
+  {
+    "source_id": "disabled-source",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "local test",
+    "expected_location": "lab",
+    "enabled": false,
+    "retention": "test-only"
+  },
+  {
+    "source_id": "disabled-source-unique",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "local test",
+    "expected_location": "lab",
+    "enabled": false,
+    "retention": "test-only"
+  }
+]
