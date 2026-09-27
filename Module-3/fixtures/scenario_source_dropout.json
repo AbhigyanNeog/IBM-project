@@ -1,0 +1,54 @@
+{
+  "scenario_name": "source_camera_dropout_degradation",
+  "description": "Initial detection from phone-cam-2 followed by a SourceHealth event indicating phone-cam-2 disconnected.",
+  "unit_event": {
+    "message_id": "c1b2c3d4-0001-4000-8000-000000000001",
+    "message_type": "UnitEvent",
+    "schema_version": "1.0.0",
+    "run_id": "99999999-0000-4000-8000-000000000003",
+    "producer": "services/unit-ai",
+    "produced_at": "2026-09-25T10:10:00.000Z",
+    "correlation_id": "c3c3c3c3-0001-4000-8000-000000000001",
+    "causation_id": "f3f3f3f3-0001-4000-8000-000000000001",
+    "payload": {
+      "event_id": "e3333333-0001-4000-8000-000000000001",
+      "source_id": "phone-cam-2",
+      "parent_frame_id": "frame-020",
+      "model_id": "yolov8m-visdrone-fine-tuned",
+      "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "class": "box",
+      "track_id": "track-303",
+      "confidence": 0.85,
+      "region": {
+        "x": 300.0,
+        "y": 200.0,
+        "width": 80.0,
+        "height": 80.0,
+        "zone": "PERIMETER_ENTRY_BETA",
+        "spatial_coordinates": { "x": 5.0, "y": 2.2, "z": 0.0 }
+      },
+      "observed_at": "2026-09-25T10:10:00.000Z",
+      "attributes": { "unattended": true }
+    }
+  },
+  "health_event": {
+    "message_id": "c1b2c3d4-0002-4000-8000-000000000002",
+    "message_type": "SourceHealth",
+    "schema_version": "1.0.0",
+    "run_id": "99999999-0000-4000-8000-000000000003",
+    "producer": "services/ingestion",
+    "produced_at": "2026-09-25T10:10:05.000Z",
+    "correlation_id": "c3c3c3c3-0001-4000-8000-000000000001",
+    "causation_id": "f3f3f3f3-0002-4000-8000-000000000002",
+    "payload": {
+      "event_id": "h3333333-0001-4000-8000-000000000001",
+      "source_id": "phone-cam-2",
+      "state": "DISCONNECTED",
+      "last_seen": "2026-09-25T10:10:01.000Z",
+      "frame_rate": 0.0,
+      "time_offset_ms": 3200.0,
+      "drop_count": 45,
+      "reason": "WebSocket carrier connection dropped"
+    }
+  }
+}

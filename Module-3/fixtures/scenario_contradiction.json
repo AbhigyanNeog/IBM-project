@@ -1,0 +1,66 @@
+{
+  "scenario_name": "conflicting_evidence_empty_vs_detected",
+  "description": "laptop-cam-1 reports high-confidence backpack, but phone-cam-1 reports clear area in the same zone.",
+  "events": [
+    {
+      "message_id": "b1b2c3d4-0001-4000-8000-000000000001",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "99999999-0000-4000-8000-000000000002",
+      "producer": "services/unit-ai",
+      "produced_at": "2026-09-25T10:05:00.000Z",
+      "correlation_id": "c2c2c2c2-0001-4000-8000-000000000001",
+      "causation_id": "f2f2f2f2-0001-4000-8000-000000000001",
+      "payload": {
+        "event_id": "e2222222-0001-4000-8000-000000000001",
+        "source_id": "laptop-cam-1",
+        "parent_frame_id": "frame-010",
+        "model_id": "yolov8m-visdrone-fine-tuned",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "backpack",
+        "track_id": "track-105",
+        "confidence": 0.76,
+        "region": {
+          "x": 100.0,
+          "y": 100.0,
+          "width": 50.0,
+          "height": 50.0,
+          "zone": "CENTRAL_LAB_ZONE",
+          "spatial_coordinates": { "x": 1.0, "y": 1.0, "z": 0.0 }
+        },
+        "observed_at": "2026-09-25T10:05:00.000Z",
+        "attributes": { "unattended": true }
+      }
+    },
+    {
+      "message_id": "b1b2c3d4-0002-4000-8000-000000000002",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "99999999-0000-4000-8000-000000000002",
+      "producer": "services/unit-ai",
+      "produced_at": "2026-09-25T10:05:00.500Z",
+      "correlation_id": "c2c2c2c2-0001-4000-8000-000000000001",
+      "causation_id": "f2f2f2f2-0002-4000-8000-000000000002",
+      "payload": {
+        "event_id": "e2222222-0002-4000-8000-000000000002",
+        "source_id": "phone-cam-1",
+        "parent_frame_id": "frame-011",
+        "model_id": "yolov8m-visdrone-fine-tuned",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "clear",
+        "track_id": "track-none",
+        "confidence": 0.82,
+        "region": {
+          "x": 105.0,
+          "y": 98.0,
+          "width": 55.0,
+          "height": 55.0,
+          "zone": "CENTRAL_LAB_ZONE",
+          "spatial_coordinates": { "x": 1.1, "y": 0.9, "z": 0.0 }
+        },
+        "observed_at": "2026-09-25T10:05:00.400Z",
+        "attributes": {}
+      }
+    }
+  ]
+}

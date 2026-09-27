@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ServiceHealth",
+  "type": "object",
+  "required": [
+    "event_id",
+    "service_id",
+    "state",
+    "version",
+    "checked_at",
+    "details"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "service_id": { "type": "string" },
+    "state": { "type": "string", "enum": ["HEALTHY", "DEGRADED", "UNHEALTHY", "STARTING"] },
+    "version": { "type": "string" },
+    "checked_at": { "type": "string", "format": "date-time" },
+    "details": { "type": "object" }
+  }
+}

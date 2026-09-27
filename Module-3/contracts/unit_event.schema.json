@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UnitEvent",
+  "type": "object",
+  "required": [
+    "event_id",
+    "parent_frame_id",
+    "model_id",
+    "model_hash",
+    "class",
+    "track_id",
+    "confidence",
+    "region",
+    "observed_at"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "source_id": { "type": "string" },
+    "parent_frame_id": { "type": "string", "format": "uuid" },
+    "model_id": { "type": "string" },
+    "model_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "class": { "type": "string" },
+    "track_id": { "type": "string" },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "region": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "zone": { "type": "string" },
+        "spatial_coordinates": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "z": { "type": "number" }
+          }
+        }
+      }
+    },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "attributes": { "type": "object" }
+  }
+}

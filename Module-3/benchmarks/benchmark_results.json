@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-09-27T15:57:37.793313+00:00",
+  "total_samples": 120,
+  "baseline_rule": {
+    "precision": 0.6667,
+    "recall": 1.0,
+    "f1_score": 0.8,
+    "false_alert_rate": 0.5,
+    "brier_score_calibration": 0.3129,
+    "p50_latency_ms": 0.03,
+    "p95_latency_ms": 0.09
+  },
+  "proposed_provenance_weighted": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "false_alert_rate": 0.0,
+    "brier_score_calibration": 0.2379,
+    "p50_latency_ms": 0.05,
+    "p95_latency_ms": 0.19
+  }
+}

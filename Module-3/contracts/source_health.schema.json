@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SourceHealth",
+  "type": "object",
+  "required": [
+    "event_id",
+    "source_id",
+    "state",
+    "last_seen",
+    "frame_rate",
+    "time_offset_ms",
+    "drop_count",
+    "reason"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "source_id": { "type": "string" },
+    "state": { "type": "string", "enum": ["HEALTHY", "DEGRADED", "STALE", "DISCONNECTED", "OFFLINE"] },
+    "last_seen": { "type": "string", "format": "date-time" },
+    "frame_rate": { "type": "number", "minimum": 0 },
+    "time_offset_ms": { "type": "number" },
+    "drop_count": { "type": "integer", "minimum": 0 },
+    "reason": { "type": "string" }
+  }
+}

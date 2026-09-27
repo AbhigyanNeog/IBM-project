@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "subjects": {
+    "hev.v1.source.frame": {
+      "message_type": "SourceFrame",
+      "publisher": "Module 1",
+      "subscribers": ["Module 2", "Module 6"]
+    },
+    "hev.v1.source.health": {
+      "message_type": "SourceHealth",
+      "publisher": "Module 1",
+      "subscribers": ["Module 3", "Module 5", "Module 6"]
+    },
+    "hev.v1.unit.event": {
+      "message_type": "UnitEvent",
+      "publisher": "Module 2",
+      "subscribers": ["Module 3", "Module 5", "Module 6"]
+    },
+    "hev.v1.domain.alert": {
+      "message_type": "DomainAlert",
+      "publisher": "Module 3",
+      "subscribers": ["Module 4", "Module 5", "Module 6"]
+    },
+    "hev.v1.recommendation": {
+      "message_type": "Recommendation",
+      "publisher": "Module 4",
+      "subscribers": ["Module 5", "Module 6"]
+    },
+    "hev.v1.approval.decision": {
+      "message_type": "ApprovalDecision",
+      "publisher": "Module 5",
+      "subscribers": ["Module 4", "Module 6"]
+    },
+    "hev.v1.decision.status": {
+      "message_type": "DecisionStatus",
+      "publisher": "Module 4",
+      "subscribers": ["Module 5", "Module 6"]
+    },
+    "hev.v1.state.update": {
+      "message_type": "StateUpdate",
+      "publisher": "Module 5 projector",
+      "subscribers": ["Operator API", "God's Eye View clients"]
+    },
+    "hev.v1.service.health": {
+      "message_type": "ServiceHealth",
+      "publisher": "Every module",
+      "subscribers": ["Module 6 health aggregator", "Module 5 status view"]
+    }
+  }
+}

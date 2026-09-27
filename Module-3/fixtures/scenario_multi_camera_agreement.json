@@ -1,0 +1,66 @@
+{
+  "scenario_name": "multi_camera_unattended_backpack_restricted_zone",
+  "description": "Two cameras (laptop-cam-1 and phone-cam-1) observe a stationary unattended backpack in RESTRICTED_ZONE_ALPHA.",
+  "events": [
+    {
+      "message_id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "99999999-0000-4000-8000-000000000001",
+      "producer": "services/unit-ai",
+      "produced_at": "2026-09-25T10:00:01.000Z",
+      "correlation_id": "c1c1c1c1-0001-4000-8000-000000000001",
+      "causation_id": "f1f1f1f1-0001-4000-8000-000000000001",
+      "payload": {
+        "event_id": "e1111111-0001-4000-8000-000000000001",
+        "source_id": "laptop-cam-1",
+        "parent_frame_id": "frame-001",
+        "model_id": "yolov8m-visdrone-fine-tuned",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "backpack",
+        "track_id": "track-101",
+        "confidence": 0.88,
+        "region": {
+          "x": 120.0,
+          "y": 140.0,
+          "width": 64.0,
+          "height": 72.0,
+          "zone": "RESTRICTED_ZONE_ALPHA",
+          "spatial_coordinates": { "x": 2.4, "y": 3.1, "z": 0.0 }
+        },
+        "observed_at": "2026-09-25T10:00:00.850Z",
+        "attributes": { "unattended": true, "stationary_seconds": 12.0 }
+      }
+    },
+    {
+      "message_id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "99999999-0000-4000-8000-000000000001",
+      "producer": "services/unit-ai",
+      "produced_at": "2026-09-25T10:00:01.200Z",
+      "correlation_id": "c1c1c1c1-0001-4000-8000-000000000001",
+      "causation_id": "f1f1f1f1-0002-4000-8000-000000000002",
+      "payload": {
+        "event_id": "e1111111-0002-4000-8000-000000000002",
+        "source_id": "phone-cam-1",
+        "parent_frame_id": "frame-002",
+        "model_id": "yolov8m-visdrone-fine-tuned",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "backpack",
+        "track_id": "track-204",
+        "confidence": 0.84,
+        "region": {
+          "x": 210.0,
+          "y": 95.0,
+          "width": 60.0,
+          "height": 68.0,
+          "zone": "RESTRICTED_ZONE_ALPHA",
+          "spatial_coordinates": { "x": 2.5, "y": 3.0, "z": 0.0 }
+        },
+        "observed_at": "2026-09-25T10:00:01.050Z",
+        "attributes": { "unattended": true, "stationary_seconds": 12.5 }
+      }
+    }
+  ]
+}
