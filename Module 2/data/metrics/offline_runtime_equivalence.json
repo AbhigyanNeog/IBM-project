@@ -1,0 +1,10 @@
+{
+  "source_weights": "yolov8n.pt",
+  "exported_format": "torchscript",
+  "exported_path": "yolov8n.torchscript",
+  "tolerance": 0.05,
+  "pytorch_detections_count": 7,
+  "torchscript_detections_count": 8,
+  "max_confidence_deviation": 0.02264,
+  "output_equivalence_passed": true
+}

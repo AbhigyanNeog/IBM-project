@@ -1,0 +1,14 @@
+{
+  "source_id": "cam-tabletop-photo",
+  "run_id": "day15-official-demo-run",
+  "processed_frames": 30,
+  "published_unit_events": 147,
+  "rejected_unauthorized_frames": 0,
+  "checksum_failures": 0,
+  "latency_p50_ms": 134.53,
+  "latency_p95_ms": 259.16,
+  "throughput_fps": 1.27,
+  "model_id": "yolov8n:0.35:cpu",
+  "model_hash": "sha256:f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "device": "cpu"
+}

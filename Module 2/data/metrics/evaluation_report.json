@@ -1,0 +1,112 @@
+{
+  "evaluation": {
+    "source_id": "cam-tabletop-photo",
+    "conf_threshold": 0.35,
+    "iou_match_threshold": 0.4,
+    "total_frames": 30,
+    "tp": 90,
+    "fp": 57,
+    "fn": 0,
+    "precision": 0.6122,
+    "recall": 1.0,
+    "f1": 0.7595,
+    "class_breakdown": {
+      "bag": {
+        "tp": 30,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "bottle": {
+        "tp": 30,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "chair": {
+        "tp": 30,
+        "fp": 57,
+        "fn": 0,
+        "precision": 0.3448,
+        "recall": 1.0,
+        "f1": 0.5128
+      }
+    },
+    "latency_p50_ms": 223.2,
+    "latency_p90_ms": 255.92,
+    "latency_p95_ms": 267.75,
+    "throughput_fps": 4.48,
+    "device": "cpu",
+    "model_id": "yolov8n:0.35:cpu",
+    "model_hash": "sha256:f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
+  },
+  "sweep": [
+    {
+      "confidence": 0.15,
+      "precision": 0.2542,
+      "recall": 1.0,
+      "f1": 0.4054,
+      "tp": 90,
+      "fp": 264,
+      "fn": 0
+    },
+    {
+      "confidence": 0.25,
+      "precision": 0.4455,
+      "recall": 1.0,
+      "f1": 0.6164,
+      "tp": 90,
+      "fp": 112,
+      "fn": 0
+    },
+    {
+      "confidence": 0.35,
+      "precision": 0.6122,
+      "recall": 1.0,
+      "f1": 0.7595,
+      "tp": 90,
+      "fp": 57,
+      "fn": 0
+    },
+    {
+      "confidence": 0.45,
+      "precision": 0.764,
+      "recall": 0.7556,
+      "f1": 0.7598,
+      "tp": 68,
+      "fp": 21,
+      "fn": 22
+    },
+    {
+      "confidence": 0.55,
+      "precision": 1.0,
+      "recall": 0.5889,
+      "f1": 0.7413,
+      "tp": 53,
+      "fp": 0,
+      "fn": 37
+    },
+    {
+      "confidence": 0.65,
+      "precision": 1.0,
+      "recall": 0.3778,
+      "f1": 0.5484,
+      "tp": 34,
+      "fp": 0,
+      "fn": 56
+    },
+    {
+      "confidence": 0.75,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "tp": 30,
+      "fp": 0,
+      "fn": 60
+    }
+  ]
+}

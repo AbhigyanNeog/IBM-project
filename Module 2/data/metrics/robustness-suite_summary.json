@@ -1,0 +1,14 @@
+{
+  "source_id": "robustness-suite",
+  "run_id": "7f6b7d72-f1ea-4061-93f1-7f3c514b38e7",
+  "processed_frames": 47,
+  "published_unit_events": 0,
+  "rejected_unauthorized_frames": 1,
+  "checksum_failures": 0,
+  "latency_p50_ms": 207.3,
+  "latency_p95_ms": 278.03,
+  "throughput_fps": 2.45,
+  "model_id": "yolov8n:0.35:cpu",
+  "model_hash": "sha256:f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "device": "cpu"
+}

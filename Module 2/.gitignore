@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest / Cache
+.pytest_cache/
+.coverage
+
+# Environments
+.venv/
+venv/
+ENV/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Live / Personal Camera captures and temporary frames (STRICT PRIVACY)
+data/frames/
+data/previews/
+data/tracker_state/
+data/unit_events/live-webcam*
+data/unit_events/my-webcam*
+*.mp4
+*.avi
