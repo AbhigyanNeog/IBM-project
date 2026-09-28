@@ -1,0 +1,24 @@
+
+<div class="container mt-4">
+<h2 class="text-center">Student Grades</h2>
+
+<select [(ngModel)]="filter">
+<option value="all">All</option>
+<option value="passed">Passed</option>
+<option value="failed">Failed</option>
+</select>
+
+<button (click)="sortAsc=!sortAsc">
+{{ sortAsc ? 'Sort Desc' : 'Sort Asc' }}
+</button>
+
+<table *ngIf="filteredStudents.length>0">
+<tr><th>Name</th><th>Subject</th><th>Grade</th><th>Result</th></tr>
+<tr *ngFor="let s of filteredStudents">
+<td>{{s.name}}</td>
+<td>{{s.subject}}</td>
+<td [style.color]="s.grade<50?'red':'green'">{{s.grade}}</td>
+<td>{{getGradeCategory(s.grade)}}</td>
+</tr>
+</table>
+</div>
