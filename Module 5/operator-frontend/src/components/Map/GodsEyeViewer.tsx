@@ -32,8 +32,8 @@ export const GodsEyeViewer: React.FC = () => {
       selectionIndicator: false,
       timeline: false,
       navigationHelpButton: false,
-      // If offline, use empty or basic imagery provider without outbound network calls
-      imageryProvider: isOffline ? false : undefined,
+      // If offline, disable base layer to prevent external network calls
+      baseLayer: isOffline ? false : undefined,
     });
 
     // Remove credits container clutter in prototype view
