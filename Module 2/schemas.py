@@ -99,6 +99,14 @@ class UnitEvent(BaseModel):
     schema_version: str = SCHEMA_VERSION
     local_condition: Optional[str] = None  # Configured local anomaly/ROI rule, e.g. "restricted_zone_entry"
 
+    # Extended telemetry, tracking, and provenance metadata
+    source_id: Optional[str] = None
+    position: Optional[dict] = None          # e.g. {"center_x": 0.45, "center_y": 0.52}
+    direction: Optional[float] = None        # Movement direction angle in degrees
+    velocity: Optional[float] = None         # Estimated velocity magnitude (coords/frame or px/s)
+    track_history: Optional[list] = None     # Recent spatial history points
+    provenance: Optional[dict] = None        # Lineage & system provenance metadata
+
     model_config = {"populate_by_name": True}
 
     @field_validator("confidence")

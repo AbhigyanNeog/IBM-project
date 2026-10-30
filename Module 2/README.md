@@ -147,4 +147,62 @@ Tested on Intel Core i5-1335U (CPU baseline):
 - `export_offline_runtime.py` — TorchScript offline export and tolerance checker.
 - `docs/MODEL_CARD.md` — Complete software provenance and license record.
 - `docs/BENCHMARK_REPORT.md` — Generated benchmark evaluation report.
-- `tests/` — Complete unit, contract, and integration test suite.
+---
+
+## 8. Extended Production Features & Exact Commands
+
+### 8.1 Unified Pipeline (Detection + ByteTrack + SQLite Persistence)
+Run the full inference and ByteTrack tracking pipeline on any image or video:
+
+```bash
+# Process static image
+python pipeline.py --image data/tabletop_lab_scene.jpg --out data/outputs/annotated_image.jpg
+
+# Process video stream with ByteTrack kinematics
+python pipeline.py --video data/sample_mot17.mp4 --out data/outputs/annotated_video.mp4 --max-frames 30
+```
+
+### 8.2 FastAPI REST Service
+Start the microservice server:
+```bash
+uvicorn app:app --host 0.0.0.0 --port 8000
+```
+
+Available REST Endpoints:
+- `GET  /health` : Health status, model metadata, uptime, and database metrics.
+- `POST /detect` : Runs YOLO detection on uploaded image or local path.
+- `POST /process-video` : Runs detection, ByteTrack tracking, and emits UnitEvents into SQLite.
+- `GET  /observations` : Query raw detections with confidence and bounding boxes.
+- `GET  /tracks` : Query tracks with velocity, direction, and spatial history.
+- `GET  /events` : Query schema-compliant `UnitEvent`s.
+
+Quick Curl Verification:
+```bash
+# Health check
+curl http://127.0.0.1:8000/health
+
+# Query persisted UnitEvents
+curl http://127.0.0.1:8000/events?limit=5
+
+# Query active tracks and velocities
+curl http://127.0.0.1:8000/tracks?limit=5
+```
+
+### 8.3 VisDrone DET YOLO Conversion & Fine-Tuning
+Prepare VisDrone annotations and run configurable fine-tuning:
+
+```bash
+# 1. Convert VisDrone DET annotations to YOLO normalized format
+python convert_visdrone.py --train-samples 30 --val-samples 15
+
+# 2. Run fine-tuning training experiment on CPU
+python train_visdrone.py --epochs 1 --batch-size 4 --imgsz 320 --device cpu
+```
+Trained checkpoints are automatically saved to `runs/visdrone_finetune/visdrone_quick_exp/weights/best.pt`.
+
+### 8.4 Full Automated Test Suite (22 Tests)
+```bash
+pytest tests/ -v
+```
+All 22 unit, contract, schema, ByteTracker, SQLite persistence, and FastAPI integration tests pass with 100% compliance.
+

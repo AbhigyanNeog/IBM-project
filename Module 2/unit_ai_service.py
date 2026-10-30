@@ -30,6 +30,7 @@ import cv2
 import numpy as np
 
 from detector import Detection, UnitDetector
+from database import Database
 from rules import LocalRuleEngine, NormalizedRect, SourceRuleConfig
 from schemas import (
     BoundingRegion,
@@ -168,6 +169,7 @@ def run(
     # Initialize Detector & Tracker
     detector = UnitDetector(weights_path=weights, conf_threshold=conf_threshold, device=device)
     tracker = IOUTracker(source_id=source_id)
+    db = Database()
 
     # Initialize Local Rule Engine
     rule_config = SourceRuleConfig(source_id=source_id)
@@ -233,14 +235,22 @@ def run(
 
                 unit_event = UnitEvent(
                     parent_frame_id=frame_msg.event_id,
+                    source_id=source_id,
                     model_id=detector.model_id,
                     model_hash=detector.model_hash,
                     **{"class": det.class_name},
                     track_id=track_id,
                     confidence=det.confidence,
                     region=BoundingRegion(x=det.x, y=det.y, width=det.width, height=det.height),
+                    position={"center_x": round(det.x + det.width / 2.0, 4), "center_y": round(det.y + det.height / 2.0, 4)},
                     observed_at=now_iso(),
                     local_condition=condition,
+                    provenance={
+                        "source_id": source_id,
+                        "frame_sequence": frame_msg.sequence,
+                        "run_id": run_id,
+                        "parent_frame_id": frame_msg.event_id,
+                    }
                 )
                 out_envelope = wrap(
                     unit_event,
@@ -252,6 +262,18 @@ def run(
                 )
                 out.write(out_envelope.model_dump_json() + "\n")
                 count_events += 1
+
+                # Persist in SQLite
+                db.save_observation(
+                    event_id=unit_event.event_id,
+                    source_id=source_id,
+                    parent_frame_id=frame_msg.event_id,
+                    class_name=det.class_name,
+                    confidence=det.confidence,
+                    x=det.x, y=det.y, w=det.width, h=det.height,
+                    observed_at=unit_event.observed_at
+                )
+                db.save_unit_event(unit_event, raw_payload=out_envelope.model_dump())
 
             if save_preview:
                 raw_pred = detector.model(frame, verbose=False, conf=conf_threshold, device=device)[0]
