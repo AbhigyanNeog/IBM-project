@@ -31,9 +31,16 @@ class AlertStatus(str, Enum):
 
 
 class SpatialCoordinates(BaseModel):
+    """
+    3D spatial coordinates with optional WGS-84 geodetic GPS coordinates
+    for OpenStreetMap Southern Zone alignment.
+    """
     x: float = 0.0
     y: float = 0.0
     z: float = 0.0
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    alt: Optional[float] = None
 
 
 class BoundingRegion(BaseModel):
@@ -73,11 +80,18 @@ class SourceHealthPayload(BaseModel):
 
 
 class SpatialEstimate(BaseModel):
+    """
+    Spatial centroid estimate with uncertainty radius and optional WGS-84 GPS coordinates
+    projected against OpenStreetMap Southern Zone layers.
+    """
     x: float
     y: float
     z: float = 0.0
     zone: str
     uncertainty_radius_m: float = 0.5
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    geodetic_crs: Optional[str] = "EPSG:4326"
 
 
 class DomainAlertPayload(BaseModel):
@@ -132,6 +146,13 @@ class ServiceHealthDetails(BaseModel):
     events_processed: int = 0
     uptime_seconds: float = 0.0
     fusion_engine_mode: str = "PROVENANCE_WEIGHTED"
+    datasets_configured: List[str] = Field(default_factory=lambda: [
+        "MOT17.zip",
+        "MOT17Labels.zip",
+        "VisDrone-DET",
+        "VisDrone-MOT",
+        "OpenStreetMap-Geofabrik-Southern-Zone"
+    ])
 
 
 class ServiceHealthPayload(BaseModel):

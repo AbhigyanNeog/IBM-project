@@ -29,10 +29,10 @@ class RiskScorer:
         """
         Calculates operational risk score independently from evidential confidence.
         Combines:
-        1. Class Threat Prior
-        2. Zone Sensitivity Weight
+        1. Class Threat Prior (calibrated for VisDrone vehicles, MOT17 pedestrians, luggage)
+        2. Zone Sensitivity Weight (incorporating OpenStreetMap Southern Zone layers)
         3. Dwell / Temporal Persistence
-        4. Explicit Anomaly Flags
+        4. Explicit Anomaly Flags (unattended, restricted access, aerial reconnaissance)
         """
         cls_key = cluster.primary_class.lower()
         base_prior = self.class_priors.get(cls_key, self.class_priors.get("default", 0.40))
@@ -44,7 +44,7 @@ class RiskScorer:
         last_seen = parse_iso_utc(cluster.supporting_events[-1].observed_at)
         dwell_seconds = max(0.0, (last_seen - first_seen).total_seconds())
 
-        # Dwell modifier: objects stationary for > 10s have higher risk factor
+        # Dwell modifier: objects/targets persistent or loitering for > 10s have higher risk factor
         dwell_factor = 1.0 + min(0.35, (dwell_seconds / 30.0) * 0.35)
 
         # Attribute-based anomaly bonuses
@@ -55,6 +55,11 @@ class RiskScorer:
                     anomaly_bonus = max(anomaly_bonus, 0.20)
                 if ev.attributes.get("restricted_access", False):
                     anomaly_bonus = max(anomaly_bonus, 0.25)
+                if ev.attributes.get("speed_anomaly", False):
+                    anomaly_bonus = max(anomaly_bonus, 0.20)
+                # In OpenStreetMap restricted areas, vehicles spotted via aerial reconnaissance carry elevated scrutiny
+                if ev.attributes.get("aerial_recon", False) and cluster.zone.startswith("OSM_"):
+                    anomaly_bonus = max(anomaly_bonus, 0.15)
 
         # Final raw risk calculation
         raw_risk = (base_prior * (zone_weight / 1.5) * dwell_factor) + anomaly_bonus

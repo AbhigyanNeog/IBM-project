@@ -26,6 +26,8 @@ try:
     from .risk_scorer import RiskScorer
     from .explainability import ExplainabilityGenerator
     from .expiry_manager import ExpiryManager
+    from .osm_resolver import OSMResolver
+    from .dataset_adapters import DatasetRegistry
 except (ImportError, ValueError):
     from src.models import (
         CommonEnvelope,
@@ -43,6 +45,8 @@ except (ImportError, ValueError):
     from src.risk_scorer import RiskScorer
     from src.explainability import ExplainabilityGenerator
     from src.expiry_manager import ExpiryManager
+    from src.osm_resolver import OSMResolver
+    from src.dataset_adapters import DatasetRegistry
 
 logger = logging.getLogger("domain_fusion_service")
 
@@ -54,6 +58,7 @@ class DomainFusionService:
         self.risk_scorer = RiskScorer()
         self.explainability_gen = ExplainabilityGenerator()
         self.expiry_manager = ExpiryManager()
+        self.osm_resolver = OSMResolver()
 
         self.events_processed_count: int = 0
         self.alerts_generated_count: int = 0
@@ -68,9 +73,18 @@ class DomainFusionService:
     def process_unit_event(self, envelope: CommonEnvelope) -> Optional[DomainAlertPayload]:
         """
         Main pipeline entrypoint for UnitEvent messages.
+        Ingests events from MOT17 ground sensors, VisDrone aerial drones, or lab streams.
         """
         self.events_processed_count += 1
         unit_event = UnitEventPayload(**envelope.payload)
+
+        # 0. OpenStreetMap Southern Zone Geofence Resolution
+        if unit_event.region.zone in [None, "", "ZONE_DEFAULT"]:
+            resolved_zone = self.osm_resolver.resolve_from_spatial(
+                unit_event.region.spatial_coordinates,
+                fallback_zone="ZONE_DEFAULT"
+            )
+            unit_event.region.zone = resolved_zone
 
         # 1. Spatiotemporal Entity Matching & Clustering
         cluster = self.entity_matcher.match_and_cluster(unit_event)
@@ -154,6 +168,15 @@ class DomainFusionService:
 
         return domain_alert
 
+    def ingest_dataset_batch(self, events: List[CommonEnvelope]) -> List[DomainAlertPayload]:
+        """Ingests a series of events from a dataset adapter and returns generated alerts."""
+        alerts = []
+        for ev in events:
+            alert = self.process_unit_event(ev)
+            if alert:
+                alerts.append(alert)
+        return alerts
+
     def process_source_health(self, envelope: CommonEnvelope) -> List[DomainAlertPayload]:
         """
         Updates camera status and handles degradation of active alerts.
@@ -183,10 +206,21 @@ class DomainFusionService:
             registered_sources=list(self.fusion_engine.source_health.keys()),
             events_processed=self.events_processed_count,
             uptime_seconds=round(uptime, 2),
-            fusion_engine_mode="PROVENANCE_WEIGHTED"
+            fusion_engine_mode="PROVENANCE_WEIGHTED",
+            datasets_configured=[
+                "MOT17.zip",
+                "MOT17Labels.zip",
+                "VisDrone-DET",
+                "VisDrone-MOT",
+                "OpenStreetMap-Geofabrik-Southern-Zone"
+            ]
         )
         return ServiceHealthPayload(
             state="HEALTHY",
             version=config.version,
             details=details
         )
+
+    def get_dataset_status(self) -> dict:
+        """Returns provenance and storage status for all 4 project datasets."""
+        return DatasetRegistry.get_status_report()

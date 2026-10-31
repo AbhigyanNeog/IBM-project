@@ -20,6 +20,12 @@ try:
     )
     from .config import config
     from .service import DomainFusionService
+    from .dataset_adapters import (
+        MOT17Adapter,
+        VisDroneDETAdapter,
+        VisDroneMOTAdapter,
+        DatasetRegistry
+    )
 except (ImportError, ValueError):
     from src.models import (
         CommonEnvelope,
@@ -30,6 +36,12 @@ except (ImportError, ValueError):
     )
     from src.config import config
     from src.service import DomainFusionService
+    from src.dataset_adapters import (
+        MOT17Adapter,
+        VisDroneDETAdapter,
+        VisDroneMOTAdapter,
+        DatasetRegistry
+    )
 
 import socket
 from urllib.parse import urlparse
@@ -134,7 +146,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="HEV Module 3: Domain Fusion and Explainable Risk",
-    description="Combines Unit AI observations, performs provenance-weighted multi-source fusion, calculates decoupled operational risk, and produces explainable domain alerts.",
+    description="Combines Unit AI observations, performs provenance-weighted multi-source fusion, calculates decoupled operational risk, and produces explainable domain alerts across MOT17, VisDrone, and OpenStreetMap Southern Zone data sources.",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -173,6 +185,73 @@ def ingest_unit_event(envelope: CommonEnvelope):
 def ingest_source_health(envelope: CommonEnvelope):
     """Ingests a SourceHealth update and triggers alert downgrading if required."""
     return service.process_source_health(envelope)
+
+
+# --- DATASET MANAGEMENT & REPLAY ENDPOINTS ---
+
+@app.get("/datasets/status", tags=["Datasets"])
+def get_datasets_status():
+    """
+    Returns discovery status, paths, licenses, and configured parameters for:
+    - MOT17 (MOT17.zip, MOT17Labels.zip)
+    - VisDrone-DET (Task 1: Object Detection in Images)
+    - VisDrone-MOT (Task 4: Multi-Object Tracking)
+    - OpenStreetMap Geofabrik Southern Zone (.osm.pbf)
+    """
+    return service.get_dataset_status()
+
+
+@app.get("/osm/zones", tags=["OpenStreetMap"])
+def get_osm_zones():
+    """Returns all active OpenStreetMap Southern Zone geofences and sensitivity weights."""
+    zones = []
+    for zid, gf in service.osm_resolver.geofences.items():
+        zones.append({
+            "zone_id": zid,
+            "zone_name": gf.zone_name,
+            "sensitivity_weight": gf.sensitivity_weight,
+            "description": gf.description,
+            "bounding_box": {
+                "min_lat": gf.min_lat,
+                "max_lat": gf.max_lat,
+                "min_lon": gf.min_lon,
+                "max_lon": gf.max_lon
+            }
+        })
+    return {
+        "reference_origin": {
+            "latitude": service.osm_resolver.ref_lat,
+            "longitude": service.osm_resolver.ref_lon,
+            "region": "Southern Zone Regional Operational Center"
+        },
+        "zones_count": len(zones),
+        "zones": zones
+    }
+
+
+@app.post("/datasets/replay/mot17", response_model=List[DomainAlertPayload], tags=["Datasets"])
+def replay_mot17_fixture(num_frames: int = 10, num_tracks: int = 3):
+    """Generates and replays synthetic MOT17 benchmark tracking events through Domain Fusion."""
+    adapter = MOT17Adapter()
+    events = adapter.generate_synthetic_mot17_fixture(
+        num_frames=num_frames,
+        num_tracks=num_tracks,
+        source_id="mot17-cam-01",
+        zone="RESTRICTED_ZONE_ALPHA"
+    )
+    return service.ingest_dataset_batch(events)
+
+
+@app.post("/datasets/replay/visdrone", response_model=List[DomainAlertPayload], tags=["Datasets"])
+def replay_visdrone_fixture(num_frames: int = 10):
+    """Generates and replays synthetic VisDrone aerial drone tracking events through Domain Fusion."""
+    adapter = VisDroneMOTAdapter()
+    events = adapter.generate_synthetic_visdrone_mot_fixture(
+        num_frames=num_frames,
+        source_id="drone-cam-alpha",
+        zone="OSM_MILITARY_RESTRICTED"
+    )
+    return service.ingest_dataset_batch(events)
 
 
 def start_server():
