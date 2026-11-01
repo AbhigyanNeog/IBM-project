@@ -306,11 +306,12 @@ def test_e2e_module5_frontend_rendering_and_separation():
 # ---------------------------------------------------------------------------
 # Test 8: Evidence and Lineage Continuity Across Module Boundaries
 # ---------------------------------------------------------------------------
-def test_e2e_evidence_and_lineage_continuity():
+@pytest.mark.asyncio
+async def test_e2e_evidence_and_lineage_continuity():
     """Verify end-to-end lineage: Frame -> Detection -> Alert -> Recommendation."""
     projector = StateProjector()
     collector = UpstreamCollector(config=SETTINGS, projector=projector)
-    collector.poll_all_sync()
+    await collector.collect_all()
     snapshot = projector.get_snapshot()
 
     entities = snapshot.entities
