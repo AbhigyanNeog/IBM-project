@@ -9,6 +9,7 @@ import {
   Map as MapIcon,
   Crosshair,
   Maximize2,
+  MapPin,
 } from 'lucide-react';
 
 interface MapNavigationControlsProps {
@@ -100,6 +101,19 @@ export const MapNavigationControls: React.FC<MapNavigationControlsProps> = ({
     }
   };
 
+  // Quick Focus: Bangalore OSM Southern Zone Threat Area
+  const handleFlyToBangalore = () => {
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(77.596443, 12.973397, 12000),
+      orientation: {
+        heading: Cesium.Math.toRadians(0),
+        pitch: Cesium.Math.toRadians(-45),
+        roll: 0,
+      },
+      duration: 1.5,
+    });
+  };
+
   // Scene Mode Toggle: 3D Globe vs 2D Flat vs Columbus View
   const handleSwitchSceneMode = (mode: '3D' | '2D' | 'CV') => {
     setCurrentMode(mode);
@@ -159,6 +173,14 @@ export const MapNavigationControls: React.FC<MapNavigationControlsProps> = ({
           aria-label="Global Overview"
         >
           <Maximize2 size={16} />
+        </button>
+        <button
+          onClick={handleFlyToBangalore}
+          className="hud-btn"
+          title="Focus Bangalore Threat Zone (Module 3 OSM Sector)"
+          aria-label="Focus Bangalore Threat Zone"
+        >
+          <MapPin size={16} color="#ef4444" />
         </button>
       </div>
 

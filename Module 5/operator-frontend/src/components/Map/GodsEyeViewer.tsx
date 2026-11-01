@@ -91,41 +91,47 @@ export const GodsEyeViewer: React.FC = () => {
     };
   }, [operationalMode, setSelectedEntityId]);
 
-  // Compute coordinates for currently selected entity
+  // Compute coordinates for currently selected entity (strictly geographic only)
   const selectedEntity = selectedEntityId ? entities[selectedEntityId] : null;
   let selectedPosition: Cesium.Cartesian3 | null = null;
   if (selectedEntity?.coordinates) {
     const coords = selectedEntity.coordinates;
-    if (coords.lat !== undefined && coords.lon !== undefined) {
+    if (
+      typeof coords.lat === 'number' &&
+      typeof coords.lon === 'number' &&
+      !isNaN(coords.lat) &&
+      !isNaN(coords.lon)
+    ) {
       selectedPosition = Cesium.Cartesian3.fromDegrees(
         coords.lon,
         coords.lat,
-        coords.alt || 0
+        coords.alt || 20.0
       );
-    } else if (coords.x !== undefined && coords.y !== undefined) {
-      selectedPosition = new Cesium.Cartesian3(coords.x, coords.y, coords.z || 0);
     }
   }
 
   // Smooth camera flight when entity is selected
   useEffect(() => {
     const viewer = viewerRef.current;
-    if (!viewer || !selectedPosition) return;
+    if (!viewer || !selectedPosition || !selectedEntity?.coordinates) return;
 
-    viewer.camera.flyTo({
-      destination: Cesium.Cartesian3.add(
-        selectedPosition,
-        new Cesium.Cartesian3(10000, 10000, 10000),
-        new Cesium.Cartesian3()
-      ),
-      orientation: {
-        heading: Cesium.Math.toRadians(0),
-        pitch: Cesium.Math.toRadians(-45),
-        roll: 0,
-      },
-      duration: 1.2,
-    });
-  }, [selectedEntityId]); // Trigger only on entity ID change
+    const coords = selectedEntity.coordinates;
+    if (coords.lat !== undefined && coords.lon !== undefined) {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(
+          coords.lon,
+          coords.lat,
+          8500
+        ),
+        orientation: {
+          heading: Cesium.Math.toRadians(0),
+          pitch: Cesium.Math.toRadians(-45),
+          roll: 0,
+        },
+        duration: 1.5,
+      });
+    }
+  }, [selectedEntityId]);
 
   // Update entity markers whenever authoritative entities state updates
   useEffect(() => {
@@ -138,44 +144,50 @@ export const GodsEyeViewer: React.FC = () => {
       const coords = entity.coordinates;
       if (!coords) return;
 
-      let position: Cesium.Cartesian3 | undefined;
-      if (coords.lat !== undefined && coords.lon !== undefined) {
-        position = Cesium.Cartesian3.fromDegrees(
-          coords.lon,
-          coords.lat,
-          coords.alt || 0
-        );
-      } else if (coords.x !== undefined && coords.y !== undefined) {
-        // Tabletop / local Cartesian grid fallback
-        position = new Cesium.Cartesian3(coords.x, coords.y, coords.z || 0);
+      // Strict geographic invariant: ONLY plot entities with valid WGS84 GPS coordinates
+      if (
+        typeof coords.lat !== 'number' ||
+        typeof coords.lon !== 'number' ||
+        isNaN(coords.lat) ||
+        isNaN(coords.lon)
+      ) {
+        return; // Exclude image-relative coordinates and non-geographic sources
       }
 
-      if (position) {
-        const isSelected = entity.entity_id === selectedEntityId;
-        dataSource.entities.add({
-          id: entity.entity_id,
-          name: entity.entity_id,
-          position: position,
-          point: {
-            pixelSize: isSelected ? 14 : 10,
-            color: entity.status === 'ACTIVE'
-              ? Cesium.Color.fromCssColorString('#10b981')
-              : entity.status === 'DEGRADED'
-              ? Cesium.Color.fromCssColorString('#f59e0b')
-              : Cesium.Color.fromCssColorString('#ef4444'),
-            outlineColor: isSelected ? Cesium.Color.WHITE : Cesium.Color.BLACK,
-            outlineWidth: isSelected ? 3 : 1,
-          },
-          label: {
-            text: `${entity.entity_type}:${entity.entity_id.substring(0, 8)}`,
-            font: '11px monospace',
-            fillColor: Cesium.Color.WHITE,
-            showBackground: true,
-            backgroundColor: new Cesium.Color(0.1, 0.1, 0.1, 0.7),
-            pixelOffset: new Cesium.Cartesian2(0, -18),
-          },
-        });
-      }
+      const position = Cesium.Cartesian3.fromDegrees(
+        coords.lon,
+        coords.lat,
+        coords.alt || 20.0
+      );
+
+      const isSelected = entity.entity_id === selectedEntityId;
+      const isThreat = entity.entity_type === 'van' || entity.entity_id.startsWith('threat-');
+
+      dataSource.entities.add({
+        id: entity.entity_id,
+        name: entity.entity_id,
+        position: position,
+        point: {
+          pixelSize: isSelected ? 16 : isThreat ? 12 : 10,
+          color: isThreat
+            ? Cesium.Color.fromCssColorString('#ef4444')
+            : entity.status === 'ACTIVE'
+            ? Cesium.Color.fromCssColorString('#10b981')
+            : Cesium.Color.fromCssColorString('#f59e0b'),
+          outlineColor: isSelected ? Cesium.Color.WHITE : Cesium.Color.BLACK,
+          outlineWidth: isSelected ? 3 : 1.5,
+        },
+        label: {
+          text: isThreat
+            ? `THREAT: ${entity.entity_type.toUpperCase()} (OSM Bangalore)\n[${coords.lat.toFixed(4)}° N, ${coords.lon.toFixed(4)}° E]`
+            : `${entity.entity_type}:${entity.entity_id.substring(0, 8)}`,
+          font: isThreat ? 'bold 12px monospace' : '11px monospace',
+          fillColor: isThreat ? Cesium.Color.fromCssColorString('#fca5a5') : Cesium.Color.WHITE,
+          showBackground: true,
+          backgroundColor: new Cesium.Color(0.08, 0.1, 0.15, 0.85),
+          pixelOffset: new Cesium.Cartesian2(0, -28),
+        },
+      });
     });
   }, [entities, selectedEntityId]);
 

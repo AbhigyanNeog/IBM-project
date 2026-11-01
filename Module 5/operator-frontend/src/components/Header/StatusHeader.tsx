@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Wifi, WifiOff, RefreshCw, Radio } from 'lucide-react';
+import { ShieldCheck, Wifi, WifiOff, RefreshCw, Radio, DownloadCloud } from 'lucide-react';
 import { useOperationalState } from '../../context/OperationalStateContext';
 
 export const StatusHeader: React.FC = () => {
@@ -12,6 +12,8 @@ export const StatusHeader: React.FC = () => {
     operationalMode,
     setOperationalMode,
     resyncSnapshot,
+    triggerPoll,
+    isPolling,
   } = useOperationalState();
 
   const entityCount = Object.keys(entities).length;
@@ -66,6 +68,17 @@ export const StatusHeader: React.FC = () => {
             <option value="cloud">CLOUD (Opt-in)</option>
           </select>
         </div>
+
+        <button
+          onClick={triggerPoll}
+          disabled={isPolling}
+          className={`btn-poll ${isPolling ? 'polling' : ''}`}
+          title="Collect and ingest records across Modules 1, 2, 3, and 4"
+          aria-label="Collect from Upstream Modules"
+        >
+          <DownloadCloud size={14} className={isPolling ? 'animate-spin' : ''} />
+          <span>{isPolling ? 'Collecting...' : 'Poll Upstream'}</span>
+        </button>
 
         <button
           onClick={resyncSnapshot}

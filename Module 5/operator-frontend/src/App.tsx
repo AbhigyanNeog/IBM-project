@@ -6,6 +6,7 @@ import { SynchronizedList } from './components/List/SynchronizedList';
 import { OperationalTimeline } from './components/Timeline/OperationalTimeline';
 import { EvidenceDrawer } from './components/Evidence/EvidenceDrawer';
 import { ApprovalView } from './components/Approval/ApprovalView';
+import { AlertsPanel } from './components/Alerts/AlertsPanel';
 import './App.css';
 
 export const AppContent: React.FC = () => {
@@ -19,8 +20,9 @@ export const AppContent: React.FC = () => {
           <GodsEyeViewer />
         </section>
 
-        {/* Right Sidebar: Evidence & Approval Queues */}
-        <aside className="grid-cell cell-sidebar" aria-label="Operator Inspection and Approval">
+        {/* Right Sidebar: Alerts, Approval Queue & Evidence Drawer */}
+        <aside className="grid-cell cell-sidebar" aria-label="Operator Inspection, Alerts, and Approval">
+          <AlertsPanel />
           <ApprovalView />
           <EvidenceDrawer />
         </aside>

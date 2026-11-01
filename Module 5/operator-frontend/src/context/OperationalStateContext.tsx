@@ -24,9 +24,16 @@ interface OperationalStateContextValue {
   deltaLog: StateDelta[];
   selectedEntityId: string | null;
   setSelectedEntityId: (id: string | null) => void;
+  selectedAlertId: string | null;
+  setSelectedAlertId: (id: string | null) => void;
+  selectedRecommendationId: string | null;
+  setSelectedRecommendationId: (id: string | null) => void;
+  clearSelection: () => void;
   operationalMode: 'offline' | 'cloud';
   setOperationalMode: (mode: 'offline' | 'cloud') => void;
   resyncSnapshot: () => Promise<void>;
+  triggerPoll: () => Promise<void>;
+  isPolling: boolean;
 }
 
 const OperationalStateContext = createContext<OperationalStateContextValue | undefined>(undefined);
@@ -38,8 +45,41 @@ export const OperationalStateProvider: React.FC<{ children: React.ReactNode }> =
   const [alerts, setAlerts] = useState<Record<string, OperationalAlert>>({});
   const [recommendations, setRecommendations] = useState<Record<string, OperationalRecommendation>>({});
   const [deltaLog, setDeltaLog] = useState<StateDelta[]>([]);
-  const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
+  const [selectedEntityId, setSelectedEntityIdState] = useState<string | null>(null);
+  const [selectedAlertId, setSelectedAlertIdState] = useState<string | null>(null);
+  const [selectedRecommendationId, setSelectedRecommendationIdState] = useState<string | null>(null);
   const [operationalMode, setOperationalMode] = useState<'offline' | 'cloud'>('offline');
+  const [isPolling, setIsPolling] = useState<boolean>(false);
+
+  const setSelectedEntityId = useCallback((id: string | null) => {
+    setSelectedEntityIdState(id);
+    if (id) {
+      setSelectedAlertIdState(null);
+      setSelectedRecommendationIdState(null);
+    }
+  }, []);
+
+  const setSelectedAlertId = useCallback((id: string | null) => {
+    setSelectedAlertIdState(id);
+    if (id) {
+      setSelectedEntityIdState(null);
+      setSelectedRecommendationIdState(null);
+    }
+  }, []);
+
+  const setSelectedRecommendationId = useCallback((id: string | null) => {
+    setSelectedRecommendationIdState(id);
+    if (id) {
+      setSelectedEntityIdState(null);
+      setSelectedAlertIdState(null);
+    }
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelectedEntityIdState(null);
+    setSelectedAlertIdState(null);
+    setSelectedRecommendationIdState(null);
+  }, []);
 
   const wsRef = useRef<WebSocket | null>(null);
   const versionRef = useRef<number>(0);
@@ -70,6 +110,23 @@ export const OperationalStateProvider: React.FC<{ children: React.ReactNode }> =
       setSyncStatus('DISCONNECTED');
     }
   }, []);
+
+  // Upstream integration poll trigger
+  const triggerPoll = useCallback(async () => {
+    try {
+      setIsPolling(true);
+      const res = await fetch('http://127.0.0.1:8005/api/v1/integrations/poll', {
+        method: 'POST',
+      });
+      if (res.ok) {
+        await resyncSnapshot();
+      }
+    } catch (err) {
+      console.warn('Upstream poll failed:', err);
+    } finally {
+      setIsPolling(false);
+    }
+  }, [resyncSnapshot]);
 
   // WebSocket lifecycle management
   useEffect(() => {
@@ -187,9 +244,16 @@ export const OperationalStateProvider: React.FC<{ children: React.ReactNode }> =
         deltaLog,
         selectedEntityId,
         setSelectedEntityId,
+        selectedAlertId,
+        setSelectedAlertId,
+        selectedRecommendationId,
+        setSelectedRecommendationId,
+        clearSelection,
         operationalMode,
         setOperationalMode,
         resyncSnapshot,
+        triggerPoll,
+        isPolling,
       }}
     >
       {children}

@@ -39,6 +39,19 @@ export interface OperationalAlert {
   missing_evidence: string[];
   valid_until: string;
   created_at: string;
+  evidence_hash?: string;
+  spatial_estimate?: {
+    x?: number;
+    y?: number;
+    z?: number;
+    zone?: string;
+    lat?: number;
+    lon?: number;
+    alt?: number;
+    uncertainty_radius_m?: number;
+    geodetic_crs?: string;
+  };
+  attributes?: Record<string, unknown>;
 }
 
 export interface OperationalRecommendation {
@@ -51,6 +64,7 @@ export interface OperationalRecommendation {
   status: string;
   valid_until: string;
   created_at: string;
+  attributes?: Record<string, unknown>;
 }
 
 export interface StateDelta {
