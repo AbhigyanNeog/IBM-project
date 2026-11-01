@@ -16,6 +16,8 @@ from .projector.state_projector import StateProjector
 from .ws.connection_manager import ConnectionManager
 from .api.routes_snapshot import router as snapshot_router
 from .api.routes_health import router as health_router
+from .api.routes_integrations import router as integrations_router
+from .integrations.upstream_collector import UpstreamCollector
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("module5")
@@ -47,9 +49,11 @@ def create_app() -> FastAPI:
     # Initialize state engines
     projector = StateProjector(operational_mode=settings.OPERATIONAL_MODE)
     ws_manager = ConnectionManager(projector=projector)
+    collector = UpstreamCollector(projector=projector, ws_manager=ws_manager, config=settings)
 
     app.state.projector = projector
     app.state.ws_manager = ws_manager
+    app.state.collector = collector
     app.state.config = settings
 
     # Configure CORS strictly
@@ -64,6 +68,7 @@ def create_app() -> FastAPI:
     # Mount REST endpoints
     app.include_router(snapshot_router)
     app.include_router(health_router)
+    app.include_router(integrations_router)
 
     # Mount WebSocket endpoint
     @app.websocket("/ws/updates")

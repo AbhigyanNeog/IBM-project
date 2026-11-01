@@ -50,6 +50,9 @@ class OperationalAlert(BaseModel):
     missing_evidence: List[str] = Field(default_factory=list)
     valid_until: str
     created_at: str
+    evidence_hash: Optional[str] = None
+    spatial_estimate: Optional[Dict[str, Any]] = None
+    attributes: Dict[str, Any] = Field(default_factory=dict)
 
 
 class OperationalRecommendation(BaseModel):
@@ -63,6 +66,7 @@ class OperationalRecommendation(BaseModel):
     status: str
     valid_until: str
     created_at: str
+    attributes: Dict[str, Any] = Field(default_factory=dict)
 
 
 class StateDelta(BaseModel):
