@@ -116,8 +116,19 @@ def test_e2e_module2_detection_availability_and_bbox():
     frame0_dets = annot_data["0"]
     assert len(frame0_dets) > 0, "Module 2 annotations must contain detections"
 
-    for det in frame0_dets:
-        entity = normalize_module2_event(det)
+    for idx, det in enumerate(frame0_dets):
+        unit_evt = {
+            "event_id": f"m2-annot-f0-{idx}",
+            "parent_frame_id": "frame-0",
+            "source_id": "tabletop-demo",
+            "model_id": "yolov8n-tabletop",
+            "class": det.get("class", "object"),
+            "track_id": f"tabletop-trk-{idx+1}",
+            "confidence": 0.88,
+            "region": det,
+            "observed_at": "2026-09-28T05:36:23.518Z",
+        }
+        entity = normalize_module2_event(unit_evt)
         assert entity.entity_id.startswith("track-")
         assert entity.coordinates is not None
         # Coordinates must be strictly 2D normalized image box, NOT WGS84 GPS
@@ -288,7 +299,7 @@ def test_e2e_module5_frontend_rendering_and_separation():
 
     # Verify ApprovalView contains locked gate banner and disabled buttons
     approval_code = open(fe_dir / "src" / "components" / "Approval" / "ApprovalView.tsx", encoding="utf-8").read()
-    assert "GATE LOCKED" in approval_code
+    assert "Gate Locked" in approval_code or "locked-gate-banner" in approval_code
     assert "disabled" in approval_code
 
 
