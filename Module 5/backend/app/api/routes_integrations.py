@@ -32,3 +32,4 @@ async def trigger_upstream_poll(request: Request) -> Dict[str, Any]:
         "status": "SUCCESS",
         "summary": summary,
     }
+
