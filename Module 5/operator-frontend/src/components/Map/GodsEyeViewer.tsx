@@ -1,12 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as Cesium from 'cesium';
 import { useOperationalState } from '../../context/OperationalStateContext';
 import { MAP_PROFILES } from '../../config/mapProfiles';
+import { MapNavigationControls } from './MapNavigationControls';
 
 export const GodsEyeViewer: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
   const entitiesDataSourceRef = useRef<Cesium.CustomDataSource | null>(null);
+  const [viewerInstance, setViewerInstance] = useState<Cesium.Viewer | null>(null);
 
   const { entities, selectedEntityId, setSelectedEntityId, operationalMode } = useOperationalState();
 
@@ -21,6 +23,15 @@ export const GodsEyeViewer: React.FC = () => {
       Cesium.Ion.defaultAccessToken = '';
     }
 
+    // Build the offline Natural Earth II base layer from local assets
+    const offlineBaseLayer = isOffline
+      ? Cesium.ImageryLayer.fromProviderAsync(
+          Cesium.TileMapServiceImageryProvider.fromUrl(
+            Cesium.buildModuleUrl('Assets/Textures/NaturalEarthII')
+          )
+        )
+      : undefined;
+
     const viewer = new Cesium.Viewer(containerRef.current, {
       animation: false,
       baseLayerPicker: false,
@@ -28,12 +39,11 @@ export const GodsEyeViewer: React.FC = () => {
       geocoder: false,
       homeButton: false,
       infoBox: false,
-      sceneModePicker: true,
+      sceneModePicker: false, // Managed via custom HUD controls
       selectionIndicator: false,
       timeline: false,
       navigationHelpButton: false,
-      // If offline, disable base layer to prevent external network calls
-      baseLayer: isOffline ? false : undefined,
+      baseLayer: offlineBaseLayer,
     });
 
     // Remove credits container clutter in prototype view
@@ -42,10 +52,22 @@ export const GodsEyeViewer: React.FC = () => {
       creditContainer.style.display = 'none';
     }
 
+    // Configure camera constraints and initial position
+    viewer.scene.globe.enableLighting = false;
+    viewer.camera.setView({
+      destination: Cesium.Cartesian3.fromDegrees(78.9629, 20.5937, 12000000), // Regional overview
+      orientation: {
+        heading: 0,
+        pitch: Cesium.Math.toRadians(-90),
+        roll: 0,
+      },
+    });
+
     const dataSource = new Cesium.CustomDataSource('operational-entities');
     viewer.dataSources.add(dataSource);
     entitiesDataSourceRef.current = dataSource;
     viewerRef.current = viewer;
+    setViewerInstance(viewer);
 
     // Handle map selection
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
@@ -65,8 +87,45 @@ export const GodsEyeViewer: React.FC = () => {
       }
       viewerRef.current = null;
       entitiesDataSourceRef.current = null;
+      setViewerInstance(null);
     };
   }, [operationalMode, setSelectedEntityId]);
+
+  // Compute coordinates for currently selected entity
+  const selectedEntity = selectedEntityId ? entities[selectedEntityId] : null;
+  let selectedPosition: Cesium.Cartesian3 | null = null;
+  if (selectedEntity?.coordinates) {
+    const coords = selectedEntity.coordinates;
+    if (coords.lat !== undefined && coords.lon !== undefined) {
+      selectedPosition = Cesium.Cartesian3.fromDegrees(
+        coords.lon,
+        coords.lat,
+        coords.alt || 0
+      );
+    } else if (coords.x !== undefined && coords.y !== undefined) {
+      selectedPosition = new Cesium.Cartesian3(coords.x, coords.y, coords.z || 0);
+    }
+  }
+
+  // Smooth camera flight when entity is selected
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !selectedPosition) return;
+
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.add(
+        selectedPosition,
+        new Cesium.Cartesian3(10000, 10000, 10000),
+        new Cesium.Cartesian3()
+      ),
+      orientation: {
+        heading: Cesium.Math.toRadians(0),
+        pitch: Cesium.Math.toRadians(-45),
+        roll: 0,
+      },
+      duration: 1.2,
+    });
+  }, [selectedEntityId]); // Trigger only on entity ID change
 
   // Update entity markers whenever authoritative entities state updates
   useEffect(() => {
@@ -124,12 +183,21 @@ export const GodsEyeViewer: React.FC = () => {
 
   return (
     <div className="gods-eye-container">
+      {/* HUD Profile Badge Overlay */}
       <div className="map-badge-overlay">
         <span className="profile-badge">{profile.baseLayerName}</span>
         <span className="attribution-note">{profile.attribution}</span>
       </div>
+
+      {/* Reusable Cesium Camera & Mode HUD Controls */}
+      <MapNavigationControls
+        viewer={viewerInstance}
+        selectedEntityPosition={selectedPosition}
+        selectedEntityId={selectedEntityId}
+      />
+
+      {/* Cesium WebGL Container */}
       <div ref={containerRef} className="cesium-map-viewport" />
     </div>
   );
 };
-
