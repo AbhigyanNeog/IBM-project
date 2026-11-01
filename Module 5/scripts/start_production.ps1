@@ -86,3 +86,4 @@ Write-Host "  Backend API:         http://127.0.0.1:8005/api/v1/health" -Foregro
 Write-Host "  State Snapshot:      http://127.0.0.1:8005/api/v1/state/snapshot" -ForegroundColor Cyan
 Write-Host "  WebSocket Stream:    ws://127.0.0.1:8005/ws/updates" -ForegroundColor Cyan
 Write-Host "=================================================================" -ForegroundColor Green
+

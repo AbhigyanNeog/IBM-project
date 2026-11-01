@@ -46,3 +46,4 @@ echo "  Module 5 is running:"
 echo "  Frontend Dashboard: http://127.0.0.1:5173"
 echo "  Backend API:        http://127.0.0.1:8005/api/v1/health"
 echo "================================================================="
+

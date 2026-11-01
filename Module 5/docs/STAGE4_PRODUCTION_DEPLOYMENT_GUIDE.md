@@ -195,3 +195,4 @@ Module 5 aligns with the frozen Version 1 message contracts defined by Module 6:
 | **Rebuild Frontend Bundle** | `cd operator-frontend && npm run build` |
 | **Run Production Verification**| `python scripts/verify_production.py` |
 | **Run Regression Test Suite** | `cd backend && python -m pytest tests -v` |
+
