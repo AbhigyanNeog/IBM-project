@@ -8,7 +8,12 @@ _CHECKSUM_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
 def compute_checksum(file_path: str | Path) -> str:
-    return compute_bytes_checksum(Path(file_path).read_bytes())
+    path = Path(file_path)
+    hasher = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(1024 * 1024):
+            hasher.update(chunk)
+    return f"sha256:{hasher.hexdigest()}"
 
 
 def compute_bytes_checksum(payload: bytes) -> str:
@@ -21,3 +26,7 @@ def is_valid_checksum(value: str) -> bool:
 
 def verify_checksum(payload: bytes, expected: str) -> bool:
     return compute_bytes_checksum(payload) == expected
+
+
+def verify_file_checksum(file_path: str | Path, expected: str) -> bool:
+    return compute_checksum(file_path) == expected

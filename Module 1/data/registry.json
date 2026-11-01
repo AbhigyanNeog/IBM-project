@@ -6,7 +6,11 @@
     "permitted_purpose": "controlled Module 1 replay testing",
     "expected_location": "local-test-lab",
     "enabled": true,
-    "retention": "test-only"
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T06:10:30.747377+00:00"
   },
   {
     "source_id": "source-replay-02",
@@ -15,6 +19,62 @@
     "permitted_purpose": "local replay test",
     "expected_location": "lab",
     "enabled": true,
-    "retention": "test-only"
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T06:10:30.747852+00:00"
+  },
+  {
+    "source_id": "mot17-labels-dataset",
+    "type": "video_dataset",
+    "owner": "module1",
+    "permitted_purpose": "controlled Module 1 trusted dataset ingestion",
+    "expected_location": "local-ibm-workspace",
+    "enabled": true,
+    "retention": "research-permanent",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T06:10:30.747885+00:00"
+  },
+  {
+    "source_id": "osm-southern-zone-pbf",
+    "type": "geospatial_dataset",
+    "owner": "module1",
+    "permitted_purpose": "controlled Module 1 trusted dataset ingestion",
+    "expected_location": "local-ibm-workspace",
+    "enabled": true,
+    "retention": "research-permanent",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T06:10:36.830374+00:00"
+  },
+  {
+    "source_id": "visdrone-det-dataset",
+    "type": "annotation_dataset",
+    "owner": "module1",
+    "permitted_purpose": "controlled Module 1 trusted dataset ingestion",
+    "expected_location": "local-ibm-workspace",
+    "enabled": true,
+    "retention": "research-permanent",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T06:10:43.736534+00:00"
+  },
+  {
+    "source_id": "visdrone-mot-dataset",
+    "type": "video_dataset",
+    "owner": "module1",
+    "permitted_purpose": "controlled Module 1 trusted dataset ingestion",
+    "expected_location": "local-ibm-workspace",
+    "enabled": true,
+    "retention": "research-permanent",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T06:10:50.748961+00:00"
   }
 ]
