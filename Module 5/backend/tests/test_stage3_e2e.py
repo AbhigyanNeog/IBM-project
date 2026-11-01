@@ -23,7 +23,7 @@ import pytest
 import httpx
 from starlette.testclient import TestClient
 
-from app.main import app
+from app.main import create_app
 from app.config import Settings
 from app.integrations.upstream_collector import UpstreamCollector
 from app.adapters.upstream_adapters import (
@@ -34,6 +34,7 @@ from app.adapters.upstream_adapters import (
     extract_entity_from_module3_alert,
     normalize_module4_recommendation,
 )
+from app.projector.state_projector import StateProjector
 
 SETTINGS = Settings()
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -84,8 +85,8 @@ def test_e2e_module1_ingestion_and_coordinates():
     frame_entity = normalize_module1_event(frame_dict)
     assert frame_entity.entity_id.startswith("frame-")
     assert frame_entity.coordinates is None, "Module 1 frame event MUST NOT have geographic coordinates"
-    assert "checksum" in frame_entity.attributes
-    assert frame_entity.attributes["checksum"].startswith("sha256:")
+    assert len(frame_entity.evidence_hashes) > 0
+    assert frame_entity.evidence_hashes[0].startswith("sha256:")
 
 
 # ---------------------------------------------------------------------------
@@ -109,10 +110,13 @@ def test_e2e_module2_detection_availability_and_bbox():
 
     with open(annotations_file, "r", encoding="utf-8") as f:
         annot_data = json.load(f)
-    detections = annot_data.get("detections", [])
-    assert len(detections) > 0, "Module 2 annotations must contain detections"
+    
+    # Annotations map frame indices ('0', '1', ...) to list of detections
+    assert "0" in annot_data
+    frame0_dets = annot_data["0"]
+    assert len(frame0_dets) > 0, "Module 2 annotations must contain detections"
 
-    for det in detections:
+    for det in frame0_dets:
         entity = normalize_module2_event(det)
         assert entity.entity_id.startswith("track-")
         assert entity.coordinates is not None
@@ -236,7 +240,8 @@ def test_e2e_module4_recommendation_availability():
 # ---------------------------------------------------------------------------
 def test_e2e_module5_snapshot_synchronization():
     """Verify Module 5 state snapshot synchronization via TestClient and live HTTP."""
-    with TestClient(app) as client:
+    app_instance = create_app()
+    with TestClient(app_instance) as client:
         # Check health
         health_resp = client.get("/api/v1/health")
         assert health_resp.status_code == 200
@@ -244,6 +249,10 @@ def test_e2e_module5_snapshot_synchronization():
         assert health["status"] == "HEALTHY"
         assert health["integrations"]["nats_bus"] == "INACTIVE (Pending Contract Verification)"
         assert health["integrations"]["approval_publishing"] == "LOCKED (Pending Authorization Contract)"
+
+        # Trigger poll to populate state projector
+        poll_resp = client.post("/api/v1/integrations/poll")
+        assert poll_resp.status_code == 200
 
         # Check snapshot
         snap_resp = client.get("/api/v1/state/snapshot")
@@ -254,6 +263,9 @@ def test_e2e_module5_snapshot_synchronization():
         assert "alerts" in snap
         assert "recommendations" in snap
         assert snap["stream_version"] >= 23
+        assert len(snap["entities"]) == 21
+        assert len(snap["alerts"]) == 1
+        assert len(snap["recommendations"]) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -270,14 +282,14 @@ def test_e2e_module5_frontend_rendering_and_separation():
 
     # Verify GodsEyeViewer strictly filters GPS coordinates
     viewer_code = open(fe_dir / "src" / "components" / "Map" / "GodsEyeViewer.tsx", encoding="utf-8").read()
-    assert "lat" in viewer_code and "lon" in viewer_code
-    assert "isFinite(lat)" in viewer_code
+    assert "coords.lat" in viewer_code and "coords.lon" in viewer_code
+    assert "isNaN(coords.lat)" in viewer_code
     assert "Cartesian3.fromDegrees" in viewer_code
 
     # Verify ApprovalView contains locked gate banner and disabled buttons
     approval_code = open(fe_dir / "src" / "components" / "Approval" / "ApprovalView.tsx", encoding="utf-8").read()
     assert "GATE LOCKED" in approval_code
-    assert "disabled={true}" in approval_code or "disabled" in approval_code
+    assert "disabled" in approval_code
 
 
 # ---------------------------------------------------------------------------
@@ -285,9 +297,9 @@ def test_e2e_module5_frontend_rendering_and_separation():
 # ---------------------------------------------------------------------------
 def test_e2e_evidence_and_lineage_continuity():
     """Verify end-to-end lineage: Frame -> Detection -> Alert -> Recommendation."""
-    collector = UpstreamCollector(SETTINGS)
-    collector.poll_all()
-    projector = collector.projector
+    projector = StateProjector()
+    collector = UpstreamCollector(settings=SETTINGS, projector=projector)
+    collector.poll_all_sync()
     snapshot = projector.get_snapshot()
 
     entities = snapshot.entities
