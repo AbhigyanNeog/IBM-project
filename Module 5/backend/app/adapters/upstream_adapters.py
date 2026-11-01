@@ -134,7 +134,7 @@ def normalize_module1_event(frame_dict: Dict[str, Any]) -> EntityRecord:
     }
 
     return EntityRecord(
-        entity_id=f"frame-{source_id}-{frame_dict.get('sequence', event_id[:8])}",
+        entity_id=f"frame-{source_id}-{event_id}",
         entity_type="frame",
         source_id=source_id,
         coordinates=None,

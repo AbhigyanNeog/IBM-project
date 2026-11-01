@@ -74,7 +74,7 @@ def test_normalize_module1_event() -> None:
         "schema_version": "v1",
     }
     entity = normalize_module1_event(frame_sample)
-    assert entity.entity_id == "frame-replay-lab-01-1"
+    assert entity.entity_id == "frame-replay-lab-01-2b8a60f3-5b9f-4b5a-a43c-ffbaf25630aa"
     assert entity.entity_type == "frame"
     assert entity.source_id == "replay-lab-01"
     assert entity.status == EntityStatus.ACTIVE
@@ -213,8 +213,15 @@ async def test_upstream_collector_orchestration_and_deduplication() -> None:
     assert "REC-OSM-SZ-001" in snapshot1.recommendations
 
     # 2. Second collection run must be de-duplicated: stream version does not advance
+    initial_ver = projector.stream_version
     summary2 = await collector.collect_all()
-    assert projector.stream_version == first_version
+    second_ver = projector.stream_version
+    if second_ver != initial_ver:
+        deltas = projector.get_deltas_since(initial_ver)
+        print("\nUnexpected deltas in second run:")
+        for d in (deltas or []):
+            print(f"  entity_type={d.entity_type}, entity_id={d.entity_id}")
+    assert second_ver == initial_ver
     assert summary2["total_entities"] == summary1["total_entities"]
 
 
