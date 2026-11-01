@@ -1,6 +1,6 @@
 import React from 'react';
 import { useOperationalState } from '../../context/OperationalStateContext';
-import { FileCode, Hash, X, ShieldAlert, Layers, Clock, AlertTriangle, ShieldCheck, Box } from 'lucide-react';
+import { FileCode, Hash, X, ShieldAlert, Layers, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 export const EvidenceDrawer: React.FC = () => {
   const {
@@ -10,7 +10,6 @@ export const EvidenceDrawer: React.FC = () => {
     setSelectedAlertId,
     selectedRecommendationId,
     setSelectedRecommendationId,
-    clearSelection,
     entities,
     alerts,
     recommendations,
@@ -271,7 +270,7 @@ export const EvidenceDrawer: React.FC = () => {
               </div>
               <div className="grid-item">
                 <span className="item-label">Gate Status:</span>
-                <span className="item-value text-rose font-semibold">LOCKED (Stage 2)</span>
+                <span className="item-value text-rose font-semibold">{String(attrs.gate_status || 'LOCKED (Stage 2)')}</span>
               </div>
               <div className="grid-item full-width">
                 <span className="item-label">Rationale:</span>

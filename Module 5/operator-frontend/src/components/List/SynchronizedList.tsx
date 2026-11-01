@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useOperationalState } from '../../context/OperationalStateContext';
 import { FreshnessBadge } from '../Common/FreshnessBadge';
 import { FreshnessLevel } from '../../types/operational_state';
-import { Globe, Box, Radio, Filter, MapPin } from 'lucide-react';
+import { Globe, Box, Radio } from 'lucide-react';
 
 export const SynchronizedList: React.FC = () => {
   const { entities, selectedEntityId, setSelectedEntityId, streamVersion } = useOperationalState();

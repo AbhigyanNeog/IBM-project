@@ -1,6 +1,6 @@
 import React from 'react';
 import { useOperationalState } from '../../context/OperationalStateContext';
-import { ShieldCheck, Lock, CheckCircle, XCircle, Eye, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Lock, CheckCircle, XCircle, Eye } from 'lucide-react';
 
 export const ApprovalView: React.FC = () => {
   const { recommendations, selectedRecommendationId, setSelectedRecommendationId } = useOperationalState();
