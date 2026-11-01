@@ -309,7 +309,7 @@ def test_e2e_module5_frontend_rendering_and_separation():
 def test_e2e_evidence_and_lineage_continuity():
     """Verify end-to-end lineage: Frame -> Detection -> Alert -> Recommendation."""
     projector = StateProjector()
-    collector = UpstreamCollector(settings=SETTINGS, projector=projector)
+    collector = UpstreamCollector(config=SETTINGS, projector=projector)
     collector.poll_all_sync()
     snapshot = projector.get_snapshot()
 
