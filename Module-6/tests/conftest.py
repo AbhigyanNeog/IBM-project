@@ -85,6 +85,9 @@ async def nats_bus(nats_server_process):
     """Provide a connected NatsBus instance with the HEV_EVENTS stream ensured."""
     bus = NatsBus(servers=nats_server_process)
     await bus.connect()
-    await bus.ensure_stream(DEFAULT_STREAM_NAME, storage="memory")
+    try:
+        await bus.ensure_stream(DEFAULT_STREAM_NAME, storage="memory")
+    except Exception:
+        await bus.ensure_stream(DEFAULT_STREAM_NAME, storage="file")
     yield bus
     await bus.close()

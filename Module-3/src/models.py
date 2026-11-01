@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 
 
 class HealthState(str, Enum):
@@ -53,7 +53,7 @@ class BoundingRegion(BaseModel):
 
 
 class UnitEventPayload(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
 
     event_id: str
     source_id: str = "camera-default"
@@ -65,7 +65,33 @@ class UnitEventPayload(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
     region: BoundingRegion
     observed_at: str
+    local_condition: Optional[str] = None
     attributes: Optional[Dict[str, Any]] = Field(default_factory=dict)
+
+    @field_validator("attributes", mode="before")
+    @classmethod
+    def _ensure_attributes(cls, v: Any) -> Dict[str, Any]:
+        if v is None:
+            return {}
+        if isinstance(v, dict):
+            return dict(v)
+        return {}
+
+    @model_validator(mode="after")
+    def _sync_local_condition(self) -> "UnitEventPayload":
+        if self.local_condition:
+            if not self.attributes:
+                self.attributes = {}
+            if "local_condition" not in self.attributes:
+                self.attributes["local_condition"] = self.local_condition
+            cond_lower = self.local_condition.lower()
+            if ("restricted" in cond_lower or "unauthorized" in cond_lower) and "restricted_access" not in self.attributes:
+                self.attributes["restricted_access"] = True
+            if ("dwell" in cond_lower or "unattended" in cond_lower or "loitering" in cond_lower) and "unattended" not in self.attributes:
+                self.attributes["unattended"] = True
+            if ("speed" in cond_lower or "fast" in cond_lower) and "speed_anomaly" not in self.attributes:
+                self.attributes["speed_anomaly"] = True
+        return self
 
 
 class SourceHealthPayload(BaseModel):
@@ -76,7 +102,32 @@ class SourceHealthPayload(BaseModel):
     frame_rate: float = Field(ge=0.0)
     time_offset_ms: float = 0.0
     drop_count: int = Field(ge=0, default=0)
-    reason: str = "Normal operation"
+    reason: Optional[str] = "Normal operation"
+
+    @field_validator("state", mode="before")
+    @classmethod
+    def _normalize_state(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            v_upper = v.strip().upper()
+            if v_upper in ("ACTIVE", "OK", "HEALTHY", "STARTING", "IDLE"):
+                return HealthState.HEALTHY
+            if v_upper in ("DEGRADED", "WARN", "WARNING"):
+                return HealthState.DEGRADED
+            if v_upper in ("STALE", "EXPIRED"):
+                return HealthState.STALE
+            if v_upper in ("DISCONNECTED", "DOWN"):
+                return HealthState.DISCONNECTED
+            if v_upper in ("OFFLINE", "DEAD", "FAILED", "STOPPED"):
+                return HealthState.OFFLINE
+            return v_upper
+        return v
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _normalize_reason(cls, v: Any) -> str:
+        if v is None:
+            return "Normal operation"
+        return str(v)
 
 
 class SpatialEstimate(BaseModel):
@@ -135,8 +186,8 @@ class CommonEnvelope(BaseModel):
     run_id: str = Field(default_factory=lambda: str(uuid4()))
     producer: str = "services/domain-fusion"
     produced_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
-    correlation_id: str = Field(default_factory=lambda: str(uuid4()))
-    causation_id: str = Field(default_factory=lambda: str(uuid4()))
+    correlation_id: Optional[str] = Field(default_factory=lambda: str(uuid4()))
+    causation_id: Optional[str] = Field(default_factory=lambda: str(uuid4()))
     payload: Dict[str, Any]
 
 

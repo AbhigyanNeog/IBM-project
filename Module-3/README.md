@@ -23,7 +23,7 @@ Module 3 operates at the **Domain level of the AI hierarchy**. Its primary respo
 
 | Requirement | Command / URL | Description |
 | :--- | :--- | :--- |
-| **Local Start Command** | `uvicorn src.main:app --host 0.0.0.0 --port 8003` | Starts the service, REST API, & NATS listener |
+| **Local Start Command** | `python run_server.py --port 8003` or `uvicorn src.main:app --port 8003` | Starts the service, REST API, & NATS listener |
 | **Health Endpoint** | `GET http://localhost:8003/health` | Returns `ServiceHealthPayload` (state, active alerts, datasets) |
 | **Dataset Status** | `GET http://localhost:8003/datasets/status` | Reports presence, license, and paths for all 4 project datasets |
 | **OSM Zones Query** | `GET http://localhost:8003/osm/zones` | Returns active OpenStreetMap Southern Zone geofences |

@@ -1,0 +1,15 @@
+[
+  {
+    "source_id": "cam-1",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "local test",
+    "expected_location": "lab",
+    "enabled": true,
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T09:22:57.570294+00:00"
+  }
+]

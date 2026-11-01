@@ -60,6 +60,18 @@ class RiskScorer:
                 # In OpenStreetMap restricted areas, vehicles spotted via aerial reconnaissance carry elevated scrutiny
                 if ev.attributes.get("aerial_recon", False) and cluster.zone.startswith("OSM_"):
                     anomaly_bonus = max(anomaly_bonus, 0.15)
+                # Local condition anomaly mapping
+                cond = ev.attributes.get("local_condition") or getattr(ev, "local_condition", None)
+                if cond:
+                    c_lower = str(cond).lower()
+                    if "restricted" in c_lower or "unauthorized" in c_lower:
+                        anomaly_bonus = max(anomaly_bonus, 0.25)
+                    elif "unattended" in c_lower or "dwell" in c_lower or "loitering" in c_lower:
+                        anomaly_bonus = max(anomaly_bonus, 0.20)
+                    elif "speed" in c_lower or "fast" in c_lower:
+                        anomaly_bonus = max(anomaly_bonus, 0.20)
+                    else:
+                        anomaly_bonus = max(anomaly_bonus, 0.15)
 
         # Final raw risk calculation
         raw_risk = (base_prior * (zone_weight / 1.5) * dwell_factor) + anomaly_bonus

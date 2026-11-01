@@ -1,0 +1,22 @@
+{
+  "last_updated": "2026-09-28T16:56:16.747116+00:00",
+  "run_id": "run-verify-m2-live",
+  "processed_event_ids": [
+    "8f66eed3-7216-49a2-bd0f-08c96c6c5ba5"
+  ],
+  "telemetry": {
+    "processed_frames": 1,
+    "published_unit_events": 5,
+    "rejected_unauthorized_frames": 0,
+    "checksum_failures": 0,
+    "missing_frame_files": 0,
+    "duplicate_frames_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "latency_p50_ms": 1510.56,
+    "latency_p95_ms": 1510.56,
+    "throughput_fps": 0.56,
+    "uptime_seconds": 1.8
+  }
+}

@@ -41,9 +41,9 @@ Module 2 transforms raw per-camera video streams into structured, local observat
 ## 2. Compulsory Requirements Satisfied
 
 Per the team specification:
-- **Documented local start command:** `python unit_ai_service.py --source-id cam-tabletop-photo`
-- **Documented health endpoint:** `python health_server.py --port 8002` (serves `GET /health` and `GET /metrics`)
-- **Documented contract test command:** `pytest tests/ -v` (14/14 tests pass)
+- **Documented local start command:** `python run_server.py --port 8002` (FastAPI Edge Service) or `python unit_ai_service.py --source-id cam-tabletop-photo` (Replay Stream Worker)
+- **Documented health endpoint:** `GET http://127.0.0.1:8002/health`
+- **Documented contract test command:** `pytest tests/ -v` (22/22 tests pass)
 - **One-command Day 15 acceptance demo:** `python demo_day15.py`
 
 ---
@@ -53,11 +53,19 @@ Per the team specification:
 ### Setup
 ```bash
 # 1. Activate virtual environment
-..\venv\Scripts\activate   # (Windows) or source venv/bin/activate
+..\.venv\Scripts\activate   # (Windows) or source ../.venv/bin/activate
 
 # 2. Verify requirements
 pip install -r requirements.txt
 ```
+
+### Start Edge API Service (One-Command Startup)
+```bash
+python run_server.py --port 8002
+```
+- **Health status:** `GET http://127.0.0.1:8002/health`
+- **Inference detection:** `POST http://127.0.0.1:8002/detect`
+- **API documentation:** `http://127.0.0.1:8002/docs`
 
 ### Run Day 15 Acceptance Demo (All-in-One)
 ```bash
@@ -69,20 +77,7 @@ python demo_day15.py
 ```bash
 pytest tests/ -v
 ```
-*Validates schemas, checksum rejection, restart-safe track IDs, ROI rules, dwell limits, and end-to-end integration.*
-
-### Run Health Server & Check Status
-```bash
-# Terminal 1: Start health server daemon
-python health_server.py --port 8002
-
-# Terminal 2: Probe health status
-curl http://127.0.0.1:8002/health
-curl http://127.0.0.1:8002/metrics
-
-# Or verify via CLI flag:
-python health_server.py --check
-```
+*Validates schemas, checksum rejection, restart-safe track IDs, ROI rules, dwell limits, and end-to-end integration (22 passed).*
 
 ---
 

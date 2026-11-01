@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, field_validator
 
 SCHEMA_VERSION = "1.0.0"
 
-_SHA256_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+_SHA256_RE = re.compile(r"^(sha256:)?[0-9a-fA-F]{64}$")
 
 
 def now_iso() -> str:
@@ -106,8 +106,9 @@ class UnitEvent(BaseModel):
     velocity: Optional[float] = None         # Estimated velocity magnitude (coords/frame or px/s)
     track_history: Optional[list] = None     # Recent spatial history points
     provenance: Optional[dict] = None        # Lineage & system provenance metadata
+    attributes: Optional[dict] = Field(default_factory=dict)
 
-    model_config = {"populate_by_name": True}
+    model_config = {"populate_by_name": True, "extra": "allow"}
 
     @field_validator("confidence")
     @classmethod

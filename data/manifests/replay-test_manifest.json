@@ -1,0 +1,21 @@
+{
+  "source_id": "replay-test",
+  "input_file": "C:\\Users\\abhin\\AppData\\Local\\Temp\\pytest-of-abhin\\pytest-55\\test_replay_session_determinis0\\frames",
+  "frame_count": 3,
+  "sequence_range": {
+    "start": 1,
+    "end": 3
+  },
+  "replay_rate": 1.0,
+  "checksums": [
+    "sha256:b9776bb874c0e50598ff233fdb658a750ab5637cee378b73dffeb34991c4c7cd",
+    "sha256:5d0508e36560bd7aa6d27d53349c065f14009ada17ab159f6e652b321d5e41e6",
+    "sha256:a93f64925089053875fab52edd772743e8144adc230fe989e5b082b93c6258ef"
+  ],
+  "capture_timestamps": [
+    "2024-01-01T00:00:00.000000Z",
+    "2024-01-01T00:00:01.000000Z",
+    "2024-01-01T00:00:02.000000Z"
+  ],
+  "is_synthetic_timestamp": true
+}

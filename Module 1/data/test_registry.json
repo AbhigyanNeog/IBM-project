@@ -6,6 +6,10 @@
     "permitted_purpose": "local test",
     "expected_location": "lab",
     "enabled": true,
-    "retention": "test-only"
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-01T09:23:12.203044+00:00"
   }
 ]

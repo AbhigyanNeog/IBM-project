@@ -1,6 +1,9 @@
+fastapi>=0.110.0
+uvicorn>=0.28.0
+python-multipart>=0.0.9
 pydantic>=2.6
 opencv-python-headless>=4.9
 numpy>=1.26
-ultralytics>=8.2       # CPU baseline detector (YOLOv8n). GPU optional later.
+ultralytics>=8.2
 pytest>=8.0
-# nats-py>=2.7          # uncomment once you're ready to publish to the real Integration Bus
+nats-py>=2.7.0

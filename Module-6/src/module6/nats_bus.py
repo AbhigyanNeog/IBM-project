@@ -142,9 +142,13 @@ class NatsBus:
         try:
             # Check if stream exists
             stream_info = await self.js.stream_info(stream_name)
-            # Update stream subjects/config if needed
-            stream_info = await self.js.update_stream(config)
-            logger.info("Updated existing stream '%s'", stream_name)
+            try:
+                # Update stream subjects/config if needed, preserving existing storage type
+                config.storage = stream_info.config.storage
+                stream_info = await self.js.update_stream(config)
+                logger.info("Updated existing stream '%s'", stream_name)
+            except Exception as update_err:
+                logger.debug("Stream '%s' exists; retaining current configuration: %s", stream_name, update_err)
             return stream_info
         except Exception:
             # Create new stream

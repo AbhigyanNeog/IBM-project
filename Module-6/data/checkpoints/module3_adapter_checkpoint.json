@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "service_id": "services/domain-fusion",
+  "saved_at": "2026-11-01T08:33:55.806Z",
+  "processed_event_ids": [
+    "evt-1",
+    "227a7b81-2d49-418d-be5e-df1ca1feaac0",
+    "10884650-e91a-4fad-9bfb-41f41e5d73cd",
+    "922e01ba-2358-4a26-bfaa-c608a5ff4bc6",
+    "cbff77f4-798c-497a-866c-0676fa646476",
+    "b4f9ea11-5d43-4c58-a7ab-b99679cca01b",
+    "75ce2054-04fc-4b48-a984-62861d012252",
+    "f15bcc68-9553-43e9-b87e-0e14f5148780",
+    "a197e91d-b47e-4695-87cc-981b79f8cc8c",
+    "0cb2291a-77dd-4759-8955-1f7c7d85695e",
+    "bd7812c4-3584-4717-b2a3-b2cd6f2ca0c3",
+    "113160e9-12d3-47d9-9efe-1ab113116e98"
+  ],
+  "telemetry": {
+    "processed_unit_events": 6,
+    "processed_source_health": 1,
+    "published_domain_alerts": 6,
+    "downgraded_domain_alerts": 0,
+    "filtered_low_confidence": 0,
+    "duplicate_events_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "latency_p50_ms": 0.28,
+    "latency_p95_ms": 0.5,
+    "throughput_eps": 0.0,
+    "uptime_seconds": 0.0
+  }
+}

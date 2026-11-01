@@ -1,0 +1,22 @@
+{
+  "last_updated": "2026-09-29T05:23:01.828930+00:00",
+  "run_id": "run-sop-live-c671a8",
+  "processed_event_ids": [
+    "0e64aa55-cb13-4880-a343-97e6701a01f3"
+  ],
+  "telemetry": {
+    "processed_frames": 1,
+    "published_unit_events": 5,
+    "rejected_unauthorized_frames": 0,
+    "checksum_failures": 0,
+    "missing_frame_files": 0,
+    "duplicate_frames_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "latency_p50_ms": 1918.5,
+    "latency_p95_ms": 1918.5,
+    "throughput_fps": 0.45,
+    "uptime_seconds": 2.2
+  }
+}

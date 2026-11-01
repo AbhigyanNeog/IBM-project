@@ -115,9 +115,23 @@ All 29 tests verify:
 
 ---
 
-## Running the FastAPI Server
-To start the REST API service:
+## Running the Ingestion Service
+
+### 1. One-Command Service Startup
+To start the Module 1 REST API and camera capture service on port 8001:
 ```powershell
-uvicorn src.module1.main:app --reload --host 127.0.0.1 --port 8000
+python run_server.py --port 8001
 ```
-API Documentation will be available at `http://127.0.0.1:8000/docs`.
+Or via uvicorn directly:
+```powershell
+uvicorn src.module1.main:app --host 127.0.0.1 --port 8001
+```
+
+### 2. Standard Service Endpoints
+- **Health Endpoint:** `GET http://127.0.0.1:8001/health`
+- **Camera Capture UI:** `GET http://127.0.0.1:8001/`
+- **Source Registry API:** `GET /sources`, `POST /sources`
+- **Frame Ingestion API:** `POST /ingest/frame`
+- **Replay API:** `POST /replay/start`
+- **Metrics Endpoint:** `GET http://127.0.0.1:8001/metrics`
+- **API Documentation:** `http://127.0.0.1:8001/docs`

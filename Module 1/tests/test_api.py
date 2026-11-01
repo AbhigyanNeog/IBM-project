@@ -75,7 +75,7 @@ def test_replay_api_and_recent_events_api(tmp_path):
     app = create_app(registry_path=tmp_path / "test_registry_replay.json")
     client = TestClient(app)
 
-    replay_dir = Path("data/replay")
+    replay_dir = Path("data/replay") if Path("data/replay").exists() else Path("Module 1/data/replay")
     response = client.post("/replay/start", json={"source_id": "replay-lab-01", "replay_file": str(replay_dir), "replay_rate": 1})
     assert response.status_code == 200
     assert response.json()["status"] == "started"

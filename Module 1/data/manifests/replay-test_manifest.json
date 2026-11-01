@@ -1,6 +1,6 @@
 {
   "source_id": "replay-test",
-  "input_file": "C:\\Users\\jessi\\AppData\\Local\\Temp\\pytest-of-jessi\\pytest-6\\test_replay_session_determinis0\\frames",
+  "input_file": "C:\\Users\\abhin\\AppData\\Local\\Temp\\pytest-of-abhin\\pytest-56\\test_replay_session_determinis0\\frames",
   "frame_count": 3,
   "sequence_range": {
     "start": 1,
@@ -16,5 +16,6 @@
     "2024-01-01T00:00:00.000000Z",
     "2024-01-01T00:00:01.000000Z",
     "2024-01-01T00:00:02.000000Z"
-  ]
+  ],
+  "is_synthetic_timestamp": true
 }

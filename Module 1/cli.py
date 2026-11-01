@@ -152,6 +152,58 @@ def cmd_manifest(args):
     print(target.read_text(encoding="utf-8"))
 
 
+def cmd_forward_health(args):
+    import urllib.request
+    import uuid
+    from datetime import datetime, timezone
+    from module1.config import HEALTH_PATH
+
+    target_url = args.target
+    path = Path(args.path) if args.path else HEALTH_PATH
+    if not path.exists():
+        print(f"Health log file not found at {path}")
+        return
+
+    print(f"Forwarding SourceHealth records from {path} to {target_url}...")
+    success_count = 0
+    fail_count = 0
+
+    with path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line_str = line.strip()
+            if not line_str:
+                continue
+            rec = json.loads(line_str)
+            envelope = {
+                "message_id": str(uuid.uuid4()),
+                "message_type": "SourceHealth",
+                "schema_version": "1.0.0",
+                "run_id": f"run-m1-health-{uuid.uuid4().hex[:6]}",
+                "producer": "Module 1",
+                "produced_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "correlation_id": rec.get("event_id", str(uuid.uuid4())),
+                "causation_id": rec.get("event_id", str(uuid.uuid4())),
+                "payload": rec,
+            }
+            try:
+                req = urllib.request.Request(
+                    target_url,
+                    data=json.dumps(envelope).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=3.0) as resp:
+                    if resp.status in (200, 201):
+                        success_count += 1
+                    else:
+                        fail_count += 1
+            except Exception as e:
+                fail_count += 1
+                if getattr(args, "verbose", False):
+                    print(f"Failed to post record: {e}")
+
+    print(f"SourceHealth Forwarding Complete: {success_count} forwarded, {fail_count} failed.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Module 1 - Dataset Ingestion & Inspection CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -176,6 +228,12 @@ def main():
     man_p = subparsers.add_parser("manifest", help="View the latest manifest for a dataset")
     man_p.add_argument("dataset", help="Dataset name e.g. mot17_labels, visdrone_det, visdrone_mot, osm")
 
+    # forward-health
+    fwd_p = subparsers.add_parser("forward-health", help="Forward SourceHealth events to Module 3 REST API")
+    fwd_p.add_argument("--target", default="http://127.0.0.1:8003/events/source-health", help="Target REST endpoint")
+    fwd_p.add_argument("--path", default=None, help="Custom source_health.jsonl path")
+    fwd_p.add_argument("--verbose", action="store_true", help="Print connection errors")
+
     args = parser.parse_args()
     if args.command == "inventory":
         cmd_inventory()
@@ -185,6 +243,8 @@ def main():
         cmd_ingest(args)
     elif args.command == "manifest":
         cmd_manifest(args)
+    elif args.command == "forward-health":
+        cmd_forward_health(args)
 
 
 if __name__ == "__main__":

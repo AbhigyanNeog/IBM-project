@@ -23,12 +23,17 @@ from module6 import (
     DatasetManifest,
     JsonlDatasetAdapter,
     TopicRegistry,
+    VisDroneDatasetAdapter,
+    bind_dataset_provenance,
+    calculate_asset_metadata,
     calculate_dataset_checksums,
     calculate_file_metadata,
     calculate_sha256,
     create_dataset_adapter,
+    generate_dataset_manifest_entry,
     validate_manifest_structure,
     verify_file_checksum,
+    verify_zip_archive_integrity,
 )
 
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures" / "datasets" / "sample"
@@ -288,3 +293,140 @@ def test_existing_module6_contracts_remain_unmodified():
     topics = list_topics()
     assert len(topics) == 9
     assert "hev.v1.service.health" in topics
+
+
+# ==============================================================================
+# 6. ARCHIVE INTEGRITY & MULTI-DATASET ASSURANCE (Phase 3 Extensions)
+# ==============================================================================
+
+def test_zip_archive_integrity_verification(tmp_path: Path):
+    """12. verify_zip_archive_integrity checks internal member CRCs and SHA-256."""
+    import zipfile
+
+    # Create valid ZIP
+    zip_path = tmp_path / "valid_test.zip"
+    with zipfile.ZipFile(zip_path, "w") as zf:
+        zf.writestr("test1.txt", "Hello World 1\n")
+        zf.writestr("sub/test2.txt", "Hello World 2\n")
+
+    ok, err, meta = verify_zip_archive_integrity(zip_path)
+    assert ok is True
+    assert err is None
+    assert meta["member_count"] == 2
+    assert len(meta["sha256"]) == 64
+    assert meta["size_bytes"] > 0
+
+    # Corrupt the ZIP by modifying internal byte
+    corrupted_zip = tmp_path / "corrupted.zip"
+    raw_bytes = bytearray(zip_path.read_bytes())
+    # Modify data bytes in the middle of the file
+    raw_bytes[30] ^= 0xFF
+    corrupted_zip.write_bytes(bytes(raw_bytes))
+
+    ok_bad, err_bad, meta_bad = verify_zip_archive_integrity(corrupted_zip)
+    assert ok_bad is False
+    assert err_bad is not None
+
+
+def test_manifest_availability_and_granular_entries():
+    """13. Manifest tracks all 7 updated datasets from Module 2 with granular splits."""
+    manifest = DatasetManifest(manifest_path=MANIFEST_FILE)
+    is_valid, errors = manifest.validate()
+    assert is_valid is True, f"Manifest validation failed: {errors}"
+
+    dataset_ids = manifest.list_dataset_ids()
+    assert "mot17_images_archive" in dataset_ids
+    assert "mot17_labels_archive" in dataset_ids
+    assert "visdrone_det_train" in dataset_ids
+    assert "visdrone_det_val" in dataset_ids
+    assert "visdrone_mot_train" in dataset_ids
+    assert "visdrone_mot_val" in dataset_ids
+    assert "osm_southern_zone" in dataset_ids
+
+    # Check availability scan
+    avail = manifest.verify_dataset_availability()
+    assert "available_count" in avail
+    assert "unimported_count" in avail
+    assert avail["total_datasets"] >= 7
+    assert avail["available_count"] >= 1  # sample_synthetic
+
+
+def test_generate_dataset_manifest_entry(tmp_path: Path):
+    """14. generate_dataset_manifest_entry automatically computes sizes, counts, and SHA-256."""
+    test_file = tmp_path / "custom_data.bin"
+    test_file.write_bytes(b"ABCDEFGHIJ" * 100)
+
+    entry = generate_dataset_manifest_entry(
+        dataset_id="custom_test_asset",
+        local_path=test_file,
+        dataset_name="Custom Binary Asset",
+        source="Test Lab",
+        license="MIT",
+        split="train",
+        task_type="detection",
+    )
+
+    assert entry["dataset_id"] == "custom_test_asset"
+    assert entry["total_size_bytes"] == 1000
+    assert len(entry["sha256"]) == 64
+    assert entry["split"] == "train"
+    assert entry["task_type"] == "detection"
+    assert "imported_at" in entry
+
+
+def test_bind_dataset_provenance():
+    """15. bind_dataset_provenance produces a cryptographic binding of run_id to datasets."""
+    manifest = DatasetManifest(manifest_path=MANIFEST_FILE)
+    provenance = bind_dataset_provenance(
+        run_id="run-exp-20261030-01",
+        active_dataset_ids=["sample_synthetic", "mot17_images_archive"],
+        manifest=manifest,
+    )
+
+    assert provenance["run_id"] == "run-exp-20261030-01"
+    assert "bound_at" in provenance
+    assert provenance["provenance_hash"].startswith("sha256:")
+    assert len(provenance["active_datasets"]) == 2
+
+
+def test_visdrone_dataset_adapter(tmp_path: Path):
+    """16. VisDroneDatasetAdapter parses VisDrone detection and tracking annotations."""
+    annot_dir = tmp_path / "annotations"
+    annot_dir.mkdir()
+
+    # Create dummy VisDrone-DET text annotation file
+    det_txt = annot_dir / "0000001.txt"
+    # Format: <bbox_left>,<bbox_top>,<bbox_width>,<bbox_height>,<score>,<category>,<truncation>,<occlusion>
+    det_txt.write_text("100,200,50,80,0.85,4,0,0\n150,220,30,40,0.92,1,0,0\n", encoding="utf-8")
+
+    adapter = VisDroneDatasetAdapter(
+        dataset_id="visdrone_det_val",
+        local_path=tmp_path,
+        task_type="detection",
+    )
+
+    records = list(adapter.iter_records())
+    assert len(records) == 2
+
+    # Check record fields
+    r0 = records[0]
+    assert r0["bb_left"] == 100.0
+    assert r0["bb_top"] == 200.0
+    assert r0["category_id"] == 4
+    assert r0["category_name"] == "car"
+    assert r0["confidence"] == 0.85
+
+    std = adapter.to_internal_representation(r0)
+    assert std["label"] == "car"
+    assert std["bbox"]["left"] == 100.0
+
+    # Test factory handles visdrone
+    factory_adapter = create_dataset_adapter("visdrone_det_val", tmp_path)
+    assert isinstance(factory_adapter, VisDroneDatasetAdapter)
+
+    # Test factory guards OSM
+    osm_path = tmp_path / "southern-zone.osm.pbf"
+    osm_path.write_bytes(b"OSM-PBF-DATA")
+    with pytest.raises(ValueError, match="OpenStreetMap"):
+        create_dataset_adapter("osm_southern_zone", osm_path)
+

@@ -1,0 +1,96 @@
+{
+  "version": "1.0.0",
+  "service_id": "services/approval-service",
+  "saved_at": "2026-09-29T06:26:44.025Z",
+  "processed_event_ids": [
+    "da:cb103106-e3ca-450b-8ad7-1e529d46beee:92c6ca52-fb3e-494d-b505-29341bb0ad1c",
+    "cb103106-e3ca-450b-8ad7-1e529d46beee",
+    "da:faecf827-ef25-49ea-93a2-9020cce2e662:0628753d-3715-4365-879f-cb340b765a7c",
+    "faecf827-ef25-49ea-93a2-9020cce2e662",
+    "da:860bae63-ff7a-4a5c-9b28-ee8288a16efa:e3a6a500-6a2e-4b49-bcf6-fef5f519b345",
+    "860bae63-ff7a-4a5c-9b28-ee8288a16efa",
+    "da:16036d04-4516-44e4-93df-7bfe2ded0bfb:d7205b49-bc4f-45d9-b852-5c8d5c8b144c",
+    "16036d04-4516-44e4-93df-7bfe2ded0bfb",
+    "da:1940c27c-d12e-47e9-b515-1c6ad3f14bce:1b3f43b2-d791-4f01-86be-fbd485e8c601",
+    "1940c27c-d12e-47e9-b515-1c6ad3f14bce",
+    "ad:DEC-LIVE-962A9C46:8940caa9-4a86-4b6b-b7a0-33b7a58b393a",
+    "ad:DEC-UNAUTH-1DCEDE8E:083e6545-0d16-48b5-b7e5-1969e494a87c"
+  ],
+  "recommendations": {
+    "REC-C6F1DECEB7D2": {
+      "recommendation_id": "REC-C6F1DECEB7D2",
+      "alert_ids": [
+        "cb103106-e3ca-450b-8ad7-1e529d46beee"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:7c2a893ddf85c2fabcc06ebe81effd0d558023cd45e7dbfa419de1077c176597",
+      "policy_version": "1.0.0",
+      "status": "Approved",
+      "valid_until": "2026-09-29T06:27:13.681712Z"
+    },
+    "REC-46385D9915EC": {
+      "recommendation_id": "REC-46385D9915EC",
+      "alert_ids": [
+        "faecf827-ef25-49ea-93a2-9020cce2e662"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:c1fba93d0e8890da61cb6f29c6da94fa84ab2f325b4cf6c22048f7533f3c1449",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-09-29T06:27:13.704899Z"
+    },
+    "REC-4A47F3D00018": {
+      "recommendation_id": "REC-4A47F3D00018",
+      "alert_ids": [
+        "860bae63-ff7a-4a5c-9b28-ee8288a16efa"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:14ab54a70b44a5773641fb9c2da0c60eeab8718ddc2fe17a9206e36448524435",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-09-29T06:27:13.714076Z"
+    },
+    "REC-FCD6495D513E": {
+      "recommendation_id": "REC-FCD6495D513E",
+      "alert_ids": [
+        "16036d04-4516-44e4-93df-7bfe2ded0bfb"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:4ef450c08997912257d31196fa4f0d5d9464b9b3d27366fe0ee02e86cfeaab5c",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-09-29T06:27:13.727328Z"
+    },
+    "REC-A219791EE4A3": {
+      "recommendation_id": "REC-A219791EE4A3",
+      "alert_ids": [
+        "1940c27c-d12e-47e9-b515-1c6ad3f14bce"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:9f88704187dd445b55eea37c3cf97335a6423c9f62b38eefb0f6cd2dcfecb0ba",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-09-29T06:27:13.738611Z"
+    }
+  },
+  "telemetry": {
+    "processed_domain_alerts": 5,
+    "published_recommendations": 5,
+    "processed_approval_decisions": 2,
+    "published_decision_statuses": 2,
+    "duplicate_events_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "unauthorized_attempts": 1,
+    "latency_p50_ms": 0.17,
+    "latency_p95_ms": 0.24,
+    "throughput_eps": 2.59,
+    "uptime_seconds": 2.7
+  }
+}

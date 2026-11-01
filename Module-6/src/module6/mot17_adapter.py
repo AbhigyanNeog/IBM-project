@@ -21,7 +21,11 @@ from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence, Union
 
 from module6.dataset_adapter import DatasetAdapter
-from module6.dataset_checksum import calculate_dataset_checksums
+from module6.dataset_checksum import (
+    calculate_dataset_checksums,
+    calculate_sha256,
+    verify_zip_archive_integrity,
+)
 
 
 class Mot17DatasetAdapter(DatasetAdapter):
@@ -90,6 +94,13 @@ class Mot17DatasetAdapter(DatasetAdapter):
 
         if not self._local_path.exists():
             return False, [f"Target path does not exist on disk: '{self._local_path}'"]
+
+        if self._local_path.is_file() and self._local_path.suffix.lower() == ".zip":
+            return False, [
+                f"Target path '{self._local_path}' is a ZIP archive, not an extracted sequence directory. "
+                "Extract MOT17.zip and MOT17Labels.zip to a merged sequence folder before iterating, "
+                "or use Mot17DatasetAdapter.verify_archive_pair() to verify archive integrity."
+            ]
 
         if not self._local_path.is_dir():
             return False, [f"Target path is not a directory: '{self._local_path}'"]
@@ -559,6 +570,48 @@ class Mot17DatasetAdapter(DatasetAdapter):
                     return candidate
 
         return None
+
+    @classmethod
+    def verify_archive_pair(
+        cls,
+        images_zip: Union[str, Path],
+        labels_zip: Union[str, Path],
+    ) -> tuple[bool, list[str], dict[str, Any]]:
+        """Verify the cryptographic integrity, internal CRC32s, and file structure of MOT17 archives.
+
+        Validates both:
+        - MOT17.zip (images archive)
+        - MOT17Labels.zip (annotations archive)
+
+        Args:
+            images_zip: Path to MOT17.zip file.
+            labels_zip: Path to MOT17Labels.zip file.
+
+        Returns:
+            Tuple of (is_valid: bool, issues: list[str], details: dict[str, Any]).
+        """
+        issues: list[str] = []
+        details: dict[str, Any] = {}
+
+        p_img = Path(images_zip).resolve()
+        p_lbl = Path(labels_zip).resolve()
+
+        # 1. Images archive verification
+        ok_img, err_img, meta_img = verify_zip_archive_integrity(p_img)
+        details["images_archive"] = meta_img
+        if not ok_img:
+            issues.append(f"MOT17 images archive verification failed: {err_img}")
+
+        # 2. Labels archive verification
+        ok_lbl, err_lbl, meta_lbl = verify_zip_archive_integrity(p_lbl)
+        details["labels_archive"] = meta_lbl
+        if not ok_lbl:
+            issues.append(f"MOT17 labels archive verification failed: {err_lbl}")
+
+        is_valid = len(issues) == 0
+        details["pair_verified"] = is_valid
+        return is_valid, issues, details
+
 
 
 # Backward-compatible alias

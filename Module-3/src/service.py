@@ -162,9 +162,9 @@ class DomainFusionService:
                 run_id=envelope.run_id,
                 correlation_id=envelope.correlation_id,
                 causation_id=envelope.message_id,
-                payload=domain_alert.model_dump()
+                payload=domain_alert.model_dump(mode="json")
             )
-            self.publish_callback(config.domain_alert_subject, out_envelope.model_dump())
+            self.publish_callback(config.domain_alert_subject, out_envelope.model_dump(mode="json"))
 
         return domain_alert
 
@@ -194,9 +194,9 @@ class DomainFusionService:
                     run_id=envelope.run_id,
                     correlation_id=envelope.correlation_id,
                     causation_id=envelope.message_id,
-                    payload=alert.model_dump()
+                    payload=alert.model_dump(mode="json")
                 )
-                self.publish_callback(config.domain_alert_subject, out_envelope.model_dump())
+                self.publish_callback(config.domain_alert_subject, out_envelope.model_dump(mode="json"))
         return affected
 
     def get_service_health(self) -> ServiceHealthPayload:

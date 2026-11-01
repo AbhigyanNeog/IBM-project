@@ -490,9 +490,16 @@ ASSURANCE_CLAIMS: list[dict[str, Any]] = [
 ]
 
 
-def compile_evidence_index() -> dict[str, Any]:
+def compile_evidence_index() -> tuple[dict[str, Any], list[tuple[str, str]]]:
     """Compile and validate the machine-readable evidence index."""
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if OUTPUT_JSON_PATH.exists():
+        try:
+            existing = json.loads(OUTPUT_JSON_PATH.read_text(encoding="utf-8"))
+            if "metadata" in existing and "generated_at" in existing["metadata"]:
+                timestamp = existing["metadata"]["generated_at"]
+        except Exception:
+            pass
 
     verified_count = sum(1 for c in ASSURANCE_CLAIMS if c["status"] == "VERIFIED")
     partial_count = sum(1 for c in ASSURANCE_CLAIMS if c["status"] == "PARTIALLY_VERIFIED")

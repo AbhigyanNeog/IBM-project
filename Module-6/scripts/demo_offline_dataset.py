@@ -8,6 +8,9 @@ from pathlib import Path
 import socket
 import sys
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "src"))
+
 from module6 import (
     DatasetManifest,
     JsonlDatasetAdapter,

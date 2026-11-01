@@ -1,0 +1,22 @@
+{
+  "last_updated": "2026-09-28T18:36:52.180448+00:00",
+  "run_id": "run-e2e-live-e5af8c",
+  "processed_event_ids": [
+    "69a9648c-1e49-440b-929c-1a5f14b8abc5"
+  ],
+  "telemetry": {
+    "processed_frames": 1,
+    "published_unit_events": 5,
+    "rejected_unauthorized_frames": 0,
+    "checksum_failures": 0,
+    "missing_frame_files": 0,
+    "duplicate_frames_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "latency_p50_ms": 2250.64,
+    "latency_p95_ms": 2250.64,
+    "throughput_fps": 0.4,
+    "uptime_seconds": 2.5
+  }
+}

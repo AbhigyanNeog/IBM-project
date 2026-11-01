@@ -1,0 +1,30 @@
+{
+  "last_updated": "2026-11-01T08:33:55.742261+00:00",
+  "run_id": "flow-test-9016ec56",
+  "processed_event_ids": [
+    "b3f87c09-50d2-4b56-8dad-1ff1b620cdcb",
+    "536c80ff-910e-4804-aa05-74656bb62f15",
+    "b91b6e03-43a5-47ff-9387-5290bf60c1ec",
+    "5b168c50-7f3a-4ff9-8332-2dc6f4ece621",
+    "72af7227-0536-4dd9-b29d-e84cbf7fbc99",
+    "0d9c0549-09bf-4a24-b1eb-8c2982367951",
+    "8f66eed3-7216-49a2-bd0f-08c96c6c5ba5",
+    "2b8a60f3-5b9f-4b5a-a43c-ffbaf25630aa",
+    "d573c143-1800-403d-8297-0f34e360a4b0"
+  ],
+  "telemetry": {
+    "processed_frames": 1,
+    "published_unit_events": 6,
+    "rejected_unauthorized_frames": 0,
+    "checksum_failures": 0,
+    "missing_frame_files": 0,
+    "duplicate_frames_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "latency_p50_ms": 3597.03,
+    "latency_p95_ms": 3597.03,
+    "throughput_fps": 0.27,
+    "uptime_seconds": 3.7
+  }
+}

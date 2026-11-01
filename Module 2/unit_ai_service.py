@@ -22,9 +22,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import time
+import urllib.request
+import uuid
 from pathlib import Path
-from typing import Iterator, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 import cv2
 import numpy as np
@@ -44,6 +47,8 @@ from schemas import (
 )
 from tracker import IOUTracker
 
+logger = logging.getLogger("unit_ai_service")
+
 BASE_DIR = Path(__file__).resolve().parent
 STREAMS_DIR = BASE_DIR / "data" / "streams"
 OUT_DIR = BASE_DIR / "data" / "unit_events"
@@ -58,19 +63,87 @@ def sha256_of_file(path: Path) -> str:
     return f"sha256:{h.hexdigest()}"
 
 
-def iter_source_frames(source_id: str) -> Iterator[Envelope]:
-    path = STREAMS_DIR / f"{source_id}.jsonl"
-    if not path.exists():
+def iter_source_frames(source_id: str, input_path: Optional[Path | str] = None) -> Iterator[Envelope]:
+    """
+    Yields SourceFrame messages wrapped in Envelope.
+    Accepts:
+    1. Direct file path via input_path.
+    2. Per-source stream at STREAMS_DIR / f"{source_id}.jsonl".
+    3. Module 1 combined events file at 'Module 1/data/events.jsonl'.
+    4. Per-source stream at 'Module 1/data/{source_id}.jsonl'.
+
+    Transparently supports both pre-wrapped Envelope JSON objects and raw SourceFrame dicts.
+    """
+    path: Optional[Path] = None
+    if input_path is not None:
+        cand = Path(input_path)
+        if cand.exists():
+            path = cand
+
+    if path is None:
+        cand = STREAMS_DIR / f"{source_id}.jsonl"
+        if cand.exists():
+            path = cand
+
+    if path is None:
+        # Check Module 1 streams/events
+        m1_data = BASE_DIR.parent / "Module 1" / "data"
+        if (m1_data / f"{source_id}.jsonl").exists():
+            path = m1_data / f"{source_id}.jsonl"
+        elif (m1_data / "events.jsonl").exists():
+            path = m1_data / "events.jsonl"
+
+    if path is None or not path.exists():
         raise FileNotFoundError(
-            f"No SourceFrame stream at {path}. Run generate_fixtures.py or dummy_source_publisher.py first."
+            f"No SourceFrame stream found for source '{source_id}'. Searched {STREAMS_DIR} and Module 1/data."
         )
+
+    is_combined = path.name == "events.jsonl"
+    filter_source = (source_id not in ("events", "all", "combined")) if is_combined else False
+
     with path.open("r", encoding="utf-8") as f:
         for line in f:
             line_str = line.strip()
             if not line_str:
                 continue
-            envelope_data = json.loads(line_str)
-            yield Envelope(**envelope_data)
+            data = json.loads(line_str)
+            if "payload" in data and isinstance(data["payload"], dict):
+                # Pre-wrapped in CommonMessageEnvelope
+                if filter_source and data["payload"].get("source_id") != source_id:
+                    continue
+                yield Envelope(**data)
+            else:
+                # Raw SourceFrame dictionary
+                if filter_source and data.get("source_id") != source_id:
+                    continue
+                s_id = data.get("source_id", source_id)
+                ev_id = data.get("event_id", str(uuid.uuid4()))
+                # Normalize any missing optional fields
+                if "authorization_status" not in data:
+                    data["authorization_status"] = "authorized"
+                if "checksum" not in data:
+                    data["checksum"] = "sha256:" + "0" * 64
+                if "sequence" not in data:
+                    data["sequence"] = 0
+                if "captured_at" not in data:
+                    data["captured_at"] = now_iso()
+                if "received_at" not in data:
+                    data["received_at"] = now_iso()
+                if "schema_version" not in data:
+                    data["schema_version"] = "1.0.0"
+
+                env = Envelope(
+                    message_id=str(uuid.uuid4()),
+                    message_type="SourceFrame",
+                    schema_version="1.0.0",
+                    run_id="run-ingested",
+                    producer=s_id,
+                    produced_at=now_iso(),
+                    correlation_id=ev_id,
+                    causation_id=None,
+                    payload=data,
+                )
+                yield env
 
 
 def emit_health_event(source_id: str, state: str, run_id: str, details: dict) -> None:
@@ -156,6 +229,8 @@ def run(
     save_preview: bool = False,
     roi_zone: Optional[str] = None,
     verify_checksums: bool = False,
+    input_path: Optional[str | Path] = None,
+    forward_rest_url: Optional[str] = None,
 ) -> dict:
     run_id = run_id or new_id()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -189,12 +264,13 @@ def run(
     count_events = 0
     count_rejected_unauthorized = 0
     count_checksum_failures = 0
+    count_forwarded_rest = 0
     latencies: List[float] = []
 
     t_start = time.perf_counter()
 
     with out_path.open("w", encoding="utf-8") as out:
-        for envelope in iter_source_frames(source_id):
+        for envelope in iter_source_frames(source_id, input_path=input_path):
             frame_msg = SourceFrame(**envelope.payload)
 
             # Security Check 1: Authorization
@@ -203,8 +279,24 @@ def run(
                 continue
 
             frame_path = Path(frame_msg.frame_ref)
-            if not frame_path.is_absolute():
-                frame_path = BASE_DIR / frame_path
+            if not frame_path.is_absolute() or not frame_path.exists():
+                candidates = [
+                    BASE_DIR / frame_msg.frame_ref,
+                    BASE_DIR.parent / frame_msg.frame_ref,
+                    BASE_DIR.parent / "Module 1" / frame_msg.frame_ref,
+                    BASE_DIR.parent / "Module 1" / "data" / frame_msg.frame_ref,
+                    BASE_DIR.parent / "Module 1" / "data" / "frames" / frame_path.name,
+                ]
+                if "frames" in frame_msg.frame_ref:
+                    rel_frames = frame_msg.frame_ref[frame_msg.frame_ref.index("frames"):]
+                    candidates.append(BASE_DIR.parent / "Module 1" / "data" / rel_frames)
+                resolved = None
+                for cand in candidates:
+                    if cand.exists():
+                        resolved = cand
+                        break
+                if resolved is not None:
+                    frame_path = resolved
             if not frame_path.exists():
                 continue
 
@@ -229,13 +321,25 @@ def run(
 
             # Anomaly rules & UnitEvent emission
             frame_records_for_preview = []
+            inherited_source_id = frame_msg.source_id or source_id
             for det, track_id in assigned:
                 condition = rule_engine.evaluate(det, track_id, frame_msg.sequence)
                 frame_records_for_preview.append((det, track_id, condition))
 
+                attrs: Dict[str, Any] = {}
+                if condition:
+                    attrs["local_condition"] = condition
+                    cond_l = condition.lower()
+                    if "restricted" in cond_l or "unauthorized" in cond_l:
+                        attrs["restricted_access"] = True
+                    if "dwell" in cond_l or "unattended" in cond_l or "loitering" in cond_l:
+                        attrs["unattended"] = True
+                    if "speed" in cond_l or "fast" in cond_l:
+                        attrs["speed_anomaly"] = True
+
                 unit_event = UnitEvent(
                     parent_frame_id=frame_msg.event_id,
-                    source_id=source_id,
+                    source_id=inherited_source_id,
                     model_id=detector.model_id,
                     model_hash=detector.model_hash,
                     **{"class": det.class_name},
@@ -245,8 +349,9 @@ def run(
                     position={"center_x": round(det.x + det.width / 2.0, 4), "center_y": round(det.y + det.height / 2.0, 4)},
                     observed_at=now_iso(),
                     local_condition=condition,
+                    attributes=attrs,
                     provenance={
-                        "source_id": source_id,
+                        "source_id": inherited_source_id,
                         "frame_sequence": frame_msg.sequence,
                         "run_id": run_id,
                         "parent_frame_id": frame_msg.event_id,
@@ -263,10 +368,25 @@ def run(
                 out.write(out_envelope.model_dump_json() + "\n")
                 count_events += 1
 
+                # Automated REST forwarding to Module 3 if configured
+                if forward_rest_url:
+                    try:
+                        req_bytes = out_envelope.model_dump_json(by_alias=True).encode("utf-8")
+                        req = urllib.request.Request(
+                            forward_rest_url,
+                            data=req_bytes,
+                            headers={"Content-Type": "application/json"}
+                        )
+                        with urllib.request.urlopen(req, timeout=2.0) as resp:
+                            if resp.status in (200, 201):
+                                count_forwarded_rest += 1
+                    except Exception as err:
+                        logger.debug("REST forwarding to %s failed: %s", forward_rest_url, err)
+
                 # Persist in SQLite
                 db.save_observation(
                     event_id=unit_event.event_id,
-                    source_id=source_id,
+                    source_id=inherited_source_id,
                     parent_frame_id=frame_msg.event_id,
                     class_name=det.class_name,
                     confidence=det.confidence,
@@ -294,6 +414,7 @@ def run(
         "run_id": run_id,
         "processed_frames": count_frames,
         "published_unit_events": count_events,
+        "forwarded_rest_events": count_forwarded_rest,
         "rejected_unauthorized_frames": count_rejected_unauthorized,
         "checksum_failures": count_checksum_failures,
         "latency_p50_ms": round(p50_lat, 2),
@@ -310,7 +431,7 @@ def run(
     emit_health_event(source_id, "healthy", run_id, summary)
 
     print(f"\n[Module 2 Complete] source: {source_id}")
-    print(f"Frames: {count_frames} | Events: {count_events} | FPS: {fps} | Latency p50/p95: {p50_lat:.1f}/{p95_lat:.1f} ms")
+    print(f"Frames: {count_frames} | Events: {count_events} | Forwarded: {count_forwarded_rest} | FPS: {fps} | Latency p50/p95: {p50_lat:.1f}/{p95_lat:.1f} ms")
     print(f"Events written to: {out_path}")
     print(f"Summary saved to: {summary_file}\n")
     return summary
@@ -326,7 +447,12 @@ def main() -> None:
     ap.add_argument("--save-preview", action="store_true", help="Save privacy-safe annotated preview frames")
     ap.add_argument("--roi-zone", default=None, help="Restricted zone coords 'xmin,ymin,xmax,ymax'")
     ap.add_argument("--verify-checksums", action="store_true", help="Validate frame sha256 checksums")
+    ap.add_argument("--input-file", default=None, help="Direct path to input JSONL source frames file")
+    ap.add_argument("--forward-rest", action="store_true", help="Forward produced UnitEvents to Module 3 REST endpoint")
+    ap.add_argument("--forward-rest-url", default="http://127.0.0.1:8003/events/unit", help="Module 3 REST UnitEvent endpoint URL")
     args = ap.parse_args()
+
+    forward_url = args.forward_rest_url if args.forward_rest else None
 
     run(
         source_id=args.source_id,
@@ -337,6 +463,8 @@ def main() -> None:
         save_preview=args.save_preview,
         roi_zone=args.roi_zone,
         verify_checksums=args.verify_checksums,
+        input_path=args.input_file,
+        forward_rest_url=forward_url,
     )
 
 

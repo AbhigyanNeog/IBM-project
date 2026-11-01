@@ -9,6 +9,7 @@ import fnmatch
 import hashlib
 from pathlib import Path
 from typing import Any, Optional, Sequence, Union
+import zipfile
 
 
 def calculate_sha256(path: Union[str, Path], chunk_size: int = 65536) -> str:
@@ -174,3 +175,141 @@ def verify_file_checksum(path: Union[str, Path], expected_sha256: str) -> bool:
     expected = expected_sha256.strip().lower()
     actual = calculate_sha256(path)
     return actual == expected
+
+
+def verify_zip_archive_integrity(
+    path: Union[str, Path],
+    chunk_size: int = 65536,
+) -> tuple[bool, Optional[str], dict[str, Any]]:
+    """Verify the cryptographic SHA-256 digest and internal CRC32 checksums of a ZIP archive.
+
+    Performs complete air-gapped verification of compressed datasets (e.g. MOT17.zip,
+    MOT17Labels.zip) without requiring full extraction to disk.
+
+    Args:
+        path: Path to the target .zip file.
+        chunk_size: Streaming read buffer size for SHA-256 calculation.
+
+    Returns:
+        Tuple of (is_valid: bool, error_reason: Optional[str], metadata: dict[str, Any]).
+    """
+    target = Path(path).resolve()
+    if not target.exists():
+        return False, f"ZIP archive not found on disk: '{target}'", {}
+    if not target.is_file():
+        return False, f"Target path is not a regular file: '{target}'", {}
+
+    stat = target.stat()
+    sha256_hash = calculate_sha256(target, chunk_size=chunk_size)
+
+    if not zipfile.is_zipfile(target):
+        return False, f"File is not a valid ZIP archive or is severely corrupted: '{target}'", {
+            "path": str(target),
+            "size_bytes": stat.st_size,
+            "sha256": sha256_hash,
+        }
+
+    try:
+        with zipfile.ZipFile(target, "r") as zf:
+            # Test CRC32 checksums for each file in the archive
+            corrupted_file = zf.testzip()
+            if corrupted_file is not None:
+                return False, f"Corrupted file member detected in ZIP archive: '{corrupted_file}'", {
+                    "path": str(target),
+                    "size_bytes": stat.st_size,
+                    "sha256": sha256_hash,
+                    "corrupted_member": corrupted_file,
+                }
+
+            infolist = zf.infolist()
+            total_uncompressed = sum(info.file_size for info in infolist)
+            member_names = [info.filename for info in infolist]
+
+            metadata = {
+                "path": str(target),
+                "filename": target.name,
+                "size_bytes": stat.st_size,
+                "uncompressed_bytes": total_uncompressed,
+                "member_count": len(infolist),
+                "sha256": sha256_hash,
+                "sample_members": member_names[:10],
+            }
+            return True, None, metadata
+
+    except zipfile.BadZipFile as exc:
+        return False, f"Bad ZIP file header or structure: {exc}", {
+            "path": str(target),
+            "size_bytes": stat.st_size,
+            "sha256": sha256_hash,
+        }
+    except Exception as exc:
+        return False, f"Unexpected error reading ZIP archive: {exc}", {
+            "path": str(target),
+            "size_bytes": stat.st_size,
+            "sha256": sha256_hash,
+        }
+
+
+def calculate_asset_metadata(
+    path: Union[str, Path],
+    exclude_patterns: Optional[Sequence[str]] = None,
+) -> dict[str, Any]:
+    """Calculate comprehensive metadata and deterministic SHA-256 for any asset type.
+
+    Seamlessly supports:
+    - Single files (e.g. .osm.pbf, .jsonl, .weights)
+    - ZIP archives (e.g. MOT17.zip, MOT17Labels.zip) with internal CRC inspection
+    - Directory hierarchies (e.g. VisDrone extracted sequences) with composite hashes
+
+    Args:
+        path: Path to target file, zip archive, or directory.
+        exclude_patterns: Optional file glob patterns to exclude from directory hashing.
+
+    Returns:
+        Dictionary containing path, format, file_count, total_size_bytes, sha256, and metadata.
+    """
+    target = Path(path).resolve()
+    if not target.exists():
+        raise FileNotFoundError(f"Asset path does not exist: '{target}'")
+
+    if target.is_dir():
+        dir_res = calculate_dataset_checksums(target, exclude_patterns=exclude_patterns)
+        return {
+            "path": str(target),
+            "format": "directory",
+            "file_count": dir_res["file_count"],
+            "total_size_bytes": dir_res["total_size_bytes"],
+            "sha256": dir_res["sha256"],
+            "is_archive": False,
+        }
+
+    # Target is a file
+    suffix = target.suffix.lower()
+    stat = target.stat()
+
+    if suffix == ".zip":
+        is_valid_zip, error, zip_meta = verify_zip_archive_integrity(target)
+        return {
+            "path": str(target),
+            "format": "zip",
+            "file_count": zip_meta.get("member_count", 1),
+            "total_size_bytes": stat.st_size,
+            "sha256": zip_meta.get("sha256", calculate_sha256(target)),
+            "is_archive": True,
+            "zip_valid": is_valid_zip,
+            "zip_error": error,
+            "uncompressed_bytes": zip_meta.get("uncompressed_bytes", stat.st_size),
+        }
+
+    # Standard single file (.osm.pbf, .jsonl, etc.)
+    file_meta = calculate_file_metadata(target)
+    fmt = "osm.pbf" if target.name.lower().endswith(".osm.pbf") or suffix == ".pbf" else suffix.lstrip(".")
+    return {
+        "path": str(target),
+        "format": fmt or "file",
+        "file_count": 1,
+        "total_size_bytes": file_meta["size_bytes"],
+        "sha256": file_meta["sha256"],
+        "is_archive": False,
+    }
+

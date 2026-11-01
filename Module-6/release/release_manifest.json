@@ -2,8 +2,8 @@
   "artifacts": [
     {
       "path": "datasets/manifest.json",
-      "sha256": "4f4d1e60ac324ed02e8a652cf47a1f14040c510fc9cfa8216cd61f64c71c87fd",
-      "size_bytes": 3713
+      "sha256": "7bf864cd8ee3d66c06462cdbc29c053cdf2ff2342e284359d00db62d474f66c1",
+      "size_bytes": 9579
     },
     {
       "path": "deployments/laptop/docker-compose.yml",
@@ -131,6 +131,26 @@
       "size_bytes": 1903
     },
     {
+      "path": "security/ASSURANCE_EVIDENCE.md",
+      "sha256": "9359b3fd6cdaecc787c77d63b5bbfb09af041900462ff0f35857536e2f519502",
+      "size_bytes": 28930
+    },
+    {
+      "path": "security/assurance_evidence_index.json",
+      "sha256": "8c62136425edcf4a3faa39b0c7c5103255b0d2917945307e378e4a4ec84d8db2",
+      "size_bytes": 29075
+    },
+    {
+      "path": "security/SECURITY_CONTROL_CROSSWALK.md",
+      "sha256": "4c57b74405dae62b92e887eb5450a4bebd3b980c924458bde43e5cad88d0512c",
+      "size_bytes": 23561
+    },
+    {
+      "path": "security/STRIDE_THREAT_MODEL.md",
+      "sha256": "2fb6daa4a6046d467452dac0b3bbc0ec20a265d456a4d338fb9ccd3b16b9aacf",
+      "size_bytes": 26645
+    },
+    {
       "path": "security/vulnerability_report.json",
       "sha256": "06fa6751cfe164e7a8b811461aeee3afdb058604d0d333bdd635f5fd56249547",
       "size_bytes": 6214
@@ -142,8 +162,8 @@
     },
     {
       "path": "src/module6/__init__.py",
-      "sha256": "789acd79ef0a0a564f9d9bbc4e83ecf17bd1dec7e411e638ceec743289190ecb",
-      "size_bytes": 3712
+      "sha256": "4212fb9665484073b272730d7e2298419acc88b53d0ef01e12d18e2ad00d6331",
+      "size_bytes": 4068
     },
     {
       "path": "src/module6/builder.py",
@@ -162,23 +182,28 @@
     },
     {
       "path": "src/module6/dataset_adapter.py",
-      "sha256": "2bec01548c77003093a74ce8fcad68526c89d8d21984dbca340a51d29dc7661d",
-      "size_bytes": 5325
+      "sha256": "454a3aedcb5f83db6a4ab96b0c9664c03bbd0db42b879a3390d56410c02b19e8",
+      "size_bytes": 11453
     },
     {
       "path": "src/module6/dataset_checksum.py",
-      "sha256": "4d9402e330d4229807ce3fe7fa00808424388788436293f897450c85ed7f3d40",
-      "size_bytes": 5859
+      "sha256": "b20448099c4513f26501a02aef78691e6ee2062f2fc44e2862ebaccb7c7e7326",
+      "size_bytes": 10973
     },
     {
       "path": "src/module6/dataset_manifest.py",
-      "sha256": "ac1779502e49d1510605b194b25910f741737741df2b8a30d6a04d48af214e61",
-      "size_bytes": 8002
+      "sha256": "19c9621ae1f1ec90569b04c974706b3c132b3f574ce166c83a588ec220c7094f",
+      "size_bytes": 22236
     },
     {
       "path": "src/module6/errors.py",
       "sha256": "d5f5208d6daecb192d297b1f420a5b4ec7c28211c6fa4e350d85254977b8c349",
       "size_bytes": 1284
+    },
+    {
+      "path": "src/module6/gateway.py",
+      "sha256": "966cc614909bd0230601df06085f7838f6a214d0b08f41f9745d51ffca1ba8d3",
+      "size_bytes": 36784
     },
     {
       "path": "src/module6/health.py",
@@ -207,13 +232,13 @@
     },
     {
       "path": "src/module6/mot17_adapter.py",
-      "sha256": "250bb7ef31933d29f1d24cd38e28bbced209a7f3c4a1aa8a19bb39781875161c",
-      "size_bytes": 23652
+      "sha256": "9a13761981e019efc73ab576144dd9c868919dd45d37c3764d56ff9749a53ec2",
+      "size_bytes": 25585
     },
     {
       "path": "src/module6/nats_bus.py",
-      "sha256": "d7ae69343a5307b0c2bcd56922c421595475d79667fc4a5613d90215ae18a15a",
-      "size_bytes": 11989
+      "sha256": "6efb154976e87c42b8abdc3ee1818dac0e6a78fee9988cfa2039b6ecc9bcfac4",
+      "size_bytes": 12269
     },
     {
       "path": "src/module6/registry.py",
@@ -236,7 +261,7 @@
       "size_bytes": 9401
     }
   ],
-  "created_at": "2026-09-26T04:25:00Z",
+  "created_at": "2026-10-30T09:45:06Z",
   "disclosures": {
     "container_image_signing": "NOT_PERFORMED (Upstream base image nats:2.10.22-alpine is referenced; no custom container image was built or signed in Module 6)",
     "key_management": "Private signing keys are held strictly in secure offline custody and are never committed to version control. The release public key is provided for independent signature verification."
@@ -246,5 +271,5 @@
   "project": "module6-integration-bus",
   "release_version": "0.1.0",
   "signature_algorithm": "ECDSA-P256-SHA256",
-  "total_artifacts": 47
+  "total_artifacts": 52
 }

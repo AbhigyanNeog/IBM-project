@@ -6,15 +6,27 @@ Core infrastructure and contract validation package for the hierarchical AI rese
 from module6.builder import build_envelope
 from module6.errors import ContractValidationError, ValidationErrorDetail, ValidationLocation
 from module6.capture import MessageCapture
-from module6.dataset_adapter import DatasetAdapter, JsonlDatasetAdapter, create_dataset_adapter
+from module6.dataset_adapter import (
+    DatasetAdapter,
+    JsonlDatasetAdapter,
+    VisDroneDatasetAdapter,
+    create_dataset_adapter,
+)
 from module6.mot17_adapter import MOT17DatasetAdapter, Mot17DatasetAdapter
 from module6.dataset_checksum import (
+    calculate_asset_metadata,
     calculate_dataset_checksums,
     calculate_file_metadata,
     calculate_sha256,
     verify_file_checksum,
+    verify_zip_archive_integrity,
 )
-from module6.dataset_manifest import DatasetManifest, validate_manifest_structure
+from module6.dataset_manifest import (
+    DatasetManifest,
+    bind_dataset_provenance,
+    generate_dataset_manifest_entry,
+    validate_manifest_structure,
+)
 from module6.health import HealthReporter, HealthState, normalize_health_state
 from module6.health_aggregator import HealthAggregator, ServiceHealthRecord
 from module6.mock_data import generate_synthetic_payload
@@ -69,11 +81,16 @@ __all__ = [
     "calculate_sha256",
     "calculate_file_metadata",
     "calculate_dataset_checksums",
+    "calculate_asset_metadata",
     "verify_file_checksum",
+    "verify_zip_archive_integrity",
     "DatasetManifest",
     "validate_manifest_structure",
+    "generate_dataset_manifest_entry",
+    "bind_dataset_provenance",
     "DatasetAdapter",
     "JsonlDatasetAdapter",
+    "VisDroneDatasetAdapter",
     "Mot17DatasetAdapter",
     "MOT17DatasetAdapter",
     "create_dataset_adapter",
