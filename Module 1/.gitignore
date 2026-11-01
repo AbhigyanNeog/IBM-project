@@ -1,10 +1,75 @@
+# Python bytecode & cache
 __pycache__/
-*.pyc
-.env
-.venv/
+*.py[cod]
+*$py.class
 .pytest_cache/
 coverage/
+htmlcov/
+
+# Environments & secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+ENV/
+
+# OS metadata
 .DS_Store
+Thumbs.db
+
+# Logs
 logs/*.log
+*.log
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Datasets and raw data directories (exclude large payloads)
+datasets/
+dataset/
+raw_data/
+processed_data/
+data/datasets/
 data/frames/
 data/rejected/
+data/replay/
+data/manifests/
+
+# Generated runtime outputs & temporary test registries
+data/events.jsonl
+data/source_health.jsonl
+data/metrics.json
+data/*.jsonl
+data/test_registry*.json
+corrupt_output.json
+
+# Track default baseline registry configuration
+!data/registry.json
+
+# Large dataset files & archives
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.pbf
+*.osm.pbf
+*.gpkg
+
+# Video and image datasets
+*.mp4
+*.avi
+*.mov
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.onnx
+*.weights
+*.ckpt

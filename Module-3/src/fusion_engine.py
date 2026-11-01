@@ -90,7 +90,7 @@ class FusionEngine:
         """
         Proposed Method: Evidence aggregation weighted by (1) detector confidence,
         (2) source health reliability, and (3) freshness decay, with explicit
-        contradiction reduction and uncertainty calibration.
+        contradiction reduction, GPS geodetic centroid calculation, and uncertainty calibration.
         """
         now = current_time or datetime.now(timezone.utc)
         if not cluster.supporting_events:
@@ -102,6 +102,7 @@ class FusionEngine:
 
         # Spatial centroid accumulators
         x_sum, y_sum, z_sum = 0.0, 0.0, 0.0
+        lat_sum, lon_sum, gps_weight = 0.0, 0.0, 0.0
 
         for ev in cluster.supporting_events:
             obs_time = parse_iso_utc(ev.observed_at)
@@ -114,10 +115,17 @@ class FusionEngine:
             weighted_conf_sum += ev.confidence * w
             total_weight += w
 
+            # Accumulate spatial coordinates
             if ev.region.spatial_coordinates:
                 x_sum += ev.region.spatial_coordinates.x * w
                 y_sum += ev.region.spatial_coordinates.y * w
                 z_sum += ev.region.spatial_coordinates.z * w
+
+                # WGS-84 Geodetic Coordinates (OpenStreetMap Southern Zone)
+                if ev.region.spatial_coordinates.lat is not None and ev.region.spatial_coordinates.lon is not None:
+                    lat_sum += ev.region.spatial_coordinates.lat * w
+                    lon_sum += ev.region.spatial_coordinates.lon * w
+                    gps_weight += w
             else:
                 x_sum += (ev.region.x + ev.region.width / 2.0) * w
                 y_sum += (ev.region.y + ev.region.height / 2.0) * w
@@ -130,6 +138,9 @@ class FusionEngine:
         else:
             base_fused_conf = 0.0
             est_x, est_y, est_z = 0.0, 0.0, 0.0
+
+        est_lat = round(lat_sum / gps_weight, 7) if gps_weight > 0 else None
+        est_lon = round(lon_sum / gps_weight, 7) if gps_weight > 0 else None
 
         # Multi-source bonus: 2 or more distinct cameras confirming increases evidential certainty
         source_diversity_bonus = min(0.15, (len(unique_sources) - 1) * 0.08)
@@ -153,7 +164,10 @@ class FusionEngine:
             y=round(est_y, 2),
             z=round(est_z, 2),
             zone=cluster.zone,
-            uncertainty_radius_m=round(uncertainty_radius, 2)
+            uncertainty_radius_m=round(uncertainty_radius, 2),
+            lat=est_lat,
+            lon=est_lon,
+            geodetic_crs="EPSG:4326" if est_lat is not None else None
         )
 
         return fused_conf, spatial_estimate, sorted(list(unique_sources))

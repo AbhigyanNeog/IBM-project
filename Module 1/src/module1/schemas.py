@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -25,9 +26,17 @@ class SourceEntry(BaseModel):
     expected_location: str = "local-test-lab"
     enabled: bool = True
     retention: str = "test-only"
+    dataset_name: str | None = None
+    dataset_version: str | None = None
+    dataset_split: str | None = None
+    registration_timestamp: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     model_config = ConfigDict(extra="forbid")
 
-    @field_validator("source_id", "type", "owner", "permitted_purpose", "expected_location", "retention")
+    @field_validator(
+        "source_id", "type", "owner", "permitted_purpose", "expected_location", "retention"
+    )
     @classmethod
     def validate_non_empty(cls, value: str) -> str:
         if not isinstance(value, str) or not value.strip():
@@ -50,6 +59,9 @@ class SourceFrame(BaseModel):
     sequence: int
     checksum: str
     authorization_status: str
+    sequence_id: str | None = None
+    original_filename: str | None = None
+    is_synthetic_timestamp: bool = False
     schema_version: str = "v1"
     model_config = ConfigDict(extra="forbid")
 
@@ -98,6 +110,32 @@ class ReplayManifest(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class DatasetManifest(BaseModel):
+    manifest_id: str = Field(default_factory=lambda: str(uuid4()))
+    ingestion_run_id: str = Field(default_factory=lambda: str(uuid4()))
+    source_id: str
+    dataset_name: str
+    dataset_split: str | None = None
+    original_dataset_path: str
+    ingestion_start_time: str
+    ingestion_end_time: str
+    ingestion_status: str  # "completed", "partial", "failed"
+    total_files_discovered: int = 0
+    total_files_processed: int = 0
+    total_files_accepted: int = 0
+    total_files_rejected: int = 0
+    total_images: int = 0
+    total_annotations: int = 0
+    total_sequences: int = 0
+    checksum_summary: dict[str, Any] = Field(default_factory=dict)
+    sequence_metadata: list[dict[str, Any]] = Field(default_factory=list)
+    validation_results: dict[str, Any] = Field(default_factory=dict)
+    errors_and_warnings: list[dict[str, Any]] = Field(default_factory=list)
+    manifest_path: str | None = None
+    schema_version: str = "v1"
+    model_config = ConfigDict(extra="allow")
+
+
 class MetricsSnapshot(BaseModel):
     accepted_frames: int = 0
     rejected_frames: int = 0
@@ -107,6 +145,11 @@ class MetricsSnapshot(BaseModel):
     ingestion_delay_ms: float = 0.0
     p50_ingestion_latency_ms: float = 0.0
     p95_ingestion_latency_ms: float = 0.0
+    total_files_discovered: int = 0
+    total_files_processed: int = 0
+    total_files_accepted: int = 0
+    total_files_rejected: int = 0
+    checksum_failures: int = 0
     model_config = ConfigDict(extra="allow")
 
     def as_dict(self) -> dict[str, Any]:

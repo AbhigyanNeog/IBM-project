@@ -1,0 +1,90 @@
+{
+  "scenario_name": "osm_southern_zone_cross_domain_threat_fusion",
+  "description": "Aerial drone reconnaissance (VisDrone) and ground fixed camera (MOT17) corroborate an unauthorized van parked at OSM_MILITARY_RESTRICTED with GPS coordinates.",
+  "dataset_reference": "OpenStreetMap Southern Zone (.osm.pbf) & VisDrone & MOT17",
+  "events": [
+    {
+      "message_id": "d1e2f3a4-0001-4000-8000-000000000001",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "77777777-0000-4000-8000-000000000004",
+      "producer": "services/unit-ai/visdrone",
+      "produced_at": "2026-09-25T11:30:01.000Z",
+      "correlation_id": "c4c4c4c4-0001-4000-8000-000000000001",
+      "causation_id": "f4f4f4f4-0001-4000-8000-000000000001",
+      "payload": {
+        "event_id": "e4444444-0001-4000-8000-000000000001",
+        "source_id": "drone-cam-alpha",
+        "parent_frame_id": "visdrone-mot-frame-000500",
+        "model_id": "yolov8-visdrone-mot",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "van",
+        "track_id": "visdrone-tr-0205",
+        "confidence": 0.90,
+        "region": {
+          "x": 410.0,
+          "y": 260.0,
+          "width": 75.0,
+          "height": 55.0,
+          "zone": "OSM_MILITARY_RESTRICTED",
+          "spatial_coordinates": {
+            "x": 200.0,
+            "y": 200.0,
+            "z": 20.0,
+            "lat": 12.973397,
+            "lon": 77.596443,
+            "alt": 20.0
+          }
+        },
+        "observed_at": "2026-09-25T11:30:00.800Z",
+        "attributes": {
+          "dataset_source": "VisDrone-MOT",
+          "aerial_recon": true,
+          "restricted_access": true,
+          "stationary_seconds": 25.0
+        }
+      }
+    },
+    {
+      "message_id": "d1e2f3a4-0002-4000-8000-000000000002",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "77777777-0000-4000-8000-000000000004",
+      "producer": "services/unit-ai/mot17",
+      "produced_at": "2026-09-25T11:30:01.300Z",
+      "correlation_id": "c4c4c4c4-0001-4000-8000-000000000001",
+      "causation_id": "f4f4f4f4-0002-4000-8000-000000000002",
+      "payload": {
+        "event_id": "e4444444-0002-4000-8000-000000000002",
+        "source_id": "cam-01",
+        "parent_frame_id": "mot17-frame-000850",
+        "model_id": "yolov8m-mot17-edge",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "car",
+        "track_id": "mot17-tr-0088",
+        "confidence": 0.86,
+        "region": {
+          "x": 180.0,
+          "y": 140.0,
+          "width": 120.0,
+          "height": 85.0,
+          "zone": "OSM_MILITARY_RESTRICTED",
+          "spatial_coordinates": {
+            "x": 201.2,
+            "y": 199.5,
+            "z": 0.0,
+            "lat": 12.973392,
+            "lon": 77.596454
+          }
+        },
+        "observed_at": "2026-09-25T11:30:01.100Z",
+        "attributes": {
+          "dataset_source": "MOT17",
+          "restricted_access": true,
+          "stationary_seconds": 24.5
+        }
+      }
+    }
+  ]
+}
+

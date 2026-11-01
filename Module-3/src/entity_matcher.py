@@ -2,16 +2,18 @@ import math
 import os
 import sys
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 try:
     from .models import UnitEventPayload, BoundingRegion
     from .config import config
+    from .osm_resolver import haversine_distance_m
 except (ImportError, ValueError):
     from src.models import UnitEventPayload, BoundingRegion
     from src.config import config
+    from src.osm_resolver import haversine_distance_m
 
 
 def parse_iso_utc(ts: str) -> datetime:
@@ -57,6 +59,28 @@ def calculate_2d_iou(box1: BoundingRegion, box2: BoundingRegion) -> float:
     return intersection / union
 
 
+# Taxonomical class equivalence families covering VisDrone-DET, VisDrone-MOT, MOT17, and Lab Surveillance
+CLASS_FAMILIES: List[Set[str]] = [
+    {"person", "pedestrian", "people", "static person"},
+    {"bag", "backpack", "suitcase"},
+    {"box", "crate"},
+    {"car", "van", "truck", "bus", "automobile", "vehicle"},
+    {"motor", "motorcycle", "motorbike"},
+    {"bicycle", "bike", "tricycle", "awning-tricycle", "person on bike"}
+]
+
+
+def are_classes_compatible(cls1: str, cls2: str) -> bool:
+    """Determines whether two detection classes represent the same target entity."""
+    c1, c2 = cls1.lower().strip(), cls2.lower().strip()
+    if c1 == c2:
+        return True
+    for family in CLASS_FAMILIES:
+        if c1 in family and c2 in family:
+            return True
+    return False
+
+
 class EntityCluster:
     def __init__(self, primary_event: UnitEventPayload):
         self.cluster_id: str = f"cluster-{primary_event.event_id[:8]}"
@@ -81,35 +105,37 @@ class EntityCluster:
         event_zone = event.region.zone or "ZONE_DEFAULT"
         same_zone = (event_zone == self.zone)
 
-        # 3D spatial check if available
+        # 1. Geodetic GPS check if lat/lon provided (OpenStreetMap Southern Zone coordinates)
         is_spatially_close = False
-        if (event.region.spatial_coordinates and
-                self.supporting_events[0].region.spatial_coordinates):
-            dist = calculate_3d_distance(
-                event.region.spatial_coordinates,
-                self.supporting_events[0].region.spatial_coordinates
-            )
+        first_ref_pos = self.supporting_events[0].region.spatial_coordinates
+        ev_pos = event.region.spatial_coordinates
+
+        if (ev_pos and ev_pos.lat is not None and ev_pos.lon is not None and
+                first_ref_pos and first_ref_pos.lat is not None and first_ref_pos.lon is not None):
+            gps_dist = haversine_distance_m(ev_pos.lat, ev_pos.lon, first_ref_pos.lat, first_ref_pos.lon)
+            is_spatially_close = (gps_dist <= config.osm_gps_distance_threshold_m)
+
+        # 2. Local 3D Cartesian check if available
+        elif ev_pos and first_ref_pos:
+            dist = calculate_3d_distance(ev_pos, first_ref_pos)
             is_spatially_close = (dist <= config.spatial_distance_threshold_m)
+
+        # 3. Fallback to 2D Bounding Box IoU or same zone
         elif same_zone:
-            # Fallback to 2D IoU or same zone
             iou = calculate_2d_iou(self.supporting_events[-1].region, event.region)
             is_spatially_close = (iou >= config.spatial_overlap_iou_threshold or same_zone)
 
         if not is_spatially_close:
             return False, False
 
-        # Class compatibility
-        class_compatible = (
-            event.class_name.lower() == self.primary_class.lower() or
-            (event.class_name.lower() in ["bag", "backpack", "suitcase"] and self.primary_class.lower() in ["bag", "backpack", "suitcase"])
-        )
+        # Class compatibility across VisDrone / MOT17 taxonomies
+        class_compatible = are_classes_compatible(event.class_name, self.primary_class)
 
         # Contradiction condition:
-        # Same zone/space observed at the same time, but event reports 'clear' or conflicting class with high confidence
+        # Same zone/space observed at the same time, but event reports 'clear' / 'empty'
         if not class_compatible:
             if event.class_name.lower() in ["clear", "background", "empty"]:
                 return True, True  # Contradiction: observer claims zone is empty
-            # If classes clash (e.g. chair vs backpack), could be contradiction or separate object
             return False, False
 
         return True, False

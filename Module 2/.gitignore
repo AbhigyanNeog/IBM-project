@@ -22,5 +22,26 @@ data/previews/
 data/tracker_state/
 data/unit_events/live-webcam*
 data/unit_events/my-webcam*
+
+# Large External Datasets (GBs - see DATASETS.md)
+data/visdrone/
+data/visdrone_yolo/
+data/mot17/
+data/openstreetmap/
+
+# Database & Runtime Uploads / Outputs
+data/*.db
+data/uploads/
+data/outputs/
+data/metrics/
+data/health/
+data/unit_events/
+
+# Media and model exports
 *.mp4
 *.avi
+*.mkv
+*.torchscript
+
+# Training runs & checkpoints
+runs/

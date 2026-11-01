@@ -15,15 +15,26 @@ EVENTS_PATH = DATA_DIR / "events.jsonl"
 HEALTH_PATH = DATA_DIR / "source_health.jsonl"
 METRICS_PATH = DATA_DIR / "metrics.json"
 MANIFESTS_DIR = DATA_DIR / "manifests"
+DATASETS_DIR = DATA_DIR / "datasets"
+EXTERNAL_DATASETS_DIR = ROOT.parent / "Datasets"
 
 MAX_FRAME_SIZE_BYTES = int(os.getenv("MAX_FRAME_SIZE_MB", "10")) * 1024 * 1024
 MIN_FRAME_WIDTH = int(os.getenv("MIN_FRAME_WIDTH", "64"))
 MIN_FRAME_HEIGHT = int(os.getenv("MIN_FRAME_HEIGHT", "64"))
 DEFAULT_REPLAY_FPS = float(os.getenv("DEFAULT_REPLAY_FPS", "2"))
 SCHEMA_VERSION = "v1"
-ALLOWED_SOURCE_TYPES = {"camera", "replay", "image_sequence"}
-ALLOWED_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
-ALLOWED_REPLAY_SUFFIXES = {".mp4"}
+ALLOWED_SOURCE_TYPES = {
+    "camera",
+    "replay",
+    "image_sequence",
+    "video_dataset",
+    "annotation_dataset",
+    "geospatial_dataset",
+}
+ALLOWED_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp"}
+ALLOWED_REPLAY_SUFFIXES = {".mp4", ".avi", ".mov"}
+ALLOWED_ANNOTATION_SUFFIXES = {".txt", ".json", ".ini", ".csv"}
+ALLOWED_GEOSPATIAL_SUFFIXES = {".osm.pbf", ".pbf", ".gpkg"}
 
 
 @dataclass

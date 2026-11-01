@@ -1,0 +1,92 @@
+{
+  "scenario_name": "visdrone_aerial_multi_drone_vehicle_tracking",
+  "description": "Two aerial drone perspectives (drone-cam-alpha and drone-cam-beta) tracking an unauthorized truck entering OSM_AEROWAY_SECURE.",
+  "dataset_reference": "VisDrone-DET & VisDrone-MOT",
+  "events": [
+    {
+      "message_id": "c1d2e3f4-0001-4000-8000-000000000001",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "88888888-0000-4000-8000-000000000003",
+      "producer": "services/unit-ai/visdrone",
+      "produced_at": "2026-09-25T11:15:01.000Z",
+      "correlation_id": "c3c3c3c3-0001-4000-8000-000000000001",
+      "causation_id": "f3f3f3f3-0001-4000-8000-000000000001",
+      "payload": {
+        "event_id": "e3333333-0001-4000-8000-000000000001",
+        "source_id": "drone-cam-alpha",
+        "parent_frame_id": "visdrone-mot-frame-000010",
+        "model_id": "yolov8-visdrone-mot",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "truck",
+        "track_id": "visdrone-tr-0042",
+        "confidence": 0.92,
+        "region": {
+          "x": 340.0,
+          "y": 210.0,
+          "width": 95.0,
+          "height": 70.0,
+          "zone": "OSM_AEROWAY_SECURE",
+          "spatial_coordinates": {
+            "x": -150.0,
+            "y": 250.0,
+            "z": 30.0,
+            "lat": 12.973845,
+            "lon": 77.593240,
+            "alt": 30.0
+          }
+        },
+        "observed_at": "2026-09-25T11:15:00.850Z",
+        "attributes": {
+          "dataset_source": "VisDrone-MOT",
+          "aerial_recon": true,
+          "restricted_access": true,
+          "speed_anomaly": true
+        }
+      }
+    },
+    {
+      "message_id": "c1d2e3f4-0002-4000-8000-000000000002",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "88888888-0000-4000-8000-000000000003",
+      "producer": "services/unit-ai/visdrone",
+      "produced_at": "2026-09-25T11:15:01.200Z",
+      "correlation_id": "c3c3c3c3-0001-4000-8000-000000000001",
+      "causation_id": "f3f3f3f3-0002-4000-8000-000000000002",
+      "payload": {
+        "event_id": "e3333333-0002-4000-8000-000000000002",
+        "source_id": "drone-cam-beta",
+        "parent_frame_id": "visdrone-mot-frame-000011",
+        "model_id": "yolov8-visdrone-mot",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "truck",
+        "track_id": "visdrone-tr-0089",
+        "confidence": 0.88,
+        "region": {
+          "x": 310.0,
+          "y": 195.0,
+          "width": 90.0,
+          "height": 68.0,
+          "zone": "OSM_AEROWAY_SECURE",
+          "spatial_coordinates": {
+            "x": -148.5,
+            "y": 251.0,
+            "z": 35.0,
+            "lat": 12.973854,
+            "lon": 77.593253,
+            "alt": 35.0
+          }
+        },
+        "observed_at": "2026-09-25T11:15:01.050Z",
+        "attributes": {
+          "dataset_source": "VisDrone-MOT",
+          "aerial_recon": true,
+          "restricted_access": true,
+          "speed_anomaly": true
+        }
+      }
+    }
+  ]
+}
+

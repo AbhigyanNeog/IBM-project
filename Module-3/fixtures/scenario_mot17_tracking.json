@@ -1,0 +1,88 @@
+{
+  "scenario_name": "mot17_multicam_pedestrian_perimeter_corroboration",
+  "description": "Two ground cameras ingest MOT17 benchmark pedestrian tracks moving towards a restricted corridor in the Southern Zone.",
+  "dataset_reference": "MOT17.zip / MOT17Labels.zip",
+  "events": [
+    {
+      "message_id": "b1c2d3e4-0001-4000-8000-000000000001",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "99999999-0000-4000-8000-000000000002",
+      "producer": "services/unit-ai/mot17",
+      "produced_at": "2026-09-25T11:00:01.000Z",
+      "correlation_id": "c2c2c2c2-0001-4000-8000-000000000001",
+      "causation_id": "f2f2f2f2-0001-4000-8000-000000000001",
+      "payload": {
+        "event_id": "e2222222-0001-4000-8000-000000000001",
+        "source_id": "mot17-cam-01",
+        "parent_frame_id": "mot17-frame-000001",
+        "model_id": "yolov8m-mot17-edge",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "pedestrian",
+        "track_id": "mot17-tr-0001",
+        "confidence": 0.89,
+        "region": {
+          "x": 140.0,
+          "y": 180.0,
+          "width": 50.0,
+          "height": 110.0,
+          "zone": "RESTRICTED_ZONE_ALPHA",
+          "spatial_coordinates": {
+            "x": 2.2,
+            "y": 3.4,
+            "z": 0.0,
+            "lat": 12.971630,
+            "lon": 77.594620
+          }
+        },
+        "observed_at": "2026-09-25T11:00:00.800Z",
+        "attributes": {
+          "dataset_source": "MOT17",
+          "visibility": 0.95,
+          "restricted_access": true
+        }
+      }
+    },
+    {
+      "message_id": "b1c2d3e4-0002-4000-8000-000000000002",
+      "message_type": "UnitEvent",
+      "schema_version": "1.0.0",
+      "run_id": "99999999-0000-4000-8000-000000000002",
+      "producer": "services/unit-ai/mot17",
+      "produced_at": "2026-09-25T11:00:01.200Z",
+      "correlation_id": "c2c2c2c2-0001-4000-8000-000000000001",
+      "causation_id": "f2f2f2f2-0002-4000-8000-000000000002",
+      "payload": {
+        "event_id": "e2222222-0002-4000-8000-000000000002",
+        "source_id": "mot17-cam-02",
+        "parent_frame_id": "mot17-frame-000002",
+        "model_id": "yolov8m-mot17-edge",
+        "model_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "class": "person",
+        "track_id": "mot17-tr-0009",
+        "confidence": 0.86,
+        "region": {
+          "x": 230.0,
+          "y": 110.0,
+          "width": 48.0,
+          "height": 105.0,
+          "zone": "RESTRICTED_ZONE_ALPHA",
+          "spatial_coordinates": {
+            "x": 2.3,
+            "y": 3.3,
+            "z": 0.0,
+            "lat": 12.971629,
+            "lon": 77.594621
+          }
+        },
+        "observed_at": "2026-09-25T11:00:01.050Z",
+        "attributes": {
+          "dataset_source": "MOT17",
+          "visibility": 0.90,
+          "restricted_access": true
+        }
+      }
+    }
+  ]
+}
+
