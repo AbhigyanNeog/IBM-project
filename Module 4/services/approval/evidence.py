@@ -14,12 +14,71 @@ from typing import Sequence, Union
 from services.approval.contracts import DomainAlert, Recommendation
 
 
+def compute_module3_evidence_hash(
+    supporting_event_ids: Sequence[str],
+    contradicting_event_ids: Sequence[str] | None,
+    risk_score: float,
+    confidence: float,
+) -> str:
+    """Compute canonical SHA-256 evidence hash matching Module 3's exact algorithm.
+
+    Module 3 calculates:
+      - sorted supporting_event_ids
+      - sorted contradicting_event_ids
+      - risk_score rounded to 4 decimals
+      - confidence rounded to 4 decimals
+      - json.dumps with sort_keys=True and standard separators (with whitespace)
+      - SHA-256 with lowercase hex and 'sha256:' prefix
+    """
+    sorted_sup = sorted(list(supporting_event_ids))
+    sorted_con = sorted(list(contradicting_event_ids or []))
+    data = {
+        "supporting_event_ids": sorted_sup,
+        "contradicting_event_ids": sorted_con,
+        "risk_score": round(float(risk_score), 4),
+        "confidence": round(float(confidence), 4),
+    }
+    encoded = json.dumps(data, sort_keys=True).encode("utf-8")
+    return f"sha256:{hashlib.sha256(encoded).hexdigest().lower()}"
+
+
+def verify_module3_evidence_hash(alert: DomainAlert) -> tuple[bool, str]:
+    """Verify an upstream Module 3 evidence hash if supplied on the alert.
+
+    Returns:
+        (True, "...") if valid or if alert is legacy (no hash).
+        (False, "<Reason>") if supplied hash is tampered, invalid, or missing required fields.
+    """
+    if alert.evidence_hash is None:
+        return True, "No upstream evidence_hash supplied (legacy alert)."
+
+    if alert.risk_score is None:
+        return False, "Cannot verify evidence_hash: risk_score is missing."
+
+    expected_hash = compute_module3_evidence_hash(
+        supporting_event_ids=alert.supporting_event_ids,
+        contradicting_event_ids=alert.contradicting_event_ids,
+        risk_score=alert.risk_score,
+        confidence=alert.confidence,
+    )
+
+    if alert.evidence_hash.lower() != expected_hash.lower():
+        return (
+            False,
+            f"Evidence hash mismatch: supplied '{alert.evidence_hash}' != calculated '{expected_hash}'."
+        )
+
+    return True, "Upstream evidence hash successfully verified."
+
+
 def compute_alert_content_hash(alert: DomainAlert) -> str:
     """Compute deterministic SHA-256 content hash of a single DomainAlert.
 
     Uses a canonical JSON representation sorted by keys.
+    Binds upstream evidence_hash and extended fields when present while
+    maintaining 100% backward compatibility for legacy alerts.
     """
-    canonical_payload = {
+    canonical_payload: dict[str, Any] = {
         "alert_id": alert.alert_id,
         "confidence": round(float(alert.confidence), 6),
         "explanation": alert.explanation,
@@ -28,6 +87,13 @@ def compute_alert_content_hash(alert: DomainAlert) -> str:
         "supporting_event_ids": sorted(alert.supporting_event_ids),
         "valid_until": alert.valid_until,
     }
+    if alert.evidence_hash is not None:
+        canonical_payload["upstream_evidence_hash"] = alert.evidence_hash
+    if alert.risk_score is not None:
+        canonical_payload["risk_score"] = round(float(alert.risk_score), 4)
+    if alert.contradicting_event_ids is not None:
+        canonical_payload["contradicting_event_ids"] = sorted(alert.contradicting_event_ids)
+
     encoded = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 

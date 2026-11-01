@@ -611,6 +611,128 @@ class TestApprovalServiceEndToEnd(unittest.TestCase):
         self.assertEqual(rec_obj.status, RecommendationStatus.APPROVED.value)
         self.assertEqual(status_env.payload["status"], RecommendationStatus.APPROVED.value)
 
+    # -------------------------------------------------------------
+    # 13. Bare list alert ingestion tests (GAP-M4-01)
+    # -------------------------------------------------------------
+    def test_process_domain_alert_bare_list_single_alert(self):
+        """GAP-M4-01: Bare list containing a single DomainAlert dict."""
+        bare_list = [self.alert_payload]
+        out_env = self.service.process_domain_alert(bare_list)
+
+        self.assertEqual(out_env.message_type, "Recommendation")
+        rec_data = out_env.payload
+        self.assertEqual(rec_data["status"], RecommendationStatus.PENDING_REVIEW.value)
+        self.assertEqual(rec_data["alert_ids"], ["ALT-E2E-001"])
+        self.assertTrue(rec_data["evidence_hash"].startswith("sha256:"))
+
+        # Verify recommendation persistence
+        stored_rec = self.service.get_recommendation(rec_data["recommendation_id"])
+        self.assertIsNotNone(stored_rec)
+        self.assertEqual(stored_rec.status, RecommendationStatus.PENDING_REVIEW.value)
+
+    def test_process_domain_alert_bare_list_multiple_alerts(self):
+        """GAP-M4-01: Bare list containing multiple DomainAlert dicts."""
+        alert_payload_2 = {
+            "alert_id": "ALT-E2E-002",
+            "supporting_event_ids": ["EVT-103"],
+            "risk_level": "CRITICAL",
+            "confidence": 0.92,
+            "explanation": "Secondary zone temperature spike.",
+            "missing_evidence": [],
+            "valid_until": "2026-09-24T22:30:00Z",
+            "fusion_run_id": "RUN-MULTI-001",
+        }
+        bare_list = [self.alert_payload, alert_payload_2]
+        out_env = self.service.process_domain_alert(bare_list)
+
+        rec_data = out_env.payload
+        self.assertEqual(sorted(rec_data["alert_ids"]), ["ALT-E2E-001", "ALT-E2E-002"])
+        self.assertEqual(out_env.run_id, "RUN-MULTI-001")
+
+        # Verify stored alerts
+        stored_alerts = self.service._alerts[rec_data["recommendation_id"]]
+        self.assertEqual(len(stored_alerts), 2)
+        stored_rec = self.service.storage.get_recommendation(rec_data["recommendation_id"])
+        self.assertIsNotNone(stored_rec)
+
+    def test_process_domain_alert_envelope_with_bare_list_payload(self):
+        """GAP-M4-01: EventEnvelope whose payload is a bare list[dict]."""
+        env_with_list = EventEnvelope(
+            message_id="MSG-LIST-01",
+            message_type="DomainAlert",
+            schema_version="1.0.0",
+            run_id="RUN-LIST-001",
+            producer="services/domain-fusion",
+            produced_at="2026-09-24T12:00:00Z",
+            correlation_id="CORR-LIST-01",
+            causation_id="CAUSE-LIST-01",
+            payload=[self.alert_payload],
+        )
+        out_env = self.service.process_domain_alert(env_with_list)
+
+        self.assertEqual(out_env.causation_id, "MSG-LIST-01")
+        self.assertEqual(out_env.correlation_id, "CORR-LIST-01")
+        self.assertEqual(out_env.run_id, "RUN-LIST-001")
+        self.assertEqual(out_env.payload["alert_ids"], ["ALT-E2E-001"])
+
+    def test_process_domain_alert_empty_list_rejection(self):
+        """GAP-M4-01: Reject empty list safely with ValueError."""
+        with self.assertRaises(ValueError) as ctx:
+            self.service.process_domain_alert([])
+        self.assertIn("empty", str(ctx.exception).lower())
+
+        empty_env = EventEnvelope(
+            message_id="MSG-EMPTY-01",
+            message_type="DomainAlert",
+            schema_version="1.0.0",
+            run_id="RUN-EMPTY-001",
+            producer="services/domain-fusion",
+            produced_at="2026-09-24T12:00:00Z",
+            correlation_id="CORR-EMPTY-01",
+            causation_id="CAUSE-EMPTY-01",
+            payload=[],
+        )
+        with self.assertRaises(ValueError) as ctx2:
+            self.service.process_domain_alert(empty_env)
+        self.assertIn("empty", str(ctx2.exception).lower())
+
+    def test_process_domain_alert_malformed_list_element_rejection(self):
+        """GAP-M4-01: Reject malformed alert data in list safely with ValueError."""
+        # Non-dict item
+        with self.assertRaises(ValueError) as ctx:
+            self.service.process_domain_alert(["not-a-dict"])
+        self.assertIn("Malformed alert data", str(ctx.exception))
+
+        # Dict missing required fields
+        with self.assertRaises(ValueError) as ctx2:
+            self.service.process_domain_alert([{"alert_id": "ALT-MISSING-FIELDS"}])
+        self.assertIn("Malformed alert data", str(ctx2.exception))
+
+        # Dict with invalid data type
+        bad_type_alert = dict(self.alert_payload, confidence="not-a-float")
+        with self.assertRaises(ValueError) as ctx3:
+            self.service.process_domain_alert([bad_type_alert])
+        self.assertIn("Malformed alert data", str(ctx3.exception))
+
+    def test_process_domain_alert_list_with_invalid_evidence_hash_rejection(self):
+        """GAP-M4-01: Reject list element containing tampered/invalid evidence hash."""
+        from services.approval.evidence import compute_module3_evidence_hash
+        tampered_alert = dict(self.alert_payload)
+        tampered_alert["risk_score"] = 0.85
+        tampered_alert["contradicting_event_ids"] = []
+        real_hash = compute_module3_evidence_hash(
+            supporting_event_ids=tampered_alert["supporting_event_ids"],
+            contradicting_event_ids=[],
+            risk_score=0.85,
+            confidence=tampered_alert["confidence"],
+        )
+        tampered_alert["evidence_hash"] = real_hash
+        tampered_alert["risk_score"] = 0.10  # Tampered!
+
+        with self.assertRaises(ValueError) as ctx:
+            self.service.process_domain_alert([tampered_alert])
+        self.assertIn("Invalid upstream evidence hash", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

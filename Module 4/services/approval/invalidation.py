@@ -139,6 +139,12 @@ class InvalidationDetector:
             reasons.append(
                 f"Validity window changed: original '{recommendation.valid_until}' != new '{effective_new_valid_until}'"
             )
+        if current_alerts is not None:
+            for alert in current_alerts:
+                if alert.status and alert.status.upper() in {"DOWNGRADED", "SUPERSEDED", "EXPIRED", "INVALIDATED"}:
+                    reasons.append(
+                        f"Upstream alert '{alert.alert_id}' transitioned to status '{alert.status}'"
+                    )
 
         # If no changes detected, approval remains valid
         if not reasons:

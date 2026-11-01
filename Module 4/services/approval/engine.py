@@ -95,6 +95,18 @@ def rank_and_generate_recommendation(
     sorted_alerts = sorted(alert_list, key=lambda a: a.alert_id)
     alert_ids = [a.alert_id for a in sorted_alerts]
 
+    # Inactive alert protection: reject EXPIRED, SUPERSEDED, or INVALIDATED alerts
+    inactive_statuses = {"EXPIRED", "SUPERSEDED", "INVALIDATED"}
+    for a in sorted_alerts:
+        if a.status and a.status.upper() in inactive_statuses:
+            raise ValueError(
+                f"Cannot generate recommendation from inactive upstream alert '{a.alert_id}' with status '{a.status}'."
+            )
+
+    # Check for DOWNGRADED status and evidential contradictions
+    has_downgraded = any(a.status and a.status.upper() == "DOWNGRADED" for a in sorted_alerts)
+    total_contradictions = sum(len(a.contradicting_event_ids) for a in sorted_alerts if a.contradicting_event_ids)
+
     # Aggregate alert metrics deterministically
     max_risk_weight = max(RISK_WEIGHTS.get(a.risk_level.upper(), 0.2) for a in sorted_alerts)
     avg_confidence = sum(a.confidence for a in sorted_alerts) / len(sorted_alerts)
@@ -148,6 +160,10 @@ def rank_and_generate_recommendation(
         f"Aggregated metrics: max_risk={max_risk_weight:.2f}, avg_confidence={avg_confidence:.2f}, "
         f"freshness={freshness_score:.2f}, missing_evidence_count={total_missing_evidence}."
     )
+    if has_downgraded:
+        rationale += " [CAUTION: Upstream alert was DOWNGRADED by Module 3 due to sensor degradation; verify source telemetry before operational action.]"
+    if total_contradictions > 0:
+        rationale += f" [NOTICE: {total_contradictions} contradicting event(s) recorded in upstream fusion.]"
 
     # Compute evidence hash
     ev_hash = compute_evidence_hash(sorted_alerts)
@@ -158,6 +174,9 @@ def rank_and_generate_recommendation(
         digest_suffix = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12].upper()
         recommendation_id = f"REC-{digest_suffix}"
 
+    # Extract upstream evidence hashes if present
+    upstream_hashes = [a.evidence_hash for a in sorted_alerts if a.evidence_hash is not None]
+
     return Recommendation(
         recommendation_id=recommendation_id,
         alert_ids=alert_ids,
@@ -167,4 +186,5 @@ def rank_and_generate_recommendation(
         policy_version=policy_version,
         status=status,
         valid_until=min_valid_until,
+        upstream_evidence_hashes=upstream_hashes,
     )

@@ -1,0 +1,66 @@
+# ==============================================================================
+# IBM Hierarchical Autonomous System - Module 5: Shared Operational Picture
+# Production Docker Compose Topology
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  # ----------------------------------------------------------------------------
+  # Backend State Projection Service (FastAPI + WebSocket)
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: module5-backend-prod
+    restart: unless-stopped
+    ports:
+      - "8005:8005"
+    environment:
+      - OPERATIONAL_MODE=offline
+      - HOST=0.0.0.0
+      - PORT=8005
+      - CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173","http://localhost:80","http://127.0.0.1:80"]
+    volumes:
+      # Upstream module read-only data mounts for deterministic integration replay
+      - ../Module 1/data:/upstream/module1:ro
+      - ../Module 2/data:/upstream/module2:ro
+      - ../Module-3/fixtures:/upstream/module3:ro
+      - ../Module 4:/upstream/module4:ro
+    networks:
+      - module5-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8005/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ----------------------------------------------------------------------------
+  # Operator Interface Frontend (Nginx + React + Cesium 3D HUD)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./operator-frontend
+      dockerfile: Dockerfile
+    container_name: module5-frontend-prod
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - module5-net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+networks:
+  module5-net:
+    driver: bridge
+
