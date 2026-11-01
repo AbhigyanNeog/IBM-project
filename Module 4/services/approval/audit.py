@@ -85,11 +85,36 @@ class AuditVerificationResult:
     entries_checked: int
 
 
+class AuditIntegrityError(RuntimeError):
+    """Raised when audit ledger integrity verification fails."""
+
+    def __init__(self, message: str, errors: Optional[list[str]] = None) -> None:
+        super().__init__(message)
+        self.errors = errors or []
+
+
 class AuditLedger:
     """Append-only audit ledger."""
 
     def __init__(self, entries: Optional[Sequence[AuditEntry]] = None) -> None:
         self._entries: list[AuditEntry] = list(entries) if entries else []
+
+    @classmethod
+    def restore(cls, entries: Sequence[AuditEntry], *, verify: bool = True) -> AuditLedger:
+        """Restore audit ledger from persisted entries and optionally verify integrity."""
+        ledger = cls(entries)
+        if verify:
+            result = verify_audit_ledger(ledger)
+            if not result.is_valid:
+                raise AuditIntegrityError(
+                    f"Audit ledger integrity failure on startup: {result.errors}",
+                    errors=result.errors,
+                )
+        return ledger
+
+    def verify(self) -> AuditVerificationResult:
+        """Verify the full ledger integrity."""
+        return verify_audit_ledger(self)
 
     @property
     def entries(self) -> tuple[AuditEntry, ...]:

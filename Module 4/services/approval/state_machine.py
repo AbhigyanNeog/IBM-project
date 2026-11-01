@@ -137,4 +137,5 @@ def apply_transition(
         policy_version=recommendation.policy_version,
         status=target_status,
         valid_until=recommendation.valid_until,
+        upstream_evidence_hashes=list(recommendation.upstream_evidence_hashes),
     )
