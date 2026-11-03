@@ -1,12 +1,12 @@
 {
-  "accepted_frames": 339,
-  "rejected_frames": 3389,
-  "effective_frame_rate": 0.909,
-  "dropped_frames": 3389,
-  "frame_loss_percentage": 90.907,
-  "ingestion_delay_ms": 174691925.658,
-  "p50_ingestion_latency_ms": 6.454,
-  "p95_ingestion_latency_ms": 3192754206.384,
+  "accepted_frames": 341,
+  "rejected_frames": 3392,
+  "effective_frame_rate": 0.913,
+  "dropped_frames": 3392,
+  "frame_loss_percentage": 90.865,
+  "ingestion_delay_ms": 193432874.52,
+  "p50_ingestion_latency_ms": 6.573,
+  "p95_ingestion_latency_ms": 3193437608.147,
   "delay_samples": [
     -229909.692,
     631896.784,
@@ -346,7 +346,9 @@
     3196363580.341,
     3196365316.365,
     3196377598.523,
-    3196379888.523
+    3196379888.523,
+    3370021927.94,
+    3370025485.145
   ],
   "last_seen": {}
 }

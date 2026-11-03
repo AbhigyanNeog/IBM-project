@@ -337,3 +337,5 @@
 {"event_id":"e5d5e641-7815-4a5a-89fc-94e15b3e62eb","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-01T09:22:57.440406Z","frame_rate":1.0,"time_offset_ms":3196365316.365,"drop_count":0,"reason":null}
 {"event_id":"cd60b292-6faf-4ef0-b62b-049048ed6cc1","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-01T09:23:09.724944Z","frame_rate":1.0,"time_offset_ms":3196377598.523,"drop_count":0,"reason":null}
 {"event_id":"ec3ba892-a5bd-49b7-a7bf-3a88934b1f79","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-01T09:23:12.013207Z","frame_rate":1.0,"time_offset_ms":3196379888.523,"drop_count":0,"reason":null}
+{"event_id":"23635ad0-ff9e-4eee-9e8d-f201e30d30e0","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:37:14.083266Z","frame_rate":1.0,"time_offset_ms":3370021927.94,"drop_count":0,"reason":null}
+{"event_id":"5ce85d7b-44bc-4a5c-9924-caf0e1669e74","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:37:17.610203Z","frame_rate":1.0,"time_offset_ms":3370025485.145,"drop_count":0,"reason":null}
