@@ -339,3 +339,7 @@
 {"event_id":"ec3ba892-a5bd-49b7-a7bf-3a88934b1f79","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-01T09:23:12.013207Z","frame_rate":1.0,"time_offset_ms":3196379888.523,"drop_count":0,"reason":null}
 {"event_id":"23635ad0-ff9e-4eee-9e8d-f201e30d30e0","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:37:14.083266Z","frame_rate":1.0,"time_offset_ms":3370021927.94,"drop_count":0,"reason":null}
 {"event_id":"5ce85d7b-44bc-4a5c-9924-caf0e1669e74","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:37:17.610203Z","frame_rate":1.0,"time_offset_ms":3370025485.145,"drop_count":0,"reason":null}
+{"event_id":"d4061168-52be-4ed2-8a40-ba384bfcc6dc","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:45:30.422676Z","frame_rate":1.0,"time_offset_ms":3370518293.9969997,"drop_count":0,"reason":null}
+{"event_id":"66a7b23a-495a-4e55-8f5f-a85de46d5115","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:45:33.526762Z","frame_rate":1.0,"time_offset_ms":3370521401.8970003,"drop_count":0,"reason":null}
+{"event_id":"fb63f68f-e36e-4fd1-9030-8798e8722d8a","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:45:56.808840Z","frame_rate":1.0,"time_offset_ms":3370544677.2469997,"drop_count":0,"reason":null}
+{"event_id":"05153405-335f-4b2f-8768-c0cba38c97ee","source_id":"replay-lab-01","state":"active","last_seen":"2026-11-03T09:46:00.090095Z","frame_rate":1.0,"time_offset_ms":3370547964.71,"drop_count":0,"reason":null}
