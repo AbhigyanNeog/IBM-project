@@ -1,0 +1,52 @@
+{
+  "Explosion008_x264.txt": {
+    "size": 1179680,
+    "sha256": "53495e3b78c3cd44347d6e7a484abe38adbaa14746a4a5210b8b52431b88dded",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Explosion008_x264.txt"
+  },
+  "Explosion025_x264.txt": {
+    "size": 1179680,
+    "sha256": "a0e55d8335f223f9514dbaa272b0c66a4111b9e75d2d5fbf8377f49560ff192b",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Explosion025_x264.txt"
+  },
+  "Normal_Videos_006_x264.txt": {
+    "size": 1179680,
+    "sha256": "a6ec2ad162a9dcdf1da09b049628d49a68086a05cfa3273f9cc38073fd6cbddd",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Normal_Videos_006_x264.txt"
+  },
+  "Normal_Videos_024_x264.txt": {
+    "size": 1179680,
+    "sha256": "f6b64c0ade4d5de1043b19ac979cbfc86e653d9650cdc83dd11b019929e58441",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Normal_Videos_024_x264.txt"
+  },
+  "RoadAccidents002_x264.txt": {
+    "size": 1179680,
+    "sha256": "34d56e99d50af7f820e23231bc27365e0bf6d8dc44e5e67534f09962ddc468cd",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/RoadAccidents002_x264.txt"
+  },
+  "RoadAccidents022_x264.txt": {
+    "size": 1179680,
+    "sha256": "99e157c7588ea605999dd970a36beef66b34598fb2e35a99fc692b99ec507443",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/RoadAccidents022_x264.txt"
+  },
+  "RoadAccidents123_x264.txt": {
+    "size": 1179680,
+    "sha256": "086d64cfaa81774762a4b365883c6c273f8a1e71ce6a2a0e3981a40b158b9247",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/RoadAccidents123_x264.txt"
+  },
+  "Shooting008_x264.txt": {
+    "size": 1179680,
+    "sha256": "76741c3dc4098d538a868cff7194a15b39c9ba22fdb9a0e427614cd16ff28db5",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Shooting008_x264.txt"
+  },
+  "Shooting033_x264.txt": {
+    "size": 1179680,
+    "sha256": "e0b805c913f64d6a5a9f0b63fc0c2165b659941f231dbbae5c98cae5c54a9e1a",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Shooting033_x264.txt"
+  },
+  "Shoplifting028_x264.txt": {
+    "size": 1179680,
+    "sha256": "a867f8241f073ecbcc8f77ade15ab6e3df2675fe009e232b8c5c66256d1ab249",
+    "url": "https://raw.githubusercontent.com/WaqasSultani/AnomalyDetectionCVPR2018/master/SampleVideos/Shoplifting028_x264.txt"
+  }
+}

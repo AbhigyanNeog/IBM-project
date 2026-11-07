@@ -1,0 +1,50 @@
+{
+  "benchmark_date": "2026-11-05T19:17:19.511941+00:00",
+  "iterations": 100,
+  "baseline": {
+    "mean_ms": 0.121,
+    "std_ms": 0.041,
+    "p50_ms": 0.121,
+    "p95_ms": 0.186,
+    "min_ms": 0.056,
+    "max_ms": 0.277,
+    "iterations": 100
+  },
+  "shadow_enabled": {
+    "mean_ms": 0.577,
+    "std_ms": 0.131,
+    "p50_ms": 0.558,
+    "p95_ms": 0.861,
+    "min_ms": 0.397,
+    "max_ms": 1.077,
+    "iterations": 100
+  },
+  "raw_inference": {
+    "mean_ms": 0.203,
+    "std_ms": 0.034,
+    "p50_ms": 0.197,
+    "p95_ms": 0.249,
+    "min_ms": 0.171,
+    "max_ms": 0.398,
+    "iterations": 100
+  },
+  "observability_overhead": {
+    "mean_ms": 0.008,
+    "std_ms": 0.003,
+    "p50_ms": 0.007,
+    "p95_ms": 0.011,
+    "min_ms": 0.007,
+    "max_ms": 0.038,
+    "iterations": 100
+  },
+  "model_unavailable": {
+    "mean_ms": 0.188,
+    "std_ms": 0.07,
+    "p50_ms": 0.174,
+    "p95_ms": 0.329,
+    "min_ms": 0.111,
+    "max_ms": 0.462,
+    "iterations": 100
+  },
+  "delta_mean_ms": 0.456
+}

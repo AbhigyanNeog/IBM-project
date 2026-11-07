@@ -85,6 +85,14 @@ class ApprovalValidator:
                 error_code="RECOMMENDATION_NOT_FOUND",
             )
 
+        # 1a. Operator identity is mandatory and non-empty
+        if not decision.operator_id or not decision.operator_id.strip():
+            return ValidationResult(
+                is_valid=False,
+                reason="Operator identity (operator_id) is required for all approval decisions.",
+                error_code="MISSING_OPERATOR_IDENTITY",
+            )
+
         # 2 & 10. recommendation_id exact match (A cannot approve B)
         if decision.recommendation_id != recommendation.recommendation_id:
             return ValidationResult(
@@ -170,6 +178,12 @@ class ApprovalValidator:
                 is_valid=False,
                 reason="A non-empty justification reason is required for all approval decisions.",
                 error_code="MISSING_REASON",
+            )
+        if len(decision.reason) > 4096:
+            return ValidationResult(
+                is_valid=False,
+                reason=f"Justification reason exceeds maximum permitted length of 4096 characters (received {len(decision.reason)}).",
+                error_code="REASON_TOO_LONG",
             )
 
         # 9. Replay prevention: same decision_id cannot be processed twice

@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "service_id": "services/shared-operational-picture",
+  "saved_at": "2026-11-06T19:00:39.394Z",
+  "stream_version": 0,
+  "active_tracks_count": 0,
+  "active_alerts_count": 0,
+  "registered_sensors_count": 0,
+  "processed_event_ids": [],
+  "telemetry": {
+    "processed_unit_events": 0,
+    "processed_domain_alerts": 0,
+    "processed_source_health": 0,
+    "published_state_updates": 0,
+    "published_approval_decisions": 0,
+    "duplicate_events_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "module4_pending_notices": 0,
+    "latency_p50_ms": 0.0,
+    "latency_p95_ms": 0.0,
+    "throughput_eps": 0.0,
+    "uptime_seconds": 0.0
+  }
+}

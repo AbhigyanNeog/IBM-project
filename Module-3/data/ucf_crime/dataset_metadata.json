@@ -1,0 +1,34 @@
+{
+  "dataset_name": "UCF-Crime Surveillance Benchmark",
+  "description": "Large-scale surveillance video anomaly detection dataset for weakly supervised learning",
+  "license": "Non-commercial Academic & Research License (University of Central Florida)",
+  "official_sources": {
+    "crcv_home": "https://www.crcv.ucf.edu/projects/real-world/",
+    "ucf_crime_features_i3d": "https://github.com/tianyu-z/RTFM (RTFM I3D Features)",
+    "kaggle_mirror": "https://www.kaggle.com/datasets/mission-ai/ucf-crime-dataset-extracted-features"
+  },
+  "anomaly_classes": [
+    "Abuse",
+    "Arrest",
+    "Arson",
+    "Assault",
+    "Burglary",
+    "Explosion",
+    "Fighting",
+    "RoadAccidents",
+    "Robbery",
+    "Shooting",
+    "Shoplifting",
+    "Stealing",
+    "Vandalism"
+  ],
+  "segments_per_bag": 32,
+  "feature_dim_i3d": 1024,
+  "feature_dim_c3d": 4096,
+  "training_protocol": "Multiple Instance Learning (MIL) ranking loss with smoothness and sparsity constraints",
+  "evaluation_metrics": [
+    "Frame-level ROC-AUC",
+    "Precision-Recall AUC (PR-AUC)",
+    "FPR at 90% Recall"
+  ]
+}

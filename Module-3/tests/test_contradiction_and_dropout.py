@@ -65,7 +65,7 @@ def test_alert_expiry():
     assert alert.alert_id in service.expiry_manager.active_alerts
 
     # Advance time past TTL (35 seconds in future)
-    future_time = datetime.now(timezone.utc) + timedelta(seconds=40)
+    future_time = datetime.now(timezone.utc) + timedelta(seconds=service.expiry_manager.ttl_seconds + 10)
     expired_list = service.expiry_manager.prune_and_expire(current_time=future_time)
 
     assert len(expired_list) == 1

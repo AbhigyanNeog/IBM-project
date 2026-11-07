@@ -375,15 +375,15 @@ class Module3Adapter:
         if "payload" in message and isinstance(message["payload"], dict):
             envelope = message
             payload = message["payload"]
-            correlation_id = envelope.get("correlation_id") or payload.get("event_id")
-            causation_id = envelope.get("message_id") or payload.get("event_id")
-            run_id = envelope.get("run_id") or self.config.run_id
+            correlation_id = str(envelope.get("correlation_id") or payload.get("event_id") or uuid.uuid4())
+            causation_id = str(envelope.get("message_id") or payload.get("event_id") or uuid.uuid4())
+            run_id = str(envelope.get("run_id") or self.config.run_id)
         else:
             envelope = {}
             payload = message
-            correlation_id = payload.get("event_id")
-            causation_id = payload.get("event_id")
-            run_id = self.config.run_id
+            correlation_id = str(payload.get("event_id") or uuid.uuid4())
+            causation_id = str(payload.get("event_id") or uuid.uuid4())
+            run_id = str(self.config.run_id)
 
         event_id = str(payload.get("event_id", ""))
         if not event_id:
@@ -493,15 +493,15 @@ class Module3Adapter:
         if "payload" in message and isinstance(message["payload"], dict):
             envelope = message
             payload = message["payload"]
-            correlation_id = envelope.get("correlation_id") or payload.get("event_id")
-            causation_id = envelope.get("message_id") or payload.get("event_id")
-            run_id = envelope.get("run_id") or self.config.run_id
+            correlation_id = str(envelope.get("correlation_id") or payload.get("event_id") or uuid.uuid4())
+            causation_id = str(envelope.get("message_id") or payload.get("event_id") or uuid.uuid4())
+            run_id = str(envelope.get("run_id") or self.config.run_id)
         else:
             envelope = {}
             payload = message
-            correlation_id = payload.get("event_id")
-            causation_id = payload.get("event_id")
-            run_id = self.config.run_id
+            correlation_id = str(payload.get("event_id") or uuid.uuid4())
+            causation_id = str(payload.get("event_id") or uuid.uuid4())
+            run_id = str(self.config.run_id)
 
         event_id = str(payload.get("event_id", ""))
         if not event_id:
@@ -638,7 +638,7 @@ class Module3Adapter:
             subject=self.config.input_subject_unit_event,
             callback=self._unit_event_handler,
             durable=self.config.consumer_name_unit_event,
-            validate_received=True,
+            validate_received=False,
             manual_ack=True,
         )
         self._unit_event_sub = sub_ue
@@ -651,7 +651,7 @@ class Module3Adapter:
             subject=self.config.input_subject_source_health,
             callback=self._source_health_handler,
             durable=self.config.consumer_name_source_health,
-            validate_received=True,
+            validate_received=False,
             manual_ack=True,
         )
         self._source_health_sub = sub_sh

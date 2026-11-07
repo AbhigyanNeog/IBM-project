@@ -1,0 +1,1215 @@
+{
+  "version": "1.0.0",
+  "service_id": "services/approval-service",
+  "saved_at": "2026-11-02T06:43:02.330Z",
+  "processed_event_ids": [
+    "da:41d581c3-fc92-4d1a-93bb-0c6205bde65d:886db64f-1bef-4b21-a504-d88e1ebc7869",
+    "41d581c3-fc92-4d1a-93bb-0c6205bde65d",
+    "da:0e4b56ca-0e59-4960-bac7-92cb8182ee77:f1893b6f-22e3-44ab-86ad-d8970eea961d",
+    "0e4b56ca-0e59-4960-bac7-92cb8182ee77",
+    "da:8933e6e7-f978-412a-80dc-5812cc55ff8a:fc45f179-8e3b-448a-9388-60ef170350f7",
+    "8933e6e7-f978-412a-80dc-5812cc55ff8a",
+    "da:682e5b45-966e-40b8-b173-b5f0d3092bb4:cb85a7c4-778b-40cd-8175-fdd11fe49d89",
+    "682e5b45-966e-40b8-b173-b5f0d3092bb4",
+    "da:1c04e9e1-ac4f-43ec-8e75-51a63e2c12bd:d42e240e-fb2d-4fea-92cd-1a6064b19d09",
+    "1c04e9e1-ac4f-43ec-8e75-51a63e2c12bd",
+    "da:eee43549-cd55-4e37-9b05-4a976916f14e:a5d29e44-eba4-416b-ab46-dc7259c72505",
+    "eee43549-cd55-4e37-9b05-4a976916f14e",
+    "da:30f0f54b-f8d2-4491-b4ef-3f3e6b0625e8:0b130fd5-bf1b-4e6e-8f2d-cfa5601978b7",
+    "30f0f54b-f8d2-4491-b4ef-3f3e6b0625e8",
+    "da:e72d397c-6bce-4c2b-a675-55e57f7fca4c:d7c904ac-4e9c-4c14-936d-0f07d894a6a0",
+    "e72d397c-6bce-4c2b-a675-55e57f7fca4c",
+    "da:e76a6115-8242-413e-88b6-999eb4764cd2:b0bb49d6-4d3e-4efd-8272-0f5f9e19ddef",
+    "e76a6115-8242-413e-88b6-999eb4764cd2",
+    "da:e4328fbd-5989-44c9-be2f-069cf9370e53:04cb9a6d-c2d1-455a-aa8d-d2da4a496977",
+    "e4328fbd-5989-44c9-be2f-069cf9370e53",
+    "da:2ed79041-eb65-4828-9215-ef90f4394640:9656a6aa-f1d6-41ba-909f-9e5b91dccf7d",
+    "2ed79041-eb65-4828-9215-ef90f4394640",
+    "da:af269fc1-2525-412d-b594-fba91556b6cd:5f5e70fb-7601-411f-94e3-03dd85f67054",
+    "af269fc1-2525-412d-b594-fba91556b6cd",
+    "da:bb8de306-71c9-4a0b-b0c3-20e04f8384d1:85491c61-a12b-4275-be28-7507d7e6fc65",
+    "bb8de306-71c9-4a0b-b0c3-20e04f8384d1",
+    "da:8eef498f-f126-4fe5-8614-72a89d5eaf3a:1e928d84-08e5-4c16-8b59-911b94fa6eae",
+    "8eef498f-f126-4fe5-8614-72a89d5eaf3a",
+    "da:3250d8e2-f18a-4b59-9b2e-a2b07acefce2:3bbab0f4-898b-4299-b4cd-07264dcd78ef",
+    "3250d8e2-f18a-4b59-9b2e-a2b07acefce2",
+    "da:ad7acb24-9455-41e8-aacf-6cfa36db8495:0c335c6b-1075-46a8-b70a-70bff83ce636",
+    "ad7acb24-9455-41e8-aacf-6cfa36db8495",
+    "da:cb3ee825-dffa-4ab0-9c15-c3dcb7d5c366:8212e906-bd25-49a9-a436-94ace804248b",
+    "cb3ee825-dffa-4ab0-9c15-c3dcb7d5c366",
+    "da:416654c8-23cb-4bae-8a61-14e8518d0cf1:f57f5677-064c-40ce-bbb3-80664830f0ee",
+    "416654c8-23cb-4bae-8a61-14e8518d0cf1",
+    "da:23d6ea4c-35e6-435a-b33c-b579db46959c:6f7eb649-c43e-4a36-9125-36730e29087b",
+    "23d6ea4c-35e6-435a-b33c-b579db46959c",
+    "da:850d5298-a7cc-40aa-bdca-6e203d573365:b11fee65-c22b-459b-aad1-dda8cdec7935",
+    "850d5298-a7cc-40aa-bdca-6e203d573365",
+    "da:f6c53ac5-fefb-469f-9248-7f4dd794eb9b:5eec5e72-884f-44c7-b700-e2c040f7d281",
+    "f6c53ac5-fefb-469f-9248-7f4dd794eb9b",
+    "da:686af467-68e1-4d74-833c-0cb0341102de:e0336ca7-5260-4e34-a4a6-d30da4d4f6e2",
+    "686af467-68e1-4d74-833c-0cb0341102de",
+    "da:2747747b-7986-4491-be52-d475a6b0056a:8f1f233f-7abd-410f-bc71-20fb920109a0",
+    "2747747b-7986-4491-be52-d475a6b0056a",
+    "da:6f6761aa-7746-48e8-bd79-7f54f1faecf0:de571ddc-a4d0-4123-9cc9-54e60d8eaec3",
+    "6f6761aa-7746-48e8-bd79-7f54f1faecf0",
+    "da:9e94ad5e-c5dc-4395-80c7-8288c1e4c73b:8802bacd-9f46-4cb7-883f-7e6701742b19",
+    "9e94ad5e-c5dc-4395-80c7-8288c1e4c73b",
+    "da:bfc9baa5-5ad3-467a-9b9e-a9b9ed96abdf:352f8c4a-e2aa-4230-8d33-69a8297bf6c6",
+    "bfc9baa5-5ad3-467a-9b9e-a9b9ed96abdf",
+    "da:36df8cd5-132e-4218-977d-ee6b525a7f9e:eab60457-1557-4c54-9970-5b4cd54d0125",
+    "36df8cd5-132e-4218-977d-ee6b525a7f9e",
+    "da:9c04f208-4964-47f4-9d60-937c19924e33:c9786a6b-b132-43f3-b250-3481e26b40da",
+    "9c04f208-4964-47f4-9d60-937c19924e33",
+    "da:0d692936-0c96-40f6-be59-f1c6e210c8ac:70bdd07d-2873-45df-a41c-6136158cefcc",
+    "0d692936-0c96-40f6-be59-f1c6e210c8ac",
+    "da:78d262a2-ca3d-4a98-b5da-52fb454c6486:fb0116c8-55db-4a7a-b945-5b7c677e88fc",
+    "78d262a2-ca3d-4a98-b5da-52fb454c6486",
+    "ad:dec-demo-4f104374:8a9d5451-d92f-45a2-8f5a-5c99b23e619a",
+    "da:5dbe0602-beb0-4d80-9cd1-d031773b6118:12186815-4744-4a2d-8fa3-9e90b4f9067a",
+    "5dbe0602-beb0-4d80-9cd1-d031773b6118",
+    "da:50d2a827-915a-41c6-9d08-356ea66a95fd:81600dcd-ee3b-4102-b827-b688faed8375",
+    "50d2a827-915a-41c6-9d08-356ea66a95fd",
+    "da:c85a0c0c-aa2a-4f0b-8a6c-3da1064a3f34:57ebbb3f-8caf-41bd-ab49-9fc484f07b2a",
+    "c85a0c0c-aa2a-4f0b-8a6c-3da1064a3f34",
+    "da:b417bff6-c872-4d9f-b94b-a833b29311c4:65a95c76-61fe-49f0-845d-e38e8c3378e6",
+    "b417bff6-c872-4d9f-b94b-a833b29311c4",
+    "da:ee1352ac-85ba-4184-b52e-13b313749a04:cb19e83f-70a9-4d56-a88e-890cb5fa3a11",
+    "ee1352ac-85ba-4184-b52e-13b313749a04",
+    "da:c0e2ce69-bf53-40c2-b0f1-1461927ceac8:75b39599-7992-48a0-a474-5265dc6cb3dd",
+    "c0e2ce69-bf53-40c2-b0f1-1461927ceac8",
+    "da:56da0664-c808-4822-a46d-ae524b0b347b:224cd3b9-839a-4839-9b3b-453f799de065",
+    "56da0664-c808-4822-a46d-ae524b0b347b",
+    "da:a9a55d38-3895-4405-8683-cfac13920d30:10337d6f-b700-465d-88e4-0865d3016cf4",
+    "a9a55d38-3895-4405-8683-cfac13920d30",
+    "da:ec561c9f-1698-4fb1-829e-591b4cc4dbf0:6bd1e35d-be3c-4294-9139-bf338cd4870e",
+    "ec561c9f-1698-4fb1-829e-591b4cc4dbf0",
+    "da:2c74414e-cc41-4678-8257-cb423c56ad66:139d0316-8439-4613-a71a-83b5bc3f1636",
+    "2c74414e-cc41-4678-8257-cb423c56ad66",
+    "ad:dec-demo-aa0bddb3:77116ac0-ae3d-4684-b5e1-ff6cf68a0359",
+    "da:c8b6b53f-2b67-4cf4-bd8f-058f4b71e934:9c2e32e6-ef6d-4f00-b0df-7d12e86b634d",
+    "c8b6b53f-2b67-4cf4-bd8f-058f4b71e934",
+    "da:8beb7cb6-3fce-4f9f-8bd1-b47f1c8730bd:81e4474e-7aec-48fa-adc9-6b29e4464c11",
+    "8beb7cb6-3fce-4f9f-8bd1-b47f1c8730bd",
+    "da:34aebd58-c418-4870-8206-4867452a655c:680910d4-ca6e-44ea-bccb-18bc42589720",
+    "34aebd58-c418-4870-8206-4867452a655c",
+    "da:8452489c-916b-4919-ab5c-793968e91068:668fc68e-b229-4bf5-9e12-98a5435a4ee8",
+    "8452489c-916b-4919-ab5c-793968e91068",
+    "da:58ac2de6-8f47-4677-90b1-95d7467ea621:00b41411-9b21-430f-8967-2baa11320a8a",
+    "58ac2de6-8f47-4677-90b1-95d7467ea621",
+    "da:89a81869-8ad5-428c-a777-722505a24314:e5544029-5f01-44ae-9117-5244923b6364",
+    "89a81869-8ad5-428c-a777-722505a24314",
+    "da:6eedc42e-7fe7-4bf5-8da2-bab640d1b263:1d5b5156-aaa2-489c-8712-013ff44ab7aa",
+    "6eedc42e-7fe7-4bf5-8da2-bab640d1b263",
+    "da:4253cffb-e7cd-49a9-802e-dca46a176c91:8422bb0c-6fd2-451e-95e6-78089ba451cf",
+    "4253cffb-e7cd-49a9-802e-dca46a176c91",
+    "da:3e6a17c3-29ec-4d12-95fd-8adb23e04fae:a9e2fdd1-15b8-40b0-b195-0b0789d336dd",
+    "3e6a17c3-29ec-4d12-95fd-8adb23e04fae",
+    "da:6a025be6-86e0-4e9d-b1eb-d07c1b4597af:60cd12bb-fd1c-4b1a-98d1-da3de12c01a6",
+    "6a025be6-86e0-4e9d-b1eb-d07c1b4597af",
+    "ad:dec-demo-7504bd96:75c65d35-737e-4236-a5c2-85265ea711cd",
+    "da:0859f0bb-7aa7-462f-9277-8b54ec7fc564:60d1e537-7576-4677-b737-0adb72e2b472",
+    "0859f0bb-7aa7-462f-9277-8b54ec7fc564",
+    "da:97a002c9-1198-40a4-bb57-bd37ac7704f2:cf141cbc-cd14-486a-a8a6-6f65a7f6bddd",
+    "97a002c9-1198-40a4-bb57-bd37ac7704f2",
+    "da:8d2ded11-d65b-4f22-878f-79ba0dde3637:155a95e9-e510-4a68-9a49-0bb55787f251",
+    "8d2ded11-d65b-4f22-878f-79ba0dde3637",
+    "da:901b477a-c845-47f2-b8cd-b8d799ce0c61:c70420d9-a7cc-4793-968b-1585c79f0d37",
+    "901b477a-c845-47f2-b8cd-b8d799ce0c61",
+    "da:cd23b533-0431-442a-8332-b14dbffec7cc:e9ac2434-d3aa-46b9-a695-90420426532f",
+    "cd23b533-0431-442a-8332-b14dbffec7cc",
+    "da:eba99000-2136-4aee-b6e1-748459cd4ab2:386349e3-1785-4dc6-ba01-cd100d3c6925",
+    "eba99000-2136-4aee-b6e1-748459cd4ab2",
+    "da:c0c6d948-52ef-4377-9790-99731d35daca:37dd5b95-9a3b-46af-9943-b4f2a5a6da4a",
+    "c0c6d948-52ef-4377-9790-99731d35daca",
+    "da:4e92a0a8-9056-43c6-8c09-ea7459742557:327e4373-475d-4eac-99d4-13689ac21f27",
+    "4e92a0a8-9056-43c6-8c09-ea7459742557",
+    "da:673c14f4-c9da-4eab-b7c2-3d8139cffef7:bef9c029-a1eb-4767-9c82-237c9998c86b",
+    "673c14f4-c9da-4eab-b7c2-3d8139cffef7",
+    "da:af2f563b-a18f-4f6f-9432-a8b55a5fdeec:9d5250bb-c4de-4a05-a9e5-5ce2217e0414",
+    "af2f563b-a18f-4f6f-9432-a8b55a5fdeec",
+    "ad:dec-demo-b41c444c:665d04c3-0277-465d-9d1f-e99982e1407a",
+    "da:0a73d38e-8e68-4795-971d-8669cc085a3d:8027b47c-f0c0-4688-abd0-155fa6ae59a5",
+    "0a73d38e-8e68-4795-971d-8669cc085a3d",
+    "da:44869bf1-1b70-4a31-8093-19cf1d37b290:a078d594-84a2-4660-aef9-0ac4e1a5f496",
+    "44869bf1-1b70-4a31-8093-19cf1d37b290",
+    "da:a0bfb2c3-e754-4bd7-8e47-e69e364c0220:ea25cd62-9027-438b-8659-e0a48dd335d5",
+    "a0bfb2c3-e754-4bd7-8e47-e69e364c0220",
+    "da:1e29992a-2e66-4222-aa2c-0ee14d7ac7ec:d17a199d-aea1-4f04-9262-5c33f3d69d3e",
+    "1e29992a-2e66-4222-aa2c-0ee14d7ac7ec",
+    "da:1f7feda1-12cd-4b6c-839b-bf200089c777:d0532bb3-1a43-4182-a956-69499e342b9b",
+    "1f7feda1-12cd-4b6c-839b-bf200089c777",
+    "da:7b0387bb-a90a-4f89-9e5b-33d2f9cd974a:9d01281b-76df-4c5a-9573-9a9e6752e264",
+    "7b0387bb-a90a-4f89-9e5b-33d2f9cd974a",
+    "da:811e68e6-d668-40dd-ab09-ff9cb328e1b7:5f0c5e90-47c3-48ff-aa48-ababb31e2a2e",
+    "811e68e6-d668-40dd-ab09-ff9cb328e1b7",
+    "da:f3cb00e4-4ece-4ace-a96f-999f28e5a962:135653dd-5238-4eb0-9e34-6020d0942ffd",
+    "f3cb00e4-4ece-4ace-a96f-999f28e5a962",
+    "ad:dec-fe-0c5417d5:622572fc-7fd2-452a-90d1-ad5aec9ce392"
+  ],
+  "recommendations": {
+    "REC-96CA6B07CA34": {
+      "recommendation_id": "REC-96CA6B07CA34",
+      "alert_ids": [
+        "41d581c3-fc92-4d1a-93bb-0c6205bde65d"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.94, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:3a195d175c07e7dc4cdf5198d2d0dc3e40ed4dbd5f3de6174708846ebd47c791",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.055058Z",
+      "upstream_evidence_hashes": [
+        "sha256:75ceb718f3994cedfc3636cdb600f4da329a656f8e3167b5bfaec66c4f0e75c9"
+      ]
+    },
+    "REC-067E0C692064": {
+      "recommendation_id": "REC-067E0C692064",
+      "alert_ids": [
+        "0e4b56ca-0e59-4960-bac7-92cb8182ee77"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.94, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:b444756ebdacb8cc639841e45e9ccc1464c8e050b6bb189ae390da352db5d7de",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.057585Z",
+      "upstream_evidence_hashes": [
+        "sha256:e354edfb8363742d77ec1d4047ff4c2de78a1102a859fbfd173eb7933b4b9174"
+      ]
+    },
+    "REC-E38F9ED13668": {
+      "recommendation_id": "REC-E38F9ED13668",
+      "alert_ids": [
+        "8933e6e7-f978-412a-80dc-5812cc55ff8a"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.94, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:10c6af3e48a0d426a0e9ba2c1c2725cbd4a9a59728ab035e370ea12c17f1500a",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.057827Z",
+      "upstream_evidence_hashes": [
+        "sha256:c2f3c901a70d0dee779d4cc29e9574d2134fa5eb949a073b29109e0445bc4e39"
+      ]
+    },
+    "REC-8E9D9924DE45": {
+      "recommendation_id": "REC-8E9D9924DE45",
+      "alert_ids": [
+        "682e5b45-966e-40b8-b173-b5f0d3092bb4"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.94, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:e96302bb4a88e0e0b89b008a50389b7bedf6e4200d25c97e93702dac856c0abe",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.057968Z",
+      "upstream_evidence_hashes": [
+        "sha256:5f8c60f421d584aaaa6ec6152b0034e43898ef97ac78a9e011a77ccd50365f36"
+      ]
+    },
+    "REC-29A42F5FFDB5": {
+      "recommendation_id": "REC-29A42F5FFDB5",
+      "alert_ids": [
+        "1c04e9e1-ac4f-43ec-8e75-51a63e2c12bd"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.94, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:ffdd32589754faeca36e4185e351f36d2a7b7be1d43b33155c0bfba501505460",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.058091Z",
+      "upstream_evidence_hashes": [
+        "sha256:fcbab11e4095c6dd821a8415b18cf3e566d32a89ae4b1698b41bc764c77d192d"
+      ]
+    },
+    "REC-91790D6D25A7": {
+      "recommendation_id": "REC-91790D6D25A7",
+      "alert_ids": [
+        "eee43549-cd55-4e37-9b05-4a976916f14e"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:dac3de4de9c4361cdfbaa5af5c77617b39510e974fe9cd9825a2fdb33bd29e97",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.058216Z",
+      "upstream_evidence_hashes": [
+        "sha256:4a83e34dc9891f76f7a869fe2a86afae9d349b25a47bd56dc49f48fc5fe87e49"
+      ]
+    },
+    "REC-D021D821382B": {
+      "recommendation_id": "REC-D021D821382B",
+      "alert_ids": [
+        "30f0f54b-f8d2-4491-b4ef-3f3e6b0625e8"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:564ae4179db5b0ecbd7394a4a0e4374e1bf99c94303993324e7d702e4c7f1769",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.058335Z",
+      "upstream_evidence_hashes": [
+        "sha256:675d49d5de2ac09a7cb7aabaf3caaba7688cf0a06a4b053c8e993d1ef2d29d59"
+      ]
+    },
+    "REC-8CF15B957E07": {
+      "recommendation_id": "REC-8CF15B957E07",
+      "alert_ids": [
+        "e72d397c-6bce-4c2b-a675-55e57f7fca4c"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:107fc669d3ff41ef13fc719106009a7d56f507bc97a3b722c16026eee44d5dd4",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.058443Z",
+      "upstream_evidence_hashes": [
+        "sha256:b434a1876aebf7fc41cf83e6e525cba3ce491bff2929e2c8511fa423f19b2ead"
+      ]
+    },
+    "REC-C294086F25B6": {
+      "recommendation_id": "REC-C294086F25B6",
+      "alert_ids": [
+        "e76a6115-8242-413e-88b6-999eb4764cd2"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:971608a052efe729ae0af6daca5ff22e6c640ad30b5402593de7d4a0bc6bbd57",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.058548Z",
+      "upstream_evidence_hashes": [
+        "sha256:7347831001046ad66464564209dd1af6f988d34be4cf018e96f83dd4ce4a3536"
+      ]
+    },
+    "REC-1B5A002EC587": {
+      "recommendation_id": "REC-1B5A002EC587",
+      "alert_ids": [
+        "e4328fbd-5989-44c9-be2f-069cf9370e53"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:d3e8cd23d45c10dd2d21366921380e2428d69573f60582923378ea1d3dd229a5",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:21:50.058668Z",
+      "upstream_evidence_hashes": [
+        "sha256:f8f55b98b53464ffc7d9433e98889c9f9999527596572192c88176a506469906"
+      ]
+    },
+    "REC-E0B1F193AF5D": {
+      "recommendation_id": "REC-E0B1F193AF5D",
+      "alert_ids": [
+        "2ed79041-eb65-4828-9215-ef90f4394640"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:24de75f0b55d9ebf4dfe72e4fc18b868d92240c0b8797e1a3f05182950f80c22",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.291916Z",
+      "upstream_evidence_hashes": [
+        "sha256:33bc47ee248b9d363c7fcc682fd8d75382f781cd8c3c3692a04cb4f4b7b4f92f"
+      ]
+    },
+    "REC-CA498BF45AD3": {
+      "recommendation_id": "REC-CA498BF45AD3",
+      "alert_ids": [
+        "af269fc1-2525-412d-b594-fba91556b6cd"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:fb81c19fb2b51a37600262eebd0b6d76ae3b1cc53c1a1544f03dba8efd2d67e1",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.293201Z",
+      "upstream_evidence_hashes": [
+        "sha256:5b2fcfd06221e1216b606e2f14899f127f531fb4fa903a2d4f782a90c240a07b"
+      ]
+    },
+    "REC-97AF3358C26B": {
+      "recommendation_id": "REC-97AF3358C26B",
+      "alert_ids": [
+        "bb8de306-71c9-4a0b-b0c3-20e04f8384d1"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:1991f5bc1545b12ff9415be59fed5e6f06f8fe23d6da035d13ff79a9b99e3bd4",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.294729Z",
+      "upstream_evidence_hashes": [
+        "sha256:17b45c7369bfbf63957c33873c051bb7260b90170bfbe7a85aa0f5864d0ad065"
+      ]
+    },
+    "REC-21DDAE5FD008": {
+      "recommendation_id": "REC-21DDAE5FD008",
+      "alert_ids": [
+        "8eef498f-f126-4fe5-8614-72a89d5eaf3a"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:24da204ddeec3c4ee8af57f63324be568672f6f282095c12cd4256192a58811a",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.296093Z",
+      "upstream_evidence_hashes": [
+        "sha256:11c50b71b9d5d70e9810f9480a3c55681ee16644c2f1d8935d58cc2da56fda69"
+      ]
+    },
+    "REC-902D012DE941": {
+      "recommendation_id": "REC-902D012DE941",
+      "alert_ids": [
+        "3250d8e2-f18a-4b59-9b2e-a2b07acefce2"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:b25808d180a797ebeba994b83d3a013d67580f7d139b46f7c6a69a1f801b3bbb",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.297926Z",
+      "upstream_evidence_hashes": [
+        "sha256:6e3ed0a7e9adaccc9a7153fb1e52e9e3b6358f801ffb20c0bdadbfefe9871caa"
+      ]
+    },
+    "REC-BAD06852F6EB": {
+      "recommendation_id": "REC-BAD06852F6EB",
+      "alert_ids": [
+        "ad7acb24-9455-41e8-aacf-6cfa36db8495"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:4cebe5307b640f76f339666ed21d299e436ed6c95f4135fe6e60ac4229f75f79",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.332451Z",
+      "upstream_evidence_hashes": [
+        "sha256:33bc47ee248b9d363c7fcc682fd8d75382f781cd8c3c3692a04cb4f4b7b4f92f"
+      ]
+    },
+    "REC-C441824212BF": {
+      "recommendation_id": "REC-C441824212BF",
+      "alert_ids": [
+        "cb3ee825-dffa-4ab0-9c15-c3dcb7d5c366"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:158fecc5a3f57b375c1b2db5d71760f99d51a00e67f0f823f9e1f3a3739714c8",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.337755Z",
+      "upstream_evidence_hashes": [
+        "sha256:5b2fcfd06221e1216b606e2f14899f127f531fb4fa903a2d4f782a90c240a07b"
+      ]
+    },
+    "REC-ECEB65820934": {
+      "recommendation_id": "REC-ECEB65820934",
+      "alert_ids": [
+        "416654c8-23cb-4bae-8a61-14e8518d0cf1"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:7916b2ab9fe23da25a51a7d4b6e2d52c5e8bb148e1e6ce32b2e6bcfe55e4e890",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.342767Z",
+      "upstream_evidence_hashes": [
+        "sha256:17b45c7369bfbf63957c33873c051bb7260b90170bfbe7a85aa0f5864d0ad065"
+      ]
+    },
+    "REC-F19A8C0C03DA": {
+      "recommendation_id": "REC-F19A8C0C03DA",
+      "alert_ids": [
+        "23d6ea4c-35e6-435a-b33c-b579db46959c"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:388b96e7b31ab938c21845f21adb5e8eef1d281ded22cad649d10fde1aa15847",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.347388Z",
+      "upstream_evidence_hashes": [
+        "sha256:11c50b71b9d5d70e9810f9480a3c55681ee16644c2f1d8935d58cc2da56fda69"
+      ]
+    },
+    "REC-74F70C2C0DAE": {
+      "recommendation_id": "REC-74F70C2C0DAE",
+      "alert_ids": [
+        "850d5298-a7cc-40aa-bdca-6e203d573365"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:9087dd19741915030a7798eacaaa5fcd0b55c5b2a2c0b102df84f8fe5930994c",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:25:12.352556Z",
+      "upstream_evidence_hashes": [
+        "sha256:6e3ed0a7e9adaccc9a7153fb1e52e9e3b6358f801ffb20c0bdadbfefe9871caa"
+      ]
+    },
+    "REC-6A50CEC541E0": {
+      "recommendation_id": "REC-6A50CEC541E0",
+      "alert_ids": [
+        "f6c53ac5-fefb-469f-9248-7f4dd794eb9b"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:30ed46503e8c9addc56b40db4754c16856cb2fa0230fb2d872f1f0cae318bdc8",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.436917Z",
+      "upstream_evidence_hashes": [
+        "sha256:23059c815399b3aaba28939dc4957d3040f00eb0009f6e89de67acd3814cdf17"
+      ]
+    },
+    "REC-E35267CBE37B": {
+      "recommendation_id": "REC-E35267CBE37B",
+      "alert_ids": [
+        "686af467-68e1-4d74-833c-0cb0341102de"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:36fad34a6f52721a40b10f6d8a3dd7f3a4db1e13954261bb8baf46461abecf71",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.437667Z",
+      "upstream_evidence_hashes": [
+        "sha256:3619e6bf4a7cb193bde9a51fd77b3265e010e330ace04c9e5a731389bbbb0b94"
+      ]
+    },
+    "REC-7B6493653E76": {
+      "recommendation_id": "REC-7B6493653E76",
+      "alert_ids": [
+        "2747747b-7986-4491-be52-d475a6b0056a"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:6cf199c07b08fc7b840dd9674ba832d57395e7aebce6786b78890acdcd09051e",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.438730Z",
+      "upstream_evidence_hashes": [
+        "sha256:c517d53bca351c1ccefc83b8d8939261523b7c14e61a2d17cd8139c61b7991b3"
+      ]
+    },
+    "REC-3521DE9730C0": {
+      "recommendation_id": "REC-3521DE9730C0",
+      "alert_ids": [
+        "6f6761aa-7746-48e8-bd79-7f54f1faecf0"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:0b816846ce670537c20511b463da69942df85c17e2effa0d1ae0551305e92b1c",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.439827Z",
+      "upstream_evidence_hashes": [
+        "sha256:4ee53f5d8024ddf9d9b4aca474b025df0ac1998b534c7f66b0545234dbd2382d"
+      ]
+    },
+    "REC-8D68FA7C6EF0": {
+      "recommendation_id": "REC-8D68FA7C6EF0",
+      "alert_ids": [
+        "9e94ad5e-c5dc-4395-80c7-8288c1e4c73b"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:3fe5b08b18bdbcf0c57fe7bbc9ef9407fa25fed99763275f3b0aec83d06056a4",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.441149Z",
+      "upstream_evidence_hashes": [
+        "sha256:bf07b1951278db4e5c6fad80b5888ac72832991eceb4f18ec5b971a804e66385"
+      ]
+    },
+    "REC-7D33F98A30AF": {
+      "recommendation_id": "REC-7D33F98A30AF",
+      "alert_ids": [
+        "bfc9baa5-5ad3-467a-9b9e-a9b9ed96abdf"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:0b173ae4a8e4d060cae08cd898850e40df32f73f20fb6860685bd8e0f0f62b64",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.463927Z",
+      "upstream_evidence_hashes": [
+        "sha256:23059c815399b3aaba28939dc4957d3040f00eb0009f6e89de67acd3814cdf17"
+      ]
+    },
+    "REC-D344967B572E": {
+      "recommendation_id": "REC-D344967B572E",
+      "alert_ids": [
+        "36df8cd5-132e-4218-977d-ee6b525a7f9e"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:35e135f6ad0ad31754252cd52978a88baf2176871eacdbb8f661f4042507c4f6",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.467748Z",
+      "upstream_evidence_hashes": [
+        "sha256:3619e6bf4a7cb193bde9a51fd77b3265e010e330ace04c9e5a731389bbbb0b94"
+      ]
+    },
+    "REC-5AB1890C89B9": {
+      "recommendation_id": "REC-5AB1890C89B9",
+      "alert_ids": [
+        "9c04f208-4964-47f4-9d60-937c19924e33"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:34eeb69ce7e748260a298bf1b56f71ca870fb0efb1529b2996c5c292afd1f3d5",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.471810Z",
+      "upstream_evidence_hashes": [
+        "sha256:c517d53bca351c1ccefc83b8d8939261523b7c14e61a2d17cd8139c61b7991b3"
+      ]
+    },
+    "REC-4C3AA8C42A36": {
+      "recommendation_id": "REC-4C3AA8C42A36",
+      "alert_ids": [
+        "0d692936-0c96-40f6-be59-f1c6e210c8ac"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:daa638d5df6f3620fad582a3d093a3d3edb0ddfbdfe67a25c14e63ef0b1483c9",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.475645Z",
+      "upstream_evidence_hashes": [
+        "sha256:4ee53f5d8024ddf9d9b4aca474b025df0ac1998b534c7f66b0545234dbd2382d"
+      ]
+    },
+    "REC-0A3555C8FF70": {
+      "recommendation_id": "REC-0A3555C8FF70",
+      "alert_ids": [
+        "78d262a2-ca3d-4a98-b5da-52fb454c6486"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:f0618576d7ac6ab7bc69baff1118fd8aabef0bf195c4cd39014fcebddc34c886",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:26:34.478700Z",
+      "upstream_evidence_hashes": [
+        "sha256:bf07b1951278db4e5c6fad80b5888ac72832991eceb4f18ec5b971a804e66385"
+      ]
+    },
+    "REC-1E411B1CD159": {
+      "recommendation_id": "REC-1E411B1CD159",
+      "alert_ids": [
+        "5dbe0602-beb0-4d80-9cd1-d031773b6118"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:a4529cb0e0f96a04f0a8dc4399d92d9cc4fda539f17a6763011d5bcfc582945a",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.536678Z",
+      "upstream_evidence_hashes": [
+        "sha256:c3bff62ef73c573125bdd7f58d6657d15a170616f65c76f76910cfeb267452d3"
+      ]
+    },
+    "REC-B897AAA28AED": {
+      "recommendation_id": "REC-B897AAA28AED",
+      "alert_ids": [
+        "50d2a827-915a-41c6-9d08-356ea66a95fd"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:a5e71db034d44917799931d24235996e9cdeef275cddf6b4c46d939ee5ca1192",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.537565Z",
+      "upstream_evidence_hashes": [
+        "sha256:c56f09ef3dfb890a6168819ce57028b23bf48603e706c766cf97e634de28658e"
+      ]
+    },
+    "REC-BD10998E499D": {
+      "recommendation_id": "REC-BD10998E499D",
+      "alert_ids": [
+        "c85a0c0c-aa2a-4f0b-8a6c-3da1064a3f34"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:0449e0f274dc83cba5fc129137fd2be6136a0d60aefbd704c94554ef604ca26f",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.538406Z",
+      "upstream_evidence_hashes": [
+        "sha256:41093b2d7d3312557695338f14051b0b50f5de33020e812f4a8f3879db75eaa7"
+      ]
+    },
+    "REC-BA9244FA9A38": {
+      "recommendation_id": "REC-BA9244FA9A38",
+      "alert_ids": [
+        "b417bff6-c872-4d9f-b94b-a833b29311c4"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:c1ee07170ab5fa4e4381fa45c2b87b649a9a5af390e42b8abbc004561da6918f",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.539427Z",
+      "upstream_evidence_hashes": [
+        "sha256:fe5cc0555c6cd5127903ae6bda0d390e73a9241f98cc338d2d8188fa0fec9d32"
+      ]
+    },
+    "REC-B628636E6939": {
+      "recommendation_id": "REC-B628636E6939",
+      "alert_ids": [
+        "ee1352ac-85ba-4184-b52e-13b313749a04"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:beb2f5d36cd077ef810b1724ec7e702dbfebd3b005dfcff1a81bf779dd20e1bf",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.540547Z",
+      "upstream_evidence_hashes": [
+        "sha256:3ee2aa25cc0c885f7ee9ee5088c409dfb51b173f1268aadc32aa320e09402ecb"
+      ]
+    },
+    "REC-473DD12689DA": {
+      "recommendation_id": "REC-473DD12689DA",
+      "alert_ids": [
+        "c0e2ce69-bf53-40c2-b0f1-1461927ceac8"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:1a55b06a9dbc7647022e74ff691eaf5a4a411aeafbe938bd511781401497e966",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.564580Z",
+      "upstream_evidence_hashes": [
+        "sha256:c3bff62ef73c573125bdd7f58d6657d15a170616f65c76f76910cfeb267452d3"
+      ]
+    },
+    "REC-D8B208C6713D": {
+      "recommendation_id": "REC-D8B208C6713D",
+      "alert_ids": [
+        "56da0664-c808-4822-a46d-ae524b0b347b"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:233be91697964c0db0bfbd3b80def35b2629bfcd6dcfcd54fac9d474bf80c493",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.568449Z",
+      "upstream_evidence_hashes": [
+        "sha256:c56f09ef3dfb890a6168819ce57028b23bf48603e706c766cf97e634de28658e"
+      ]
+    },
+    "REC-FDF5CBBE9716": {
+      "recommendation_id": "REC-FDF5CBBE9716",
+      "alert_ids": [
+        "a9a55d38-3895-4405-8683-cfac13920d30"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:41da289d50f2a13116afccd28dbf4e59feb8609fbd602ceadd08e6c61726e768",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.572754Z",
+      "upstream_evidence_hashes": [
+        "sha256:41093b2d7d3312557695338f14051b0b50f5de33020e812f4a8f3879db75eaa7"
+      ]
+    },
+    "REC-B3FC8FAFD6EE": {
+      "recommendation_id": "REC-B3FC8FAFD6EE",
+      "alert_ids": [
+        "ec561c9f-1698-4fb1-829e-591b4cc4dbf0"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:2f310998108506fcd133fff78c80944fbca96b1f3d792cc9b1545d669c265784",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.576746Z",
+      "upstream_evidence_hashes": [
+        "sha256:fe5cc0555c6cd5127903ae6bda0d390e73a9241f98cc338d2d8188fa0fec9d32"
+      ]
+    },
+    "REC-9A0FF682B83C": {
+      "recommendation_id": "REC-9A0FF682B83C",
+      "alert_ids": [
+        "2c74414e-cc41-4678-8257-cb423c56ad66"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:3e9a04e1df4e7319d5d5d9e2168ab3d7ad65beb903395a75cd72fdcf33b2ae7d",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:10.580325Z",
+      "upstream_evidence_hashes": [
+        "sha256:3ee2aa25cc0c885f7ee9ee5088c409dfb51b173f1268aadc32aa320e09402ecb"
+      ]
+    },
+    "REC-031A8B4972AA": {
+      "recommendation_id": "REC-031A8B4972AA",
+      "alert_ids": [
+        "c8b6b53f-2b67-4cf4-bd8f-058f4b71e934"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:79966ee367fba34657171cff224d55a559eca624a2a38fe68b81c813ca01b3fa",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.684821Z",
+      "upstream_evidence_hashes": [
+        "sha256:057182ac7777b9c7579868b1d4c9329b91b98441ed27a59c42040c32209cba19"
+      ]
+    },
+    "REC-95685B79A1D3": {
+      "recommendation_id": "REC-95685B79A1D3",
+      "alert_ids": [
+        "8beb7cb6-3fce-4f9f-8bd1-b47f1c8730bd"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:0ec345188ea19e43996b11e324c4f4154935d782516806bdc1c419a70a459ef7",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.685503Z",
+      "upstream_evidence_hashes": [
+        "sha256:ce72a3b760bba5dac977532658b84c261761f58b476bafe3a3bfd9693c5ebc27"
+      ]
+    },
+    "REC-6D3315B7A42A": {
+      "recommendation_id": "REC-6D3315B7A42A",
+      "alert_ids": [
+        "34aebd58-c418-4870-8206-4867452a655c"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:13e7d4dfe3409f732783508a0f368dd9f67b9f57362f51a1db33caa45828c5ff",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.686537Z",
+      "upstream_evidence_hashes": [
+        "sha256:eca49739de2c03ef5b56149aef970d3b22d8706f11232461a4079f53a17dd0f1"
+      ]
+    },
+    "REC-92668CC759CE": {
+      "recommendation_id": "REC-92668CC759CE",
+      "alert_ids": [
+        "8452489c-916b-4919-ab5c-793968e91068"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:00851b685059e353eb5a847eb5be43a78ade93555a9aef61da7f861590d8b108",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.687495Z",
+      "upstream_evidence_hashes": [
+        "sha256:d98b75c883c39c78efdff18ea09608751ec78652a15ce722ccbc69ee5b2ea3a3"
+      ]
+    },
+    "REC-6DEECE29F4DA": {
+      "recommendation_id": "REC-6DEECE29F4DA",
+      "alert_ids": [
+        "58ac2de6-8f47-4677-90b1-95d7467ea621"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:a1fcfabceadbd98d0296ace4e836056ccef538e944b556c1d0cc9d0d3c3fadf3",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.688408Z",
+      "upstream_evidence_hashes": [
+        "sha256:859a28598fdb40d8a6efe03a3462e21051d7d181040d7cd0d2aed688eb823b4e"
+      ]
+    },
+    "REC-E651BB3487FB": {
+      "recommendation_id": "REC-E651BB3487FB",
+      "alert_ids": [
+        "89a81869-8ad5-428c-a777-722505a24314"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:ec462cd05fcc205e0132cb53344f4e9ccdf89ca9bf19d4cf1fdc9fd31affcb06",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.734369Z",
+      "upstream_evidence_hashes": [
+        "sha256:057182ac7777b9c7579868b1d4c9329b91b98441ed27a59c42040c32209cba19"
+      ]
+    },
+    "REC-BD454246CF15": {
+      "recommendation_id": "REC-BD454246CF15",
+      "alert_ids": [
+        "6eedc42e-7fe7-4bf5-8da2-bab640d1b263"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:2e690397522814d248611d94cd878ae82ed106481268af6fdfc719a91a086e68",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.738377Z",
+      "upstream_evidence_hashes": [
+        "sha256:ce72a3b760bba5dac977532658b84c261761f58b476bafe3a3bfd9693c5ebc27"
+      ]
+    },
+    "REC-33D9ECF0D8AF": {
+      "recommendation_id": "REC-33D9ECF0D8AF",
+      "alert_ids": [
+        "4253cffb-e7cd-49a9-802e-dca46a176c91"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:ce5f7f365cf2950360441e493a787c038fcdeb6a2c5d8abd19b4e0f7e116ff6f",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.742077Z",
+      "upstream_evidence_hashes": [
+        "sha256:eca49739de2c03ef5b56149aef970d3b22d8706f11232461a4079f53a17dd0f1"
+      ]
+    },
+    "REC-7654FB75815C": {
+      "recommendation_id": "REC-7654FB75815C",
+      "alert_ids": [
+        "3e6a17c3-29ec-4d12-95fd-8adb23e04fae"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:7e662934d24fa0c4906261c10f614466ac28f3f7ffa64ffb8565b9b2fffc9023",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.746299Z",
+      "upstream_evidence_hashes": [
+        "sha256:d98b75c883c39c78efdff18ea09608751ec78652a15ce722ccbc69ee5b2ea3a3"
+      ]
+    },
+    "REC-6EF793F40E12": {
+      "recommendation_id": "REC-6EF793F40E12",
+      "alert_ids": [
+        "6a025be6-86e0-4e9d-b1eb-d07c1b4597af"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:1d29dad1c019429674128ac31f3a142e5f6879624addba77c3ae1d476befef34",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:27:52.750207Z",
+      "upstream_evidence_hashes": [
+        "sha256:859a28598fdb40d8a6efe03a3462e21051d7d181040d7cd0d2aed688eb823b4e"
+      ]
+    },
+    "REC-3321A4641440": {
+      "recommendation_id": "REC-3321A4641440",
+      "alert_ids": [
+        "0859f0bb-7aa7-462f-9277-8b54ec7fc564"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:dc77fe39fcf04d6dcbe8508ec5238551f20ed270f14d3fc52a496910633bb153",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:22.993869Z",
+      "upstream_evidence_hashes": [
+        "sha256:2714f420c279198a9825038f81dd0d76648802f7ffa1e2a7806921a0068eba31"
+      ]
+    },
+    "REC-44C487F6AB59": {
+      "recommendation_id": "REC-44C487F6AB59",
+      "alert_ids": [
+        "97a002c9-1198-40a4-bb57-bd37ac7704f2"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:5b79ccf731e65cfab83c80d53b4c7274a32cfce49674c5ef83f3aaf9502add1d",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:22.994643Z",
+      "upstream_evidence_hashes": [
+        "sha256:f2235b42cf9938b4a93cd6101b7d5d1e9613fdc9936c89d93df820a158a1126c"
+      ]
+    },
+    "REC-20DA52952683": {
+      "recommendation_id": "REC-20DA52952683",
+      "alert_ids": [
+        "8d2ded11-d65b-4f22-878f-79ba0dde3637"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:a069c233a14c24602aad6a1c7ed876f297b451a654cc470e67cbe9e731cefce1",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:22.995511Z",
+      "upstream_evidence_hashes": [
+        "sha256:f33c1dfb406954971ea3e10d897c33b978c0b088bdb88366092b1db336674ced"
+      ]
+    },
+    "REC-3C62056C28C6": {
+      "recommendation_id": "REC-3C62056C28C6",
+      "alert_ids": [
+        "901b477a-c845-47f2-b8cd-b8d799ce0c61"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:9fca3bcba0f7e749ed2071ef386d0e6735cba9e7c4a7a59b849c6a20d5fac9dd",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:22.996390Z",
+      "upstream_evidence_hashes": [
+        "sha256:0d96400af34ea25ae922ef5e1c349dd1f5ee03665a00205f5ab6a0b2753d5b69"
+      ]
+    },
+    "REC-9A3B545188C7": {
+      "recommendation_id": "REC-9A3B545188C7",
+      "alert_ids": [
+        "cd23b533-0431-442a-8332-b14dbffec7cc"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:93c3b1a557a2eabcc238b0c2bf8ad24baaa6724a8f60fecff80f10b462556836",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:23.020428Z",
+      "upstream_evidence_hashes": [
+        "sha256:9b7e1b9121a13f41178c256240ca61ec55088b12688df336d792bbb56b59e8cc"
+      ]
+    },
+    "REC-88BE0170CA85": {
+      "recommendation_id": "REC-88BE0170CA85",
+      "alert_ids": [
+        "eba99000-2136-4aee-b6e1-748459cd4ab2"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.89, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:e46a873e7117ee7de6b263f5c6d932a8ea2bddcffb964bed6b8cbcefbe4052a9",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:23.042102Z",
+      "upstream_evidence_hashes": [
+        "sha256:2714f420c279198a9825038f81dd0d76648802f7ffa1e2a7806921a0068eba31"
+      ]
+    },
+    "REC-2D74014C9342": {
+      "recommendation_id": "REC-2D74014C9342",
+      "alert_ids": [
+        "c0c6d948-52ef-4377-9790-99731d35daca"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.835). Aggregated metrics: max_risk=0.50, avg_confidence=0.48, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:653b5e2c85e7dcf107ead907a99c9bb57849f391342ef83bdb2b4488b6d94a54",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:23.045364Z",
+      "upstream_evidence_hashes": [
+        "sha256:f2235b42cf9938b4a93cd6101b7d5d1e9613fdc9936c89d93df820a158a1126c"
+      ]
+    },
+    "REC-B3D5968FE317": {
+      "recommendation_id": "REC-B3D5968FE317",
+      "alert_ids": [
+        "4e92a0a8-9056-43c6-8c09-ea7459742557"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.778). Aggregated metrics: max_risk=0.20, avg_confidence=0.41, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:1b4401c8e6c73fbc0a894c7b1bf94338e7d5ee550dc754acade9597289a6e4f6",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:23.048667Z",
+      "upstream_evidence_hashes": [
+        "sha256:f33c1dfb406954971ea3e10d897c33b978c0b088bdb88366092b1db336674ced"
+      ]
+    },
+    "REC-E939F2787134": {
+      "recommendation_id": "REC-E939F2787134",
+      "alert_ids": [
+        "673c14f4-c9da-4eab-b7c2-3d8139cffef7"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.785). Aggregated metrics: max_risk=0.20, avg_confidence=0.40, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:b6a1ba399e8d554e2e2de41cfcfb199ae2f3ed8b55c2f8c68e986437b7cc874e",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:23.051668Z",
+      "upstream_evidence_hashes": [
+        "sha256:0d96400af34ea25ae922ef5e1c349dd1f5ee03665a00205f5ab6a0b2753d5b69"
+      ]
+    },
+    "REC-E0AD4892DB17": {
+      "recommendation_id": "REC-E0AD4892DB17",
+      "alert_ids": [
+        "af2f563b-a18f-4f6f-9432-a8b55a5fdeec"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.793). Aggregated metrics: max_risk=0.20, avg_confidence=0.38, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:a20a35d7b23f646a60b8996c9f56b2200cd052ce75c3496d97a5055037d9dcba",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T06:29:23.054889Z",
+      "upstream_evidence_hashes": [
+        "sha256:9b7e1b9121a13f41178c256240ca61ec55088b12688df336d792bbb56b59e8cc"
+      ]
+    },
+    "REC-48DF5D910C40": {
+      "recommendation_id": "REC-48DF5D910C40",
+      "alert_ids": [
+        "0a73d38e-8e68-4795-971d-8669cc085a3d"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.86, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:a07bbc558949a50443aec9dca74d4a9a2df808e83eb09dd97cae194120a2e920",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.821716Z",
+      "upstream_evidence_hashes": [
+        "sha256:e7c2b64d7affc35e1cfbd87cd6e94745fa8dccd554614e87642ea42540656a96"
+      ]
+    },
+    "REC-A1E6CDDD5FEA": {
+      "recommendation_id": "REC-A1E6CDDD5FEA",
+      "alert_ids": [
+        "44869bf1-1b70-4a31-8093-19cf1d37b290"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.814). Aggregated metrics: max_risk=0.50, avg_confidence=0.52, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:44cfa6f30424ed0156006233e04eff66524cef7347c8c01e12e95fd1b2ad0c5c",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.824122Z",
+      "upstream_evidence_hashes": [
+        "sha256:e42777b0e871b2940c1e43e351c5ff3951dd53f08ec5070247c581c22bc9b66f"
+      ]
+    },
+    "REC-BD7016BF5F2E": {
+      "recommendation_id": "REC-BD7016BF5F2E",
+      "alert_ids": [
+        "a0bfb2c3-e754-4bd7-8e47-e69e364c0220"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.754). Aggregated metrics: max_risk=0.20, avg_confidence=0.46, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:bef5dbed342c6bb2dbb94b9538946e68a244ee958193d01c734b850ef9982121",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.829596Z",
+      "upstream_evidence_hashes": [
+        "sha256:c0bc333f743d0eff4472386d8a0d4adce5d3ae65031dc1b3439169be82f5f0b0"
+      ]
+    },
+    "REC-DF4B43648824": {
+      "recommendation_id": "REC-DF4B43648824",
+      "alert_ids": [
+        "1e29992a-2e66-4222-aa2c-0ee14d7ac7ec"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.759). Aggregated metrics: max_risk=0.20, avg_confidence=0.45, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:2d78900098086fe07c9b145cdfb98a2c05d571c196063b034f6b5b97960439ac",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.831970Z",
+      "upstream_evidence_hashes": [
+        "sha256:bbfc91cc20444ec14923d7d188cb0f644deb35c611930bb5ed7eaa1d7c5485c5"
+      ]
+    },
+    "REC-A459D79C089A": {
+      "recommendation_id": "REC-A459D79C089A",
+      "alert_ids": [
+        "1f7feda1-12cd-4b6c-839b-bf200089c777"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.610). Aggregated metrics: max_risk=0.20, avg_confidence=0.86, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:5ea15f51e35e5e194b1e8dfdc5122460f9301913ee7084334effb1d136bbffa9",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.871772Z",
+      "upstream_evidence_hashes": [
+        "sha256:e7c2b64d7affc35e1cfbd87cd6e94745fa8dccd554614e87642ea42540656a96"
+      ]
+    },
+    "REC-331A3C599CC1": {
+      "recommendation_id": "REC-331A3C599CC1",
+      "alert_ids": [
+        "7b0387bb-a90a-4f89-9e5b-33d2f9cd974a"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.814). Aggregated metrics: max_risk=0.50, avg_confidence=0.52, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:28df0424feae56ae4a464a038e26a0c3c1fc6ab385cd6aff77a7db414ef94c2d",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.880392Z",
+      "upstream_evidence_hashes": [
+        "sha256:e42777b0e871b2940c1e43e351c5ff3951dd53f08ec5070247c581c22bc9b66f"
+      ]
+    },
+    "REC-3969AE004B35": {
+      "recommendation_id": "REC-3969AE004B35",
+      "alert_ids": [
+        "811e68e6-d668-40dd-ab09-ff9cb328e1b7"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.754). Aggregated metrics: max_risk=0.20, avg_confidence=0.46, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:8147345c417936fd93793db4da58f9e663bace97e26197faeebbcbdd7539e8a8",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.891466Z",
+      "upstream_evidence_hashes": [
+        "sha256:c0bc333f743d0eff4472386d8a0d4adce5d3ae65031dc1b3439169be82f5f0b0"
+      ]
+    },
+    "REC-FADDC5E1BC28": {
+      "recommendation_id": "REC-FADDC5E1BC28",
+      "alert_ids": [
+        "f3cb00e4-4ece-4ace-a96f-999f28e5a962"
+      ],
+      "proposed_task": "request another observation",
+      "rationale": "Selected 'request another observation' (score=0.759). Aggregated metrics: max_risk=0.20, avg_confidence=0.45, freshness=1.00, missing_evidence_count=2.",
+      "evidence_hash": "sha256:575a173ea58ea5569443f187f4bf52d8c24a74cd88ba212faffd33e16724b056",
+      "policy_version": "1.0.0",
+      "status": "Pending Review",
+      "valid_until": "2026-11-02T07:42:26.897921Z",
+      "upstream_evidence_hashes": [
+        "sha256:bbfc91cc20444ec14923d7d188cb0f644deb35c611930bb5ed7eaa1d7c5485c5"
+      ]
+    }
+  },
+  "telemetry": {
+    "processed_domain_alerts": 68,
+    "published_recommendations": 68,
+    "processed_approval_decisions": 5,
+    "published_decision_statuses": 5,
+    "duplicate_events_skipped": 0,
+    "malformed_messages": 0,
+    "publish_errors": 0,
+    "processing_errors": 0,
+    "unauthorized_attempts": 5,
+    "latency_p50_ms": 0.26,
+    "latency_p95_ms": 0.76,
+    "throughput_eps": 0.05,
+    "uptime_seconds": 1580.3
+  },
+  "audit_entries": [
+    {
+      "sequence_number": 1,
+      "operator_id": "OPERATOR_DESK_01",
+      "role": "AUTHORIZED_OPERATOR",
+      "decision": "APPROVED",
+      "timestamp": "2026-11-02T08:33:42.475Z",
+      "recommendation_id": "REC-D29C64C63815",
+      "decision_id": "dec-cb098f125c2a",
+      "evidence_hash": "sha256:0700b5615022c829942544e2ebd5a911bfe9cc74040f6fe0084915e1d9a687ea",
+      "state_transition": "Pending Review -> Approved",
+      "reason": "Decision successfully validated and applied.",
+      "prev_audit_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "entry_hash": "sha256:6aba1953b5080deb7bde9b33fd532f6e7a25cf5ba052aa8c7f6b77db07415a75"
+    },
+    {
+      "sequence_number": 2,
+      "operator_id": "OPERATOR_DESK_01",
+      "role": "AUTHORIZED_OPERATOR",
+      "decision": "REJECTED",
+      "timestamp": "2026-11-02T09:21:18.571Z",
+      "recommendation_id": "REC-16643CA48DE3",
+      "decision_id": "dec-6c49b41e71b8",
+      "evidence_hash": "sha256:cca74e388a693d501348241f57a2b45a73d98d44bd6512ce755741a91173dd82",
+      "state_transition": "Pending Review -> Rejected",
+      "reason": "Decision successfully validated and applied.",
+      "prev_audit_hash": "sha256:6aba1953b5080deb7bde9b33fd532f6e7a25cf5ba052aa8c7f6b77db07415a75",
+      "entry_hash": "sha256:6f63a20b5192772540d69222beef631a145f896a3875c594f8640ffaedc79556"
+    }
+  ]
+}

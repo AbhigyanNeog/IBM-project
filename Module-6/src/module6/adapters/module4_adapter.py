@@ -33,9 +33,14 @@ import uuid
 
 # Ensure Module 4 is importable
 def _find_module4_dir() -> Path:
+    explicit_m4 = os.environ.get("MODULE4_DIR")
+    if explicit_m4 and Path(explicit_m4).exists():
+        return Path(explicit_m4)
     env_root = os.environ.get("WORKSPACE_ROOT")
     if env_root and (Path(env_root) / "Module 4" / "services" / "approval").exists():
         return Path(env_root) / "Module 4"
+    if env_root and (Path(env_root) / "services" / "approval").exists():
+        return Path(env_root)
     current = Path(__file__).resolve()
     for parent in current.parents:
         m4 = parent / "Module 4"
@@ -129,6 +134,8 @@ DEFAULT_ROLE_PERMISSIONS: dict[str, RolePermission] = {
     "SUPERVISOR": RolePermission(can_approve=True, can_reject=True),
     "DUTY_OFFICER": RolePermission(can_approve=True, can_reject=True),
     "AUTHORIZED_OPERATOR": RolePermission(can_approve=True, can_reject=True),
+    "OPERATOR": RolePermission(can_approve=True, can_reject=True),
+    "SECURITY_SUPERVISOR": RolePermission(can_approve=True, can_reject=True),
     "READ_ONLY_OBSERVER": RolePermission(can_approve=False, can_reject=False),
 }
 
@@ -355,17 +362,30 @@ class Module4Adapter:
                     except Exception:
                         pass
 
+                # Restore stored audit ledger entries if available
+                stored_audit = data.get("audit_entries", [])
+                if stored_audit:
+                    try:
+                        loaded_entries = [AuditEntry(**e) for e in stored_audit]
+                        self.service.audit_ledger = AuditLedger(loaded_entries)
+                        for e in loaded_entries:
+                            self.service.validator.processed_decision_ids.add(e.decision_id)
+                        logger.info("Restored %d audit entries to AuditLedger", len(loaded_entries))
+                    except Exception as err:
+                        logger.warning("Failed to restore audit entries: %s", err)
+
                 logger.info(
-                    "Loaded checkpoint: %d event IDs, %d active recommendations from %s",
+                    "Loaded checkpoint: %d event IDs, %d active recommendations, %d audit entries from %s",
                     len(self._processed_event_ids),
                     len(self.service._recommendations),
+                    len(self.service.audit_ledger),
                     ckpt,
                 )
             except Exception as exc:
                 logger.warning("Failed to load checkpoint from %s (%s). Starting clean.", ckpt, exc)
 
     def _save_checkpoint(self) -> None:
-        """Atomically persist processed event IDs and recommendations to checkpoint file."""
+        """Atomically persist processed event IDs, recommendations, and audit entries to checkpoint file."""
         ckpt = Path(self.config.checkpoint_path)
         ckpt.parent.mkdir(parents=True, exist_ok=True)
         tmp = ckpt.with_suffix(".tmp")
@@ -377,6 +397,7 @@ class Module4Adapter:
             "recommendations": {
                 k: v.to_dict() for k, v in self.service._recommendations.items()
             },
+            "audit_entries": [e.to_dict() for e in self.service.audit_ledger.entries],
             "telemetry": self.telemetry.to_dict(),
         }
         try:
@@ -431,16 +452,16 @@ class Module4Adapter:
         if "payload" in message and isinstance(message["payload"], dict):
             envelope = message
             payload = message["payload"]
-            correlation_id = envelope.get("correlation_id") or payload.get("alert_id")
-            causation_id = envelope.get("message_id") or payload.get("alert_id")
-            run_id = envelope.get("run_id") or self.config.run_id
-            msg_id = envelope.get("message_id", str(uuid.uuid4()))
+            correlation_id = str(envelope.get("correlation_id") or payload.get("alert_id") or uuid.uuid4())
+            causation_id = str(envelope.get("message_id") or payload.get("alert_id") or uuid.uuid4())
+            run_id = str(envelope.get("run_id") or self.config.run_id)
+            msg_id = str(envelope.get("message_id") or uuid.uuid4())
         else:
             envelope = {}
             payload = message
-            correlation_id = payload.get("alert_id")
-            causation_id = payload.get("alert_id")
-            run_id = self.config.run_id
+            correlation_id = str(payload.get("alert_id") or uuid.uuid4())
+            causation_id = str(payload.get("alert_id") or uuid.uuid4())
+            run_id = str(self.config.run_id)
             msg_id = str(uuid.uuid4())
 
         alert_id = str(payload.get("alert_id", ""))
@@ -451,11 +472,11 @@ class Module4Adapter:
 
         # 2. Strict Schema Validation Gate
         if envelope:
-            is_valid, errors = validate_message(envelope)
+            is_valid, errors = validate_message(envelope, raise_on_error=False)
             if not is_valid:
                 self.telemetry.malformed_messages += 1
                 logger.warning("Rejected malformed DomainAlert envelope: %s", errors)
-                raise ContractValidationError(f"Invalid DomainAlert envelope: {errors}")
+                raise ContractValidationError(f"Invalid DomainAlert envelope: {errors}", errors)
 
         # 3. Deduplication Gate
         dedup_key = f"da:{alert_id}:{msg_id}"
@@ -559,16 +580,16 @@ class Module4Adapter:
         if "payload" in message and isinstance(message["payload"], dict):
             envelope = message
             payload = message["payload"]
-            correlation_id = envelope.get("correlation_id") or payload.get("decision_id")
-            causation_id = envelope.get("message_id") or payload.get("decision_id")
-            run_id = envelope.get("run_id") or self.config.run_id
-            msg_id = envelope.get("message_id", str(uuid.uuid4()))
+            correlation_id = str(envelope.get("correlation_id") or payload.get("decision_id") or uuid.uuid4())
+            causation_id = str(envelope.get("message_id") or payload.get("decision_id") or uuid.uuid4())
+            run_id = str(envelope.get("run_id") or self.config.run_id)
+            msg_id = str(envelope.get("message_id") or uuid.uuid4())
         else:
             envelope = {}
             payload = message
-            correlation_id = payload.get("decision_id")
-            causation_id = payload.get("decision_id")
-            run_id = self.config.run_id
+            correlation_id = str(payload.get("decision_id") or uuid.uuid4())
+            causation_id = str(payload.get("decision_id") or uuid.uuid4())
+            run_id = str(self.config.run_id)
             msg_id = str(uuid.uuid4())
 
         decision_id = str(payload.get("decision_id", ""))
@@ -580,11 +601,11 @@ class Module4Adapter:
 
         # 2. Strict Schema Validation Gate
         if envelope:
-            is_valid, errors = validate_message(envelope)
+            is_valid, errors = validate_message(envelope, raise_on_error=False)
             if not is_valid:
                 self.telemetry.malformed_messages += 1
                 logger.warning("Rejected malformed ApprovalDecision envelope: %s", errors)
-                raise ContractValidationError(f"Invalid ApprovalDecision envelope: {errors}")
+                raise ContractValidationError(f"Invalid ApprovalDecision envelope: {errors}", errors)
 
         # 3. Deduplication Gate (Replay Prevention is also enforced in ApprovalValidator)
         dedup_key = f"ad:{decision_id}:{msg_id}"
@@ -903,6 +924,7 @@ class Module4Adapter:
             callback=self._domain_alert_handler,
             durable=self.config.consumer_name_da,
             manual_ack=True,
+            validate_received=False,
         )
 
         logger.info(
@@ -915,6 +937,7 @@ class Module4Adapter:
             callback=self._approval_decision_handler,
             durable=self.config.consumer_name_ad,
             manual_ack=True,
+            validate_received=False,
         )
 
         self._is_running = True

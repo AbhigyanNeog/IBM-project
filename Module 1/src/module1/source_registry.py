@@ -88,16 +88,58 @@ class SourceRegistry:
         self.persist()
         return source
 
+    def remove(self, source_id: str) -> bool:
+        if source_id in self._sources:
+            del self._sources[source_id]
+            self.persist()
+            return True
+        return False
+
     def create_default_source(self) -> SourceEntry:
-        default_source = {
-            "source_id": "replay-lab-01",
-            "type": "replay",
-            "owner": "module1",
-            "permitted_purpose": "controlled Module 1 replay testing",
-            "expected_location": "local-test-lab",
-            "enabled": True,
-            "retention": "test-only",
-        }
-        if not self._sources:
-            self.register(default_source)
-        return self._sources[default_source["source_id"]]
+        default_sources = [
+            {
+                "source_id": "laptop-webcam-01",
+                "type": "camera",
+                "owner": "module1",
+                "permitted_purpose": "laptop built-in camera live acquisition",
+                "expected_location": "local-workstation",
+                "enabled": True,
+                "retention": "test-only",
+            },
+            {
+                "source_id": "phone-cam-01",
+                "type": "camera",
+                "owner": "module1",
+                "permitted_purpose": "primary smartphone camera live acquisition",
+                "expected_location": "field-mobile-01",
+                "enabled": True,
+                "retention": "test-only",
+            },
+            {
+                "source_id": "phone-cam-02",
+                "type": "camera",
+                "owner": "module1",
+                "permitted_purpose": "secondary smartphone camera live acquisition",
+                "expected_location": "field-mobile-02",
+                "enabled": True,
+                "retention": "test-only",
+            },
+            {
+                "source_id": "replay-lab-01",
+                "type": "replay",
+                "owner": "module1",
+                "permitted_purpose": "controlled Module 1 replay testing",
+                "expected_location": "local-test-lab",
+                "enabled": True,
+                "retention": "test-only",
+            },
+        ]
+        first_entry = None
+        for src in default_sources:
+            if src["source_id"] not in self._sources:
+                entry = self.register(src)
+                if first_entry is None:
+                    first_entry = entry
+            elif first_entry is None:
+                first_entry = self._sources[src["source_id"]]
+        return first_entry or self._sources.get("replay-lab-01")

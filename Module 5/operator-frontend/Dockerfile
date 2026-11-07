@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # ==============================================================================
 # Module 5 Operator Frontend: 3D God's Eye View & Control Interface
 # Air-Gapped Production Multi-Stage Container
@@ -11,8 +12,18 @@ WORKDIR /build
 # Copy dependency manifests
 COPY package.json package-lock.json ./
 
-# Install dependencies deterministically
-RUN npm ci
+# Install dependencies deterministically (mount corporate CA if present on inspected network)
+RUN --mount=type=secret,id=corporate-ca,required=false \
+    if [ -s /run/secrets/corporate-ca ]; then \
+        apk add --no-cache ca-certificates && \
+        cp /run/secrets/corporate-ca /usr/local/share/ca-certificates/corporate-ca.crt && \
+        update-ca-certificates && \
+        export NODE_EXTRA_CA_CERTS=/run/secrets/corporate-ca; \
+    fi && \
+    npm ci && \
+    if [ -f /usr/local/share/ca-certificates/corporate-ca.crt ]; then \
+        rm -f /usr/local/share/ca-certificates/corporate-ca.crt && update-ca-certificates; \
+    fi
 
 # Copy application source code
 COPY . .

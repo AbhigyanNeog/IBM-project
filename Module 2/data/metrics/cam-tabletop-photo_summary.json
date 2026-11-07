@@ -6,9 +6,9 @@
   "forwarded_rest_events": 0,
   "rejected_unauthorized_frames": 0,
   "checksum_failures": 0,
-  "latency_p50_ms": 50.01,
-  "latency_p95_ms": 60.88,
-  "throughput_fps": 9.27,
+  "latency_p50_ms": 33.67,
+  "latency_p95_ms": 41.26,
+  "throughput_fps": 11.03,
   "model_id": "yolov8n:0.35:cpu",
   "model_hash": "sha256:f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
   "device": "cpu"

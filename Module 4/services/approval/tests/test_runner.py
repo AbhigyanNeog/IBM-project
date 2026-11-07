@@ -389,9 +389,10 @@ class TestApprovalHttpServer(unittest.TestCase):
 
     def test_post_poll_module3_unreachable_returns_502(self):
         """POST /poll/module3 returns 502 when Module 3 is not listening."""
-        code, err = self._http_post("/poll/module3", {})
-        self.assertEqual(code, 502)
-        self.assertIn("upstream connection failed", err["error"])
+        with patch.object(self.runner.module3_client, "fetch_alerts", side_effect=ConnectionError("upstream connection failed")):
+            code, err = self._http_post("/poll/module3", {})
+            self.assertEqual(code, 502)
+            self.assertIn("upstream connection failed", err["error"])
 
     def test_post_poll_module3_default_active_filter_and_mock(self):
         """AUDIT-M4-07: POST /poll/module3 defaults to ACTIVE filter and ingests returned alerts."""

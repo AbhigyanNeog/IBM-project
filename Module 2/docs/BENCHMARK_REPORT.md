@@ -41,10 +41,10 @@ Measurements taken across all 30 frames:
 
 | Metric | Result | Constraint / Target |
 |---|---|---|
-| **p50 Latency** | **223.2 ms** | < 300 ms (laptop CPU) |
-| **p90 Latency** | **255.92 ms** | < 450 ms |
-| **p95 Latency** | **267.75 ms** | < 500 ms |
-| **Throughput** | **4.48 FPS** | > 1-5 FPS live rate |
+| **p50 Latency** | **31.64 ms** | < 300 ms (laptop CPU) |
+| **p90 Latency** | **33.35 ms** | < 450 ms |
+| **p95 Latency** | **34.37 ms** | < 500 ms |
+| **Throughput** | **31.6 FPS** | > 1-5 FPS live rate |
 
 ---
 

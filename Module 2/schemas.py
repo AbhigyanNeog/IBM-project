@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -42,9 +42,16 @@ class Envelope(BaseModel):
     run_id: str
     producer: str
     produced_at: str = Field(default_factory=now_iso)
-    correlation_id: Optional[str] = None
-    causation_id: Optional[str] = None
+    correlation_id: str = Field(default_factory=new_id)
+    causation_id: str = Field(default_factory=new_id)
     payload: dict
+
+    @field_validator("correlation_id", "causation_id", mode="before")
+    @classmethod
+    def _ensure_string_id(cls, v: Any) -> str:
+        if v is None or not str(v).strip():
+            return new_id()
+        return str(v).strip()
 
 
 class BoundingRegion(BaseModel):
@@ -139,12 +146,24 @@ class ServiceHealth(BaseModel):
 def wrap(payload: BaseModel, message_type: str, run_id: str, producer: str,
          correlation_id: Optional[str] = None, causation_id: Optional[str] = None) -> Envelope:
     """Wrap a payload model into the common envelope for publishing."""
+    corr = (
+        correlation_id
+        or getattr(payload, "parent_frame_id", None)
+        or getattr(payload, "event_id", None)
+        or new_id()
+    )
+    cause = (
+        causation_id
+        or getattr(payload, "parent_frame_id", None)
+        or getattr(payload, "event_id", None)
+        or new_id()
+    )
     return Envelope(
         message_type=message_type,
         run_id=run_id,
         producer=producer,
-        correlation_id=correlation_id,
-        causation_id=causation_id,
+        correlation_id=str(corr),
+        causation_id=str(cause),
         payload=payload.model_dump(by_alias=True),
     )
 

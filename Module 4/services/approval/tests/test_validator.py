@@ -286,6 +286,52 @@ class TestApprovalValidator(unittest.TestCase):
         self.assertTrue(result.is_valid)
         self.assertEqual(result.updated_recommendation.status, RecommendationStatus.REJECTED.value)
 
+    # 15. Missing operator identity is rejected
+    def test_missing_operator_identity_rejected(self):
+        empty_op_decision = ApprovalDecision(
+            decision_id="DEC-NO-OP",
+            recommendation_id="REC-AAA-100",
+            evidence_hash=self.evidence_hash,
+            operator_id="",  # Missing / empty operator identity
+            role="VALID_OPERATOR",
+            decision=DecisionType.APPROVED.value,
+            reason="Valid reason",
+            signed_at="2026-09-24T18:00:00Z",
+        )
+        result = self.validator.validate_and_apply(empty_op_decision, self.rec_a)
+        self.assertFalse(result.is_valid)
+        self.assertEqual(result.error_code, "MISSING_OPERATOR_IDENTITY")
+
+        whitespace_op_decision = ApprovalDecision(
+            decision_id="DEC-WS-OP",
+            recommendation_id="REC-AAA-100",
+            evidence_hash=self.evidence_hash,
+            operator_id="   ",  # Whitespace-only operator identity
+            role="VALID_OPERATOR",
+            decision=DecisionType.APPROVED.value,
+            reason="Valid reason",
+            signed_at="2026-09-24T18:00:00Z",
+        )
+        res_ws = self.validator.validate_and_apply(whitespace_op_decision, self.rec_a)
+        self.assertFalse(res_ws.is_valid)
+        self.assertEqual(res_ws.error_code, "MISSING_OPERATOR_IDENTITY")
+
+    # 16. Excessively long reason is rejected
+    def test_excessively_long_reason_rejected(self):
+        long_reason_decision = ApprovalDecision(
+            decision_id="DEC-LONG-REASON",
+            recommendation_id="REC-AAA-100",
+            evidence_hash=self.evidence_hash,
+            operator_id="OPR-99",
+            role="VALID_OPERATOR",
+            decision=DecisionType.APPROVED.value,
+            reason="A" * 5000,  # Exceeds 4096 character limit
+            signed_at="2026-09-24T18:00:00Z",
+        )
+        result = self.validator.validate_and_apply(long_reason_decision, self.rec_a)
+        self.assertFalse(result.is_valid)
+        self.assertEqual(result.error_code, "REASON_TOO_LONG")
+
 
 if __name__ == "__main__":
     unittest.main()

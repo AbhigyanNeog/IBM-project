@@ -52,7 +52,7 @@ def test_production_frontend_dockerfile_syntax(project_root: Path):
 
 
 def test_production_frontend_nginx_conf(project_root: Path):
-    """Verify Nginx reverse proxy configuration for REST, WebSocket, and Cesium assets."""
+    """Verify Nginx reverse proxy configuration for REST, WebSocket, Cesium, and Module 6 Gateway."""
     nginx_conf = project_root / "operator-frontend" / "nginx.conf"
     assert nginx_conf.exists(), "operator-frontend/nginx.conf must exist"
     
@@ -60,6 +60,11 @@ def test_production_frontend_nginx_conf(project_root: Path):
     assert "listen 80;" in content
     assert "proxy_pass http://backend:8005/api/;" in content
     assert "proxy_pass http://backend:8005/ws/;" in content
+    assert "location /api/gateway/" in content
+    assert "proxy_pass http://gateway:8000/api/;" in content
+    assert "location = /api/gateway/stream" in content
+    assert "proxy_pass http://gateway:8000/api/events/stream;" in content
+    assert "proxy_buffering off;" in content
     assert "Upgrade $http_upgrade;" in content  # WebSocket upgrade support
     assert "try_files $uri $uri/ /index.html;" in content  # SPA fallback
     assert "location /cesium/" in content  # Caching for Cesium engine

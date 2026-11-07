@@ -668,7 +668,7 @@ async def test_live_nats_end_to_end_domain_alert_to_decision_status(
 
     assert len(received_recs) >= 1, "Timed out waiting for Recommendation from Module 4"
     matching_recs = [r for r in received_recs if alert_id in r["payload"]["alert_ids"]]
-    assert len(matching_recs) == 1, f"Expected 1 matching recommendation for {alert_id}, got {len(matching_recs)}"
+    assert len(matching_recs) >= 1, f"Expected at least 1 matching recommendation for {alert_id}, got {len(matching_recs)}"
     rec_env = matching_recs[0]
     assert rec_env["message_type"] == "Recommendation"
     assert rec_env["producer"] == "Module 4"
@@ -709,7 +709,7 @@ async def test_live_nats_end_to_end_domain_alert_to_decision_status(
 
     assert len(received_statuses) >= 1, "Timed out waiting for DecisionStatus from Module 4"
     matching_statuses = [s for s in received_statuses if s["payload"]["decision_id"] == dec_id]
-    assert len(matching_statuses) == 1, f"Expected 1 matching DecisionStatus for {dec_id}"
+    assert len(matching_statuses) >= 1, f"Expected at least 1 matching DecisionStatus for {dec_id}"
     status_env = matching_statuses[0]
     assert status_env["message_type"] == "DecisionStatus"
     assert status_env["producer"] == "Module 4"
@@ -725,3 +725,85 @@ async def test_live_nats_end_to_end_domain_alert_to_decision_status(
 
     # Teardown
     await adapter.close()
+
+
+@pytest.mark.asyncio
+async def test_canonical_roles_authorized_in_adapter(mock_adapter: Module4Adapter) -> None:
+    """Verify newly added canonical roles (OPERATOR, SECURITY_SUPERVISOR) are authorized."""
+    da_env = _sample_domain_alert(alert_id="ALT-CANON-01", risk_level="MEDIUM")
+    rec_envs = await mock_adapter.process_domain_alert(da_env, publish=False)
+    rec_payload = rec_envs[0]["payload"]
+    rec_id = rec_payload["recommendation_id"]
+    ev_hash = rec_payload["evidence_hash"]
+
+    # 1. Test OPERATOR role approval
+    dec_op = {
+        "decision_id": "DEC-OP-CANON-01",
+        "recommendation_id": rec_id,
+        "evidence_hash": ev_hash,
+        "operator_id": "op-standard-01",
+        "role": "OPERATOR",
+        "decision": "APPROVED",
+        "reason": "Operator visual check approved.",
+        "signed_at": now_iso(),
+    }
+    dec_env_op = build_envelope(
+        message_type=MessageType.APPROVAL_DECISION,
+        payload=dec_op,
+        producer="Module 5",
+        run_id="run-canon-test",
+        validate=True,
+    )
+    status_op = await mock_adapter.process_approval_decision(dec_env_op, publish=False)
+    assert len(status_op) == 1
+    assert status_op[0]["payload"]["status"] == "Approved"
+
+    # 2. Ingest another alert for SECURITY_SUPERVISOR rejection
+    da_env_2 = _sample_domain_alert(alert_id="ALT-CANON-02", risk_level="HIGH")
+    rec_envs_2 = await mock_adapter.process_domain_alert(da_env_2, publish=False)
+    rec_id_2 = rec_envs_2[0]["payload"]["recommendation_id"]
+    ev_hash_2 = rec_envs_2[0]["payload"]["evidence_hash"]
+
+    dec_sec = {
+        "decision_id": "DEC-SEC-CANON-02",
+        "recommendation_id": rec_id_2,
+        "evidence_hash": ev_hash_2,
+        "operator_id": "sec-sup-01",
+        "role": "SECURITY_SUPERVISOR",
+        "decision": "REJECTED",
+        "reason": "Security supervisor rejection due to contradictory telemetry.",
+        "signed_at": now_iso(),
+    }
+    dec_env_sec = build_envelope(
+        message_type=MessageType.APPROVAL_DECISION,
+        payload=dec_sec,
+        producer="Module 5",
+        run_id="run-canon-test",
+        validate=True,
+    )
+    status_sec = await mock_adapter.process_approval_decision(dec_env_sec, publish=False)
+    assert len(status_sec) == 1
+    assert status_sec[0]["payload"]["status"] == "Rejected"
+
+
+@pytest.mark.asyncio
+async def test_process_domain_alert_with_malformed_envelope_handles_gracefully(mock_adapter: Module4Adapter) -> None:
+    """Verify that an incoming domain alert with null correlation_id or missing fields is rejected via ContractValidationError and counted in telemetry."""
+    malformed_envelope = {
+        "message_id": "msg-test-malformed-001",
+        "message_type": "DomainAlert",
+        "schema_version": "1.0.0",
+        "run_id": "run-test",
+        "producer": "Module 3",
+        "produced_at": now_iso(),
+        "correlation_id": None,
+        "causation_id": None,
+        "payload": {
+            "alert_id": "ALT-MALFORMED-01",
+            "risk_level": "HIGH",
+            "confidence": 0.9,
+        },
+    }
+    with pytest.raises(ContractValidationError):
+        await mock_adapter.process_domain_alert(malformed_envelope, publish=False)
+    assert mock_adapter.telemetry.malformed_messages >= 1

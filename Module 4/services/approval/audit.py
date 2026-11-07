@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import re
+import sqlite3
 from dataclasses import asdict, dataclass
 from typing import Any, List, Optional, Sequence, Tuple
 
@@ -42,6 +44,23 @@ class AuditEntry:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> AuditEntry:
+        return cls(
+            sequence_number=int(data["sequence_number"]),
+            operator_id=str(data["operator_id"]),
+            role=str(data["role"]),
+            decision=str(data["decision"]),
+            timestamp=str(data["timestamp"]),
+            recommendation_id=str(data["recommendation_id"]),
+            decision_id=str(data["decision_id"]),
+            evidence_hash=str(data["evidence_hash"]),
+            state_transition=str(data["state_transition"]),
+            reason=str(data["reason"]),
+            prev_audit_hash=str(data["prev_audit_hash"]),
+            entry_hash=str(data["entry_hash"]),
+        )
 
 
 def compute_audit_entry_hash(
@@ -115,6 +134,21 @@ class AuditLedger:
     def verify(self) -> AuditVerificationResult:
         """Verify the full ledger integrity."""
         return verify_audit_ledger(self)
+
+    def to_jsonl(self, output_path: str | Path) -> int:
+        """Export all ledger entries to a JSONL file."""
+        return export_audit_ledger_to_jsonl(self, output_path)
+
+    @classmethod
+    def from_jsonl(cls, input_path: str | Path, *, verify: bool = True) -> AuditLedger:
+        """Load and optionally verify audit ledger from a JSONL file."""
+        entries, load_errors = load_audit_ledger_from_jsonl(input_path)
+        if load_errors:
+            raise AuditIntegrityError(
+                f"Failed to load audit ledger from JSONL: {load_errors}",
+                errors=load_errors,
+            )
+        return cls.restore(entries, verify=verify)
 
     @property
     def entries(self) -> tuple[AuditEntry, ...]:
@@ -206,18 +240,37 @@ def verify_audit_ledger(ledger: AuditLedger | Sequence[AuditEntry]) -> AuditVeri
     rec_states: dict[str, str] = {}
     rec_evidence: dict[str, str] = {}
     seen_successful_decision_ids: set[str] = set()
+    seen_sequence_numbers: set[int] = set()
 
     for idx, entry in enumerate(entries):
         expected_seq = idx + 1
 
-        # 1. Missing / deleted entry check (sequence gap)
+        # 1a. Duplicate sequence number check
+        if entry.sequence_number in seen_sequence_numbers:
+            errors.append(
+                f"Duplicate sequence number detected at position {idx}: "
+                f"sequence_number {entry.sequence_number} appears multiple times."
+            )
+        seen_sequence_numbers.add(entry.sequence_number)
+
+        # 1b. Missing / deleted entry check (sequence gap or out-of-order)
         if entry.sequence_number != expected_seq:
             errors.append(
                 f"Missing or out-of-order entry at position {idx}: "
                 f"recorded sequence_number {entry.sequence_number}, expected {expected_seq}."
             )
 
-        # 2. Previous hash chain link check
+        # 2a. Hash format check
+        if not HASH_REGEX.match(entry.prev_audit_hash):
+            errors.append(
+                f"Invalid prev_audit_hash format at sequence {entry.sequence_number}: '{entry.prev_audit_hash}'."
+            )
+        if not HASH_REGEX.match(entry.entry_hash):
+            errors.append(
+                f"Invalid entry_hash format at sequence {entry.sequence_number}: '{entry.entry_hash}'."
+            )
+
+        # 2b. Previous hash chain link check
         expected_prev = entries[idx - 1].entry_hash if idx > 0 else GENESIS_HASH
         if entry.prev_audit_hash != expected_prev:
             errors.append(
@@ -323,3 +376,178 @@ def verify_audit_ledger(ledger: AuditLedger | Sequence[AuditEntry]) -> AuditVeri
         errors=errors,
         entries_checked=len(entries),
     )
+
+
+# ---------------------------------------------------------------------------
+# JSONL & SQLite Import/Export Utilities
+# ---------------------------------------------------------------------------
+
+def export_audit_ledger_to_jsonl(
+    ledger: AuditLedger | Sequence[AuditEntry],
+    output_path: str | Path,
+) -> int:
+    """Export audit entries to an append-only JSON Lines (JSONL) file.
+
+    Returns:
+        Number of entries written.
+    """
+    entries = ledger.entries if isinstance(ledger, AuditLedger) else list(ledger)
+    out_file = Path(output_path)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_file, "w", encoding="utf-8") as f:
+        for entry in entries:
+            f.write(json.dumps(entry.to_dict()) + "\n")
+    return len(entries)
+
+
+def load_audit_ledger_from_jsonl(
+    input_path: str | Path,
+) -> tuple[list[AuditEntry], list[str]]:
+    """Load audit entries from a JSON Lines (JSONL) file.
+
+    Returns:
+        tuple of (entries: list[AuditEntry], load_errors: list[str]).
+        If any line is malformed JSON or missing required fields, a descriptive
+        error with the line number is returned in load_errors.
+    """
+    in_file = Path(input_path)
+    if not in_file.exists():
+        return [], [f"File not found: '{input_path}'"]
+
+    entries: list[AuditEntry] = []
+    load_errors: list[str] = []
+
+    required_fields = {
+        "sequence_number",
+        "operator_id",
+        "role",
+        "decision",
+        "timestamp",
+        "recommendation_id",
+        "decision_id",
+        "evidence_hash",
+        "state_transition",
+        "reason",
+        "prev_audit_hash",
+        "entry_hash",
+    }
+
+    with open(in_file, "r", encoding="utf-8") as f:
+        for line_num, raw_line in enumerate(f, start=1):
+            line = raw_line.strip()
+            if not line:
+                continue
+
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError as err:
+                load_errors.append(f"Line {line_num}: Malformed JSON syntax: {err}")
+                continue
+
+            if not isinstance(data, dict):
+                load_errors.append(
+                    f"Line {line_num}: Entry is not a JSON object (got {type(data).__name__})"
+                )
+                continue
+
+            missing = required_fields - set(data.keys())
+            if missing:
+                load_errors.append(
+                    f"Line {line_num}: Missing required field(s): {sorted(list(missing))}"
+                )
+                continue
+
+            try:
+                entry = AuditEntry.from_dict(data)
+                entries.append(entry)
+            except (ValueError, TypeError) as err:
+                load_errors.append(f"Line {line_num}: Field value or type error: {err}")
+
+    return entries, load_errors
+
+
+def load_audit_entries_from_sqlite(
+    db_path: str | Path,
+) -> tuple[list[AuditEntry], list[str]]:
+    """Load audit entries directly from a SQLite database file.
+
+    Reads table columns directly and validates consistency with payload_json.
+
+    Returns:
+        tuple of (entries: list[AuditEntry], load_errors: list[str]).
+    """
+    path = Path(db_path)
+    if not path.exists():
+        return [], [f"Database file not found: '{db_path}'"]
+
+    errors: list[str] = []
+    entries: list[AuditEntry] = []
+
+    try:
+        conn = sqlite3.connect(str(path))
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+
+        # Check for audit_entries table
+        cur.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='audit_entries';"
+        )
+        if not cur.fetchone():
+            conn.close()
+            return [], [f"Database '{db_path}' does not contain required 'audit_entries' table."]
+
+        cur.execute(
+            """
+            SELECT sequence_number, operator_id, role, decision, timestamp,
+                   recommendation_id, decision_id, evidence_hash, state_transition,
+                   reason, prev_audit_hash, entry_hash, payload_json
+            FROM audit_entries
+            ORDER BY sequence_number ASC;
+            """
+        )
+        for row in cur.fetchall():
+            # Check payload_json consistency if present
+            payload_json_str = row["payload_json"]
+            if payload_json_str:
+                try:
+                    payload_d = json.loads(payload_json_str)
+                    for col in (
+                        "operator_id",
+                        "decision",
+                        "state_transition",
+                        "reason",
+                        "evidence_hash",
+                        "entry_hash",
+                        "prev_audit_hash",
+                    ):
+                        if str(row[col]) != str(payload_d.get(col)):
+                            errors.append(
+                                f"Inconsistency in sequence {row['sequence_number']}: "
+                                f"column {col}='{row[col]}' != payload_json[{col}]='{payload_d.get(col)}'"
+                            )
+                except Exception as exc:
+                    errors.append(
+                        f"Malformed payload_json at sequence {row['sequence_number']}: {exc}"
+                    )
+
+            entry = AuditEntry(
+                sequence_number=row["sequence_number"],
+                operator_id=row["operator_id"],
+                role=row["role"],
+                decision=row["decision"],
+                timestamp=row["timestamp"],
+                recommendation_id=row["recommendation_id"],
+                decision_id=row["decision_id"],
+                evidence_hash=row["evidence_hash"],
+                state_transition=row["state_transition"],
+                reason=row["reason"],
+                prev_audit_hash=row["prev_audit_hash"],
+                entry_hash=row["entry_hash"],
+            )
+            entries.append(entry)
+
+        conn.close()
+    except sqlite3.Error as exc:
+        errors.append(f"SQLite error reading audit_entries: {exc}")
+
+    return entries, errors

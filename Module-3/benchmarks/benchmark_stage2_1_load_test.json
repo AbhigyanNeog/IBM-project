@@ -1,0 +1,172 @@
+{
+  "baseline": {
+    "Light Load (25 EPS)": {
+      "num_events": 100,
+      "success_count": 100,
+      "total_time_seconds": 5.112,
+      "actual_eps": 19.56,
+      "mean_ms": 14.642,
+      "p50_ms": 15.529,
+      "p95_ms": 27.28,
+      "p99_ms": 29.086,
+      "min_ms": 4.321,
+      "max_ms": 29.086,
+      "cpu_usage": "0.19%",
+      "mem_usage": "56.55MiB / 7.375GiB"
+    },
+    "Medium Load (50 EPS)": {
+      "num_events": 150,
+      "success_count": 150,
+      "total_time_seconds": 4.326,
+      "actual_eps": 34.68,
+      "mean_ms": 13.101,
+      "p50_ms": 13.469,
+      "p95_ms": 26.688,
+      "p99_ms": 27.473,
+      "min_ms": 3.304,
+      "max_ms": 27.618,
+      "cpu_usage": "0.16%",
+      "mem_usage": "59.1MiB / 7.375GiB"
+    },
+    "High Load (100 EPS)": {
+      "num_events": 200,
+      "success_count": 200,
+      "total_time_seconds": 3.98,
+      "actual_eps": 50.25,
+      "mean_ms": 11.433,
+      "p50_ms": 5.499,
+      "p95_ms": 25.475,
+      "p99_ms": 26.479,
+      "min_ms": 3.398,
+      "max_ms": 26.638,
+      "cpu_usage": "0.12%",
+      "mem_usage": "60.67MiB / 7.375GiB"
+    },
+    "Peak Burst (Unthrottled)": {
+      "num_events": 250,
+      "success_count": 250,
+      "total_time_seconds": 3.642,
+      "actual_eps": 68.65,
+      "mean_ms": 10.13,
+      "p50_ms": 4.922,
+      "p95_ms": 26.445,
+      "p99_ms": 27.746,
+      "min_ms": 2.839,
+      "max_ms": 28.478,
+      "cpu_usage": "0.16%",
+      "mem_usage": "62.72MiB / 7.375GiB"
+    },
+    "internal_shadow_metrics": {
+      "label": "EXPERIMENTAL / UNVALIDATED \u2014 SHADOW MODE",
+      "shadow_mode_enabled": false,
+      "uptime_seconds": 44.94,
+      "events_processed": 0,
+      "events_skipped": 700,
+      "inference_failures": 0,
+      "missing_or_invalid_inputs": 0,
+      "gated_events": 0,
+      "detector_initialization_failures": 0,
+      "inference_latency_ms": {
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "min": null,
+        "max": null,
+        "samples_count": 0
+      },
+      "total_shadow_latency_ms": {
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "min": null,
+        "max": null,
+        "samples_count": 0
+      }
+    }
+  },
+  "shadow_enabled": {
+    "Light Load (25 EPS)": {
+      "num_events": 100,
+      "success_count": 100,
+      "total_time_seconds": 6.072,
+      "actual_eps": 16.47,
+      "mean_ms": 13.862,
+      "p50_ms": 13.52,
+      "p95_ms": 27.589,
+      "p99_ms": 29.369,
+      "min_ms": 4.745,
+      "max_ms": 29.369,
+      "cpu_usage": "0.52%",
+      "mem_usage": "61.15MiB / 7.375GiB"
+    },
+    "Medium Load (50 EPS)": {
+      "num_events": 150,
+      "success_count": 150,
+      "total_time_seconds": 4.364,
+      "actual_eps": 34.37,
+      "mean_ms": 13.099,
+      "p50_ms": 6.347,
+      "p95_ms": 27.288,
+      "p99_ms": 27.954,
+      "min_ms": 4.294,
+      "max_ms": 28.419,
+      "cpu_usage": "0.18%",
+      "mem_usage": "64.84MiB / 7.375GiB"
+    },
+    "High Load (100 EPS)": {
+      "num_events": 200,
+      "success_count": 200,
+      "total_time_seconds": 3.907,
+      "actual_eps": 51.19,
+      "mean_ms": 11.387,
+      "p50_ms": 6.365,
+      "p95_ms": 25.055,
+      "p99_ms": 29.395,
+      "min_ms": 4.284,
+      "max_ms": 29.703,
+      "cpu_usage": "0.16%",
+      "mem_usage": "69.01MiB / 7.375GiB"
+    },
+    "Peak Burst (Unthrottled)": {
+      "num_events": 250,
+      "success_count": 250,
+      "total_time_seconds": 5.157,
+      "actual_eps": 48.48,
+      "mean_ms": 12.426,
+      "p50_ms": 6.358,
+      "p95_ms": 27.545,
+      "p99_ms": 29.848,
+      "min_ms": 4.545,
+      "max_ms": 30.471,
+      "cpu_usage": "0.19%",
+      "mem_usage": "73.56MiB / 7.375GiB"
+    },
+    "internal_shadow_metrics": {
+      "label": "EXPERIMENTAL / UNVALIDATED \u2014 SHADOW MODE",
+      "shadow_mode_enabled": true,
+      "uptime_seconds": 30.02,
+      "events_processed": 700,
+      "events_skipped": 0,
+      "inference_failures": 0,
+      "missing_or_invalid_inputs": 0,
+      "gated_events": 180,
+      "detector_initialization_failures": 0,
+      "inference_latency_ms": {
+        "mean": 0.419,
+        "p50": 0.396,
+        "p95": 0.547,
+        "min": 0.328,
+        "max": 0.789,
+        "samples_count": 700
+      },
+      "total_shadow_latency_ms": {
+        "mean": 0.614,
+        "p50": 0.586,
+        "p95": 0.799,
+        "min": 0.468,
+        "max": 1.157,
+        "samples_count": 700
+      }
+    }
+  }
+}

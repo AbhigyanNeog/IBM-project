@@ -1,0 +1,310 @@
+# ==============================================================================
+# HIERARCHICAL EDGE VISION (HEV) / NEXORA PLATFORM
+# Unified Docker Compose Deployment (Modules 1–6 + NATS JetStream)
+# ==============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Message Bus: NATS JetStream 2.10
+  # ---------------------------------------------------------------------------
+  nats:
+    image: nats:2.10.22-alpine
+    container_name: hev-nats-bus
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "4222:4222"   # NATS messaging client port
+      - "8222:8222"   # HTTP monitoring and healthcheck port
+    volumes:
+      - nats_data:/data
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+
+  # ---------------------------------------------------------------------------
+  # Module 1: Data Acquisition & Trusted Ingestion Service
+  # ---------------------------------------------------------------------------
+  module1:
+    build:
+      context: ./Module 1
+      dockerfile: Dockerfile
+    container_name: hev-module1-ingestion
+    ports:
+      - "8001:8001"
+      - "8443:8443"
+    environment:
+      - MODULE1_HOST=0.0.0.0
+      - MODULE1_PORT=8001
+      - MODULE1_SSL_PORT=8443
+      - NATS_URL=nats://nats:4222
+    volumes:
+      - ./Module 1/src:/app/src
+      - ./Module 1/run_server.py:/app/run_server.py
+      - ./Module 1/data:/app/data
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Module 2: Unit AI & Local Event Production Service (YOLOv8n + ByteTrack)
+  # ---------------------------------------------------------------------------
+  module2:
+    build:
+      context: ./Module 2
+      dockerfile: Dockerfile
+    container_name: hev-module2-unit-ai
+    ports:
+      - "8002:8002"
+    environment:
+      - MODULE2_HOST=0.0.0.0
+      - MODULE2_PORT=8002
+      - NATS_URL=nats://nats:4222
+      - MODULE6_NATS_URL=nats://nats:4222
+      - MODULE1_URL=http://module1:8001
+    volumes:
+      - ./Module 2/app.py:/app/app.py
+      - ./Module 2/live_consumer.py:/app/live_consumer.py
+      - ./Module 2/detector.py:/app/detector.py
+      - ./Module 2/tracker.py:/app/tracker.py
+      - ./Module 2/pipeline.py:/app/pipeline.py
+      - ./Module 2/schemas.py:/app/schemas.py
+      - ./Module 2/database.py:/app/database.py
+      - ./Module 2/data:/app/data
+      - ./Module 1/data:/app/module1_data:ro
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # Module 3: Domain Fusion & Spatial Risk Assessment
+  # ---------------------------------------------------------------------------
+  module3:
+    build:
+      context: ./Module-3
+      dockerfile: Dockerfile
+    container_name: hev-module3-domain-fusion
+    ports:
+      - "8003:8003"
+    environment:
+      - FUSION_HOST=0.0.0.0
+      - FUSION_PORT=8003
+      - NATS_URL=nats://nats:4222
+      - NATS_STREAM=HEV_EVENTS
+      - ALERT_TTL_SECONDS=3600.0
+      - ENABLE_SHADOW_ANOMALY_FUSION=${ENABLE_SHADOW_ANOMALY_FUSION:-0}
+    volumes:
+      - ./Module-3/src:/app/src
+      - ./Module-3/run_server.py:/app/run_server.py
+      - ./Module-3/models:/app/models:ro
+    depends_on:
+      nats:
+        condition: service_healthy
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Module 4: Central AI & Human Approval Service
+  # ---------------------------------------------------------------------------
+  module4:
+    build:
+      context: ./Module 4
+      dockerfile: Dockerfile
+    container_name: hev-module4-approval-service
+    ports:
+      - "8004:8004"
+    environment:
+      - MODULE4_HOST=0.0.0.0
+      - MODULE4_PORT=8004
+      - MODULE3_URL=http://module3:8003
+      - MODULE4_DB_PATH=/app/data/approval_service.db
+    volumes:
+      - module4_data:/app/data
+    depends_on:
+      module3:
+        condition: service_healthy
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Module 6: Dedicated Integration API Gateway
+  # ---------------------------------------------------------------------------
+  gateway:
+    build:
+      context: ./Module-6
+      dockerfile: Dockerfile
+    container_name: hev-module6-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - GATEWAY_HOST=0.0.0.0
+      - GATEWAY_PORT=8000
+      - NATS_URL=nats://nats:4222
+      - STREAM_NAME=HEV_EVENTS
+    volumes:
+      - ./Module-6/src:/app/src
+      - ./Module-6/schemas:/app/schemas
+      - ./Module-6/scripts:/app/scripts
+    depends_on:
+      nats:
+        condition: service_healthy
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Module 6: Module 4 Event-Driven Consumer Adapter
+  # ---------------------------------------------------------------------------
+  module4-adapter:
+    build:
+      context: ./Module-6
+      dockerfile: Dockerfile
+    container_name: hev-module4-adapter
+    command: ["python", "scripts/run_module4_adapter.py", "--continuous", "--nats-url", "nats://nats:4222"]
+    environment:
+      - NATS_URL=nats://nats:4222
+      - WORKSPACE_ROOT=/app/workspace
+      - MODULE4_DIR=/app/workspace/Module 4
+    volumes:
+      - ./Module 4:/app/workspace/Module 4:ro
+      - module4_adapter_data:/app/data
+      - ./Module-6/src:/app/src
+      - ./Module-6/schemas:/app/schemas
+      - ./Module-6/scripts:/app/scripts
+    depends_on:
+      nats:
+        condition: service_healthy
+      module4:
+        condition: service_healthy
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+
+  # ---------------------------------------------------------------------------
+  # Module 5 Backend: State Projection & Real-Time Sync Service
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./Module 5/backend
+      dockerfile: Dockerfile
+    container_name: hev-module5-backend
+    ports:
+      - "8005:8005"
+    environment:
+      - OPERATIONAL_MODE=offline
+      - HOST=0.0.0.0
+      - PORT=8005
+      - MODULE1_DIR=/upstream/module1
+      - MODULE2_URL=http://module2:8002
+      - MODULE2_DIR=/upstream/module2
+      - MODULE3_URL=http://module3:8003
+      - MODULE3_DIR=/upstream/module3
+      - MODULE4_URL=http://module4:8004
+      - MODULE4_DIR=/upstream/module4
+      - GATEWAY_URL=http://gateway:8000
+      - UPSTREAM_POLL_INTERVAL_SECONDS=5.0
+      - CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173","http://localhost:80","http://127.0.0.1:80","http://localhost"]
+    volumes:
+      - ./Module 1/data:/upstream/module1:ro
+      - ./Module 2/data:/upstream/module2:ro
+      - ./Module-3/fixtures:/upstream/module3:ro
+      - ./Module 4:/upstream/module4:ro
+    depends_on:
+      module2:
+        condition: service_healthy
+      module3:
+        condition: service_healthy
+      module4:
+        condition: service_healthy
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8005/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Module 5 Frontend: Operator Interface & God's Eye 3D HUD
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./Module 5/operator-frontend
+      dockerfile: Dockerfile
+    container_name: hev-module5-frontend
+    ports:
+      - "5173:80"
+      - "80:80"
+    volumes:
+      - ./Module 5/operator-frontend/dist:/usr/share/nginx/html:ro
+      - ./Module 5/operator-frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    networks:
+      - hev-internal-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+# -----------------------------------------------------------------------------
+# Networks & Persistent Volumes
+# -----------------------------------------------------------------------------
+networks:
+  hev-internal-net:
+    name: hev_internal_net
+    driver: bridge
+
+volumes:
+  nats_data:
+    name: hev_nats_data
+  module4_data:
+    name: hev_module4_data
+  module4_adapter_data:
+    name: hev_module4_adapter_data

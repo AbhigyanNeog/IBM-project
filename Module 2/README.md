@@ -8,6 +8,8 @@
 
 ## 1. Module Role and Interface Contract
 
+> **Model Policy & Ownership Note:** Module 2 operates using the existing pretrained YOLOv8n model (`yolov8n.pt`, SHA-256: `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36`) without modifying, retraining, or replacing model weights. Module 4 AI model training and recommendation policy optimization is owned and handled independently by another team member.
+
 Module 2 transforms raw per-camera video streams into structured, local observations (`UnitEvent`). It operates completely **independently** from upstream camera acquisition (Module 1) and integration bus (Module 6) by consuming deterministic replay fixtures conforming to the frozen v1 contract envelope.
 
 ```

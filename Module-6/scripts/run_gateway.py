@@ -14,10 +14,14 @@ import sys
 import uvicorn
 
 # Ensure module6 is importable
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-MODULE6_SRC = REPO_ROOT / "Module-6" / "src"
-if str(MODULE6_SRC) not in sys.path:
-    sys.path.insert(0, str(MODULE6_SRC))
+SCRIPT_DIR = Path(__file__).resolve().parent
+candidates = [
+    SCRIPT_DIR.parent / "src",
+    SCRIPT_DIR.parent.parent / "Module-6" / "src",
+]
+for candidate in candidates:
+    if candidate.exists() and str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
 
 from module6.gateway import ApiGateway, create_app
 from module6.nats_bus import DEFAULT_NATS_URL, DEFAULT_STREAM_NAME

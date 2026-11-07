@@ -1,8 +1,8 @@
 {
-  "last_updated": "2026-09-28T18:36:52.180448+00:00",
-  "run_id": "run-e2e-live-e5af8c",
+  "last_updated": "2026-11-02T05:08:34.872762+00:00",
+  "run_id": "run-e2e-live-726c75",
   "processed_event_ids": [
-    "69a9648c-1e49-440b-929c-1a5f14b8abc5"
+    "cb7a0d05-e650-4958-b765-f0a8b9dde0a7"
   ],
   "telemetry": {
     "processed_frames": 1,
@@ -14,9 +14,9 @@
     "malformed_messages": 0,
     "publish_errors": 0,
     "processing_errors": 0,
-    "latency_p50_ms": 2250.64,
-    "latency_p95_ms": 2250.64,
-    "throughput_fps": 0.4,
-    "uptime_seconds": 2.5
+    "latency_p50_ms": 2484.76,
+    "latency_p95_ms": 2484.76,
+    "throughput_fps": 0.37,
+    "uptime_seconds": 2.7
   }
 }

@@ -39,8 +39,15 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 import uuid
 
-import cv2
-import numpy as np
+try:
+    import cv2
+except ImportError:
+    cv2 = None
+
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 from module6.builder import build_envelope
 from module6.errors import ContractValidationError

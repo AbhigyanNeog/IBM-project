@@ -4,11 +4,12 @@ Provides the REST API for snapshots, service health, and the WebSocket endpoint
 for real-time, ordered state delta synchronization.
 """
 
+import asyncio
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 import json
 import logging
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
@@ -33,7 +34,31 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.config.HOST,
         app.state.config.PORT,
     )
+
+    # Background periodic upstream collector loop to keep operational picture fresh
+    async def _poll_loop():
+        try:
+            await app.state.collector.collect_all()
+        except Exception as e:
+            logger.warning("Initial upstream collection error: %s", e)
+
+        interval = getattr(app.state.config, "UPSTREAM_POLL_INTERVAL_SECONDS", 5.0)
+        while True:
+            try:
+                await asyncio.sleep(interval)
+                await app.state.collector.collect_all()
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                logger.warning("Periodic upstream collection error: %s", e)
+
+    poll_task = asyncio.create_task(_poll_loop())
     yield
+    poll_task.cancel()
+    try:
+        await poll_task
+    except asyncio.CancelledError:
+        pass
     logger.info("Shutting down Module 5 State Projection Service...")
 
 
@@ -69,6 +94,12 @@ def create_app() -> FastAPI:
     app.include_router(snapshot_router)
     app.include_router(health_router)
     app.include_router(integrations_router)
+
+    # Standard /health alias for container and orchestrator probes
+    @app.get("/health", tags=["Health"])
+    async def get_root_health(request: Request):
+        from .api.routes_health import get_health
+        return await get_health(request)
 
     # Mount WebSocket endpoint
     @app.websocket("/ws/updates")

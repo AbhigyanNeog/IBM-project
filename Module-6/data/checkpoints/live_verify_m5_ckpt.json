@@ -1,22 +1,22 @@
 {
   "version": "1.0.0",
   "service_id": "services/shared-operational-picture",
-  "saved_at": "2026-09-29T05:23:01.837Z",
+  "saved_at": "2026-11-02T05:08:58.708Z",
   "stream_version": 11,
   "active_tracks_count": 5,
   "active_alerts_count": 5,
   "registered_sensors_count": 0,
   "processed_event_ids": [
-    "f689a4d3-5db2-4b47-801d-3e2de6c4384e",
-    "a237f099-9321-4923-8ef4-05578723c078",
-    "7516b7d0-f6f4-44ad-93a5-61fdf9c3d9fb:ACTIVE",
-    "70dfa6be-b4eb-4626-9930-d57d67ef6866",
-    "c2cc4a1b-b71a-46b9-b7e8-6be898dc41ca:ACTIVE",
-    "ea46b893-92e2-414c-9777-27862e26a00b",
-    "bbe1705f-5f1c-4622-93b8-9dcf54a0cec6:ACTIVE",
-    "c1b70e34-64e9-47e5-a688-9aa7a02ea917",
-    "7461c8c5-72c4-499a-8d6f-e3932f88f5ce:ACTIVE",
-    "58267676-a603-4c78-871f-f5105873405b:ACTIVE"
+    "c7bd1cb9-e880-48a8-9239-ff42c38b3316",
+    "98c3e1e6-eaf9-4693-a6fb-af8850d2cf4a:ACTIVE",
+    "95b60aec-29ae-436a-bf44-62574d33ae7b",
+    "5d7271e2-2edb-4ed2-8375-9fac9a5ea446",
+    "8195b4a2-dde5-4a16-8ba1-45ad39ddbd94:ACTIVE",
+    "c099dc82-9f46-4578-9062-863cfa002f8f",
+    "cdc8e440-b035-4b66-af5c-52848cb2202a:ACTIVE",
+    "8f3007f1-5686-4a33-b432-1536f38667c2",
+    "1d65e675-93b6-48e6-b4b0-86dffe69612f:ACTIVE",
+    "555cc83e-4c0e-4d54-b56c-f75a8a9780bf:ACTIVE"
   ],
   "telemetry": {
     "processed_unit_events": 5,
@@ -29,9 +29,9 @@
     "publish_errors": 0,
     "processing_errors": 0,
     "module4_pending_notices": 0,
-    "latency_p50_ms": 13.72,
-    "latency_p95_ms": 24.37,
-    "throughput_eps": 4.55,
-    "uptime_seconds": 2.2
+    "latency_p50_ms": 10.11,
+    "latency_p95_ms": 20.23,
+    "throughput_eps": 5.0,
+    "uptime_seconds": 2.0
   }
 }

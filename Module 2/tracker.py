@@ -15,14 +15,41 @@ from __future__ import annotations
 
 import json
 import math
+import time
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 from detector import Detection
 
 DEFAULT_STATE_DIR = Path(__file__).resolve().parent / "data" / "tracker_state"
+
+
+def parse_iso_or_epoch(ts: Optional[Union[str, float, int]]) -> Optional[float]:
+    """
+    Parses an ISO-8601 UTC string (e.g. '2026-11-04T12:00:00.123Z')
+    or numeric timestamp into epoch seconds (float).
+    """
+    if ts is None:
+        return None
+    if isinstance(ts, (int, float)):
+        return float(ts)
+    if isinstance(ts, str):
+        cleaned = ts.strip()
+        if not cleaned:
+            return None
+        try:
+            return float(cleaned)
+        except ValueError:
+            pass
+        try:
+            dt = datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+            return dt.timestamp()
+        except Exception:
+            return None
+    return None
 
 
 @dataclass
@@ -49,16 +76,81 @@ class TrackedObject:
     height: float
     center_x: float
     center_y: float
+    source_id: str = "camera-default"
     misses: int = 0
     hits: int = 1
     history: List[dict] = field(default_factory=list)
-    velocity: float = 0.0          # Normalized coordinate speed per frame
-    direction: float = 0.0         # Degrees [0.0, 360.0), 0 = East, 90 = North
+
+    # Kinematics
+    velocity: float = 0.0          # Normalized coordinate speed (magnitude)
+    velocity_mag: float = 0.0      # Velocity magnitude in norm_units_per_sec (or per-frame if no dt)
+    vx: float = 0.0                # Horizontal velocity (+x = right)
+    vy: float = 0.0                # Vertical velocity (+y = down in image coords)
+    acceleration_mag: float = 0.0  # Acceleration magnitude in norm_units_per_sec2
+    ax: float = 0.0                # Horizontal acceleration
+    ay: float = 0.0                # Vertical acceleration
+    direction: float = 0.0         # Heading angle in degrees [0.0, 360.0), 0 = East, 90 = North
+
+    # Temporal & Dwell tracking
+    first_timestamp: Optional[str] = None
+    last_timestamp: Optional[str] = None
+    first_epoch: Optional[float] = None
+    last_epoch: Optional[float] = None
+    duration_seconds: float = 0.0
+    dwell_seconds: float = 0.0
+    dwell_anchor_x: float = 0.0
+    dwell_anchor_y: float = 0.0
+    dwell_start_epoch: Optional[float] = None
+    is_stationary: bool = True
+
     detection: Optional[Detection] = None
+
+    def get_kinematics_dict(self) -> dict:
+        """Structured dictionary conforming to Module 2 / Module 3 kinematics specification."""
+        return {
+            "track_id": self.track_id,
+            "source_id": self.source_id,
+            "timestamp": self.last_timestamp,
+            "epoch": self.last_epoch,
+            "bbox": {
+                "x": round(self.x, 4),
+                "y": round(self.y, 4),
+                "width": round(self.width, 4),
+                "height": round(self.height, 4),
+            },
+            "center": {
+                "x": round(self.center_x, 4),
+                "y": round(self.center_y, 4),
+            },
+            "velocity": {
+                "x": round(self.vx, 4),
+                "y": round(self.vy, 4),
+                "magnitude": round(self.velocity_mag, 4),
+                "unit": "norm_units_per_sec",
+            },
+            "acceleration": {
+                "x": round(self.ax, 4),
+                "y": round(self.ay, 4),
+                "magnitude": round(self.acceleration_mag, 4),
+                "unit": "norm_units_per_sec2",
+            },
+            "direction": {
+                "degrees": round(self.direction, 2),
+                "convention": "0_deg_east_90_deg_north",
+            },
+            "temporal": {
+                "hits": self.hits,
+                "duration_seconds": round(self.duration_seconds, 3),
+                "dwell_seconds": round(self.dwell_seconds, 3),
+                "is_stationary": self.is_stationary,
+            },
+            "trajectory": list(self.history),
+        }
 
     def to_dict(self) -> dict:
         return {
             "track_id": self.track_id,
+            "source_id": self.source_id,
             "class_name": self.class_name,
             "confidence": round(self.confidence, 4),
             "bbox": {
@@ -73,8 +165,16 @@ class TrackedObject:
             },
             "hits": self.hits,
             "misses": self.misses,
-            "velocity": round(self.velocity, 4),
+            "velocity": round(self.velocity_mag, 4),
             "direction": round(self.direction, 2),
+            "vx": round(self.vx, 4),
+            "vy": round(self.vy, 4),
+            "ax": round(self.ax, 4),
+            "ay": round(self.ay, 4),
+            "acceleration_mag": round(self.acceleration_mag, 4),
+            "duration_seconds": round(self.duration_seconds, 3),
+            "dwell_seconds": round(self.dwell_seconds, 3),
+            "is_stationary": self.is_stationary,
             "history_length": len(self.history),
         }
 
@@ -94,19 +194,16 @@ def _iou(a: Detection, b: Track | TrackedObject) -> float:
 
 
 def _similarity(det: Detection, tr: Track | TrackedObject, distance_weight: float = 0.8) -> float:
-    """Computes similarity combining IOU with center proximity."""
+    """Computes similarity combining IOU with center proximity fallback."""
     iou_score = _iou(det, tr)
-    if iou_score > 1e-4:
-        return iou_score
-    # Proximity fallback for fast movement across frames:
     det_cx = det.x + det.width / 2.0
     det_cy = det.y + det.height / 2.0
     tr_cx = tr.center_x if isinstance(tr, TrackedObject) else (tr.x + tr.width / 2.0)
     tr_cy = tr.center_y if isinstance(tr, TrackedObject) else (tr.y + tr.height / 2.0)
     dist = math.hypot(det_cx - tr_cx, det_cy - tr_cy)
-    if dist < 0.35:
-        return max(0.0, 1.0 - (dist / 0.35)) * distance_weight
-    return 0.0
+
+    prox_score = max(0.0, 1.0 - (dist / 0.35)) * distance_weight if dist < 0.35 else 0.0
+    return max(iou_score, prox_score)
 
 
 class ByteTracker:
@@ -146,6 +243,9 @@ class ByteTracker:
 
         self.tracked_objects: List[TrackedObject] = []
         self._next_id_int = 1
+        self.tracks_created_total: int = 0
+        self.tracks_recovered_total: int = 0
+        self.tracks_lost_total: int = 0
 
     def _load_and_bump_restart_count(self) -> int:
         count = 0
@@ -231,8 +331,34 @@ class ByteTracker:
             if d_idx not in matched_dets_stage1:
                 cx = det.x + det.width / 2.0
                 cy = det.y + det.height / 2.0
+                epoch_t = parse_iso_or_epoch(timestamp)
+                if epoch_t is None and timestamp is not None:
+                    epoch_t = time.time()
+
+                initial_point = {
+                    "frame": frame_idx,
+                    "t": timestamp,
+                    "epoch": epoch_t,
+                    "center_x": round(cx, 4),
+                    "center_y": round(cy, 4),
+                    "bbox": {
+                        "x": round(det.x, 4),
+                        "y": round(det.y, 4),
+                        "width": round(det.width, 4),
+                        "height": round(det.height, 4),
+                    },
+                    "vx": 0.0,
+                    "vy": 0.0,
+                    "speed": 0.0,
+                    "ax": 0.0,
+                    "ay": 0.0,
+                    "accel": 0.0,
+                    "direction": 0.0,
+                }
+
                 new_track = TrackedObject(
                     track_id=self._new_track_id(),
+                    source_id=self.source_id,
                     class_name=det.class_name,
                     confidence=det.confidence,
                     x=det.x,
@@ -243,13 +369,30 @@ class ByteTracker:
                     center_y=cy,
                     misses=0,
                     hits=1,
-                    history=[{"center_x": cx, "center_y": cy, "frame": frame_idx, "t": timestamp}],
+                    history=[initial_point],
                     velocity=0.0,
+                    velocity_mag=0.0,
+                    vx=0.0,
+                    vy=0.0,
+                    acceleration_mag=0.0,
+                    ax=0.0,
+                    ay=0.0,
                     direction=0.0,
+                    first_timestamp=timestamp,
+                    last_timestamp=timestamp,
+                    first_epoch=epoch_t,
+                    last_epoch=epoch_t,
+                    duration_seconds=0.0,
+                    dwell_seconds=0.0,
+                    dwell_anchor_x=cx,
+                    dwell_anchor_y=cy,
+                    dwell_start_epoch=epoch_t,
+                    is_stationary=True,
                     detection=det,
                 )
                 self.tracked_objects.append(new_track)
                 assigned_results.append(new_track)
+                self.tracks_created_total += 1
 
         # Age out unmatched tracks
         all_matched = matched_tracks_stage1.union(matched_tracks_stage2)
@@ -259,9 +402,25 @@ class ByteTracker:
                 tr.detection = None
 
         # Filter out tracks exceeding max_misses
+        lost_tracks = [t for t in self.tracked_objects if t.misses > self.max_misses]
+        self.tracks_lost_total += len(lost_tracks)
         self.tracked_objects = [t for t in self.tracked_objects if t.misses <= self.max_misses]
 
         return assigned_results
+
+    def get_stats(self) -> dict:
+        active = [t for t in self.tracked_objects if t.misses == 0]
+        coasting = [t for t in self.tracked_objects if t.misses > 0]
+        return {
+            "source_id": self.source_id,
+            "active_tracks_count": len(active),
+            "coasting_tracks_count": len(coasting),
+            "total_tracked_objects": len(self.tracked_objects),
+            "tracks_created_total": self.tracks_created_total,
+            "tracks_recovered_total": self.tracks_recovered_total,
+            "tracks_lost_total": self.tracks_lost_total,
+            "next_id_int": self._next_id_int,
+        }
 
     def _update_track_state(
         self,
@@ -274,17 +433,124 @@ class ByteTracker:
         new_cx = det.x + det.width / 2.0
         new_cy = det.y + det.height / 2.0
 
-        # Calculate kinematics
         dx = new_cx - prev_cx
         dy = new_cy - prev_cy
-        dist = math.hypot(dx, dy)
-        tr.velocity = dist
+        spatial_dist = math.hypot(dx, dy)
 
-        if dist > 1e-4:
-            # Angle in degrees (0 = East, 90 = North in image coord where y is down)
-            angle = math.degrees(math.atan2(-dy, dx)) % 360.0
+        curr_epoch = parse_iso_or_epoch(timestamp)
+        if curr_epoch is None and timestamp is not None:
+            curr_epoch = time.time()
+
+        # Determine dt (time delta in seconds)
+        # If timestamp is provided, calculate actual dt from epochs.
+        # If timestamp is not provided, fall back to nominal dt = 1.0 (per-frame normalized velocity).
+        dt = 1.0
+        has_real_timestamps = False
+        if curr_epoch is not None and tr.last_epoch is not None:
+            raw_dt = curr_epoch - tr.last_epoch
+            if raw_dt > 0.0005:
+                dt = raw_dt
+                has_real_timestamps = True
+            elif raw_dt <= 0.0:
+                # Same timestamp or non-monotonic: safe minimum epsilon
+                dt = 0.001
+        elif curr_epoch is not None and tr.last_epoch is None:
+            tr.last_epoch = curr_epoch
+
+        # --- 1. Velocity Calculation with Noise Deadband ---
+        # When spatial movement is below jitter threshold, treat as stationary
+        JITTER_THRESHOLD = 0.0025  # 0.25% normalized coordinate shift
+        if spatial_dist < JITTER_THRESHOLD:
+            raw_vx = 0.0
+            raw_vy = 0.0
+            raw_vmag = 0.0
+        else:
+            raw_vx = dx / dt
+            raw_vy = dy / dt
+            raw_vmag = math.hypot(raw_vx, raw_vy)
+
+        # EMA smoothing for velocity (alpha = 0.70)
+        # Suppresses transient bounding box wobble while responding quickly to real movement
+        ALPHA = 0.70
+        if tr.hits <= 1:
+            smoothed_vx = raw_vx
+            smoothed_vy = raw_vy
+            smoothed_vmag = raw_vmag
+        else:
+            smoothed_vx = ALPHA * raw_vx + (1.0 - ALPHA) * tr.vx
+            smoothed_vy = ALPHA * raw_vy + (1.0 - ALPHA) * tr.vy
+            smoothed_vmag = math.hypot(smoothed_vx, smoothed_vy)
+
+        # --- 2. Acceleration Calculation ---
+        # If track was coasting across missing frames or dt > 2.0s, reset acceleration to avoid derivative spikes
+        BETA = 0.60
+        if tr.misses > 0 or dt > 2.0 or smoothed_vmag < 0.001:
+            smoothed_ax = 0.0
+            smoothed_ay = 0.0
+            smoothed_amag = 0.0
+        else:
+            dvx = smoothed_vx - tr.vx
+            dvy = smoothed_vy - tr.vy
+            raw_ax = dvx / dt
+            raw_ay = dvy / dt
+            raw_amag = math.hypot(raw_ax, raw_ay)
+
+            if tr.hits <= 2:
+                smoothed_ax = raw_ax
+                smoothed_ay = raw_ay
+                smoothed_amag = raw_amag
+            else:
+                smoothed_ax = BETA * raw_ax + (1.0 - BETA) * tr.ax
+                smoothed_ay = BETA * raw_ay + (1.0 - BETA) * tr.ay
+                smoothed_amag = math.hypot(smoothed_ax, smoothed_ay)
+
+        # --- 3. Direction (Bearing) Calculation ---
+        # Navigation / Cartesian convention: 0 = East (+x), 90 = North (-y in image coords),
+        # 180 = West (-x), 270 = South (+y in image coords)
+        # Note: image y grows downwards, so vy downwards means dy > 0. Standard math atan2(-dy, dx).
+        if smoothed_vmag > 0.005 or spatial_dist > JITTER_THRESHOLD:
+            angle = math.degrees(math.atan2(-smoothed_vy, smoothed_vx)) % 360.0
             tr.direction = angle
+        # If object is stationary, retain previous direction
 
+        # Update kinematic state
+        tr.vx = smoothed_vx
+        tr.vy = smoothed_vy
+        tr.velocity_mag = smoothed_vmag
+        tr.velocity = smoothed_vmag  # Backward compatibility
+        tr.ax = smoothed_ax
+        tr.ay = smoothed_ay
+        tr.acceleration_mag = smoothed_amag
+
+        # --- 4. Track Age / Duration ---
+        if curr_epoch is not None and tr.first_epoch is not None:
+            tr.duration_seconds = max(0.0, curr_epoch - tr.first_epoch)
+        elif has_real_timestamps and tr.first_epoch is not None:
+            tr.duration_seconds = max(0.0, curr_epoch - tr.first_epoch)
+        else:
+            tr.duration_seconds = float(tr.hits) * (1.0 / 30.0)
+
+        # --- 5. Dwell Time and Stationary State ---
+        # Dwell time represents duration remaining stationary in the same local zone.
+        # If an object is moving (velocity >= 0.02), it is in transit, not dwelling.
+        DWELL_RADIUS = 0.04  # 4% of screen width/height
+        dist_from_anchor = math.hypot(new_cx - tr.dwell_anchor_x, new_cy - tr.dwell_anchor_y)
+
+        if smoothed_vmag < 0.02 and dist_from_anchor <= DWELL_RADIUS:
+            if curr_epoch is not None and tr.dwell_start_epoch is not None:
+                tr.dwell_seconds = max(0.0, curr_epoch - tr.dwell_start_epoch)
+            else:
+                tr.dwell_seconds += dt
+            tr.is_stationary = True
+        else:
+            # Object is moving or has shifted out of anchor zone
+            tr.dwell_anchor_x = new_cx
+            tr.dwell_anchor_y = new_cy
+            tr.dwell_start_epoch = curr_epoch
+            tr.dwell_seconds = 0.0
+            tr.is_stationary = False
+
+        # --- 6. Update Position, Detection, and Timestamps ---
         tr.x = det.x
         tr.y = det.y
         tr.width = det.width
@@ -293,14 +559,33 @@ class ByteTracker:
         tr.center_y = new_cy
         tr.confidence = det.confidence
         tr.hits += 1
+        if tr.misses > 0:
+            self.tracks_recovered_total += 1
         tr.misses = 0
         tr.detection = det
+        tr.last_timestamp = timestamp
+        tr.last_epoch = curr_epoch
 
+        # --- 7. Trajectory History ---
         tr.history.append({
-            "center_x": round(new_cx, 4),
-            "center_y": round(new_cy, 4),
             "frame": frame_idx,
             "t": timestamp,
+            "epoch": curr_epoch,
+            "center_x": round(new_cx, 4),
+            "center_y": round(new_cy, 4),
+            "bbox": {
+                "x": round(det.x, 4),
+                "y": round(det.y, 4),
+                "width": round(det.width, 4),
+                "height": round(det.height, 4),
+            },
+            "vx": round(tr.vx, 4),
+            "vy": round(tr.vy, 4),
+            "speed": round(tr.velocity_mag, 4),
+            "ax": round(tr.ax, 4),
+            "ay": round(tr.ay, 4),
+            "accel": round(tr.acceleration_mag, 4),
+            "direction": round(tr.direction, 2),
         })
         if len(tr.history) > self.max_history:
             tr.history = tr.history[-self.max_history:]

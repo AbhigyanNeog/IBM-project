@@ -415,6 +415,69 @@ def test_decision_endpoint_invalid_action_rejected(client):
     headers = {"X-Operator-Id": "OP-01", "X-Role": "commander"}
     res = client.post("/api/decisions/approve", json=payload, headers=headers)
     assert res.status_code == 400
+    assert "Allowed values: APPROVED, REJECTED" in res.json()["detail"]
+
+
+def test_decision_endpoint_modified_action_rejected(client):
+    """Verify that MODIFIED decision action is rejected with 400 at the gateway boundary."""
+    payload = {
+        "recommendation_id": "rec-123",
+        "decision": "MODIFIED",
+        "operator_id": "OP-01",
+        "role": "commander",
+        "rationale": "Testing modified action rejection",
+        "evidence_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    }
+    headers = {"X-Operator-Id": "OP-01", "X-Role": "commander"}
+    res = client.post("/api/decisions/approve", json=payload, headers=headers)
+    assert res.status_code == 400
+    assert "Allowed values: APPROVED, REJECTED" in res.json()["detail"]
+
+
+def test_decision_endpoint_missing_evidence_hash_rejected(client):
+    """Verify that missing or empty evidence_hash is rejected with 422."""
+    headers = {"X-Operator-Id": "OP-01", "X-Role": "commander"}
+
+    # Case 1: Empty string evidence_hash
+    payload_empty = {
+        "recommendation_id": "rec-123",
+        "decision": "APPROVED",
+        "operator_id": "OP-01",
+        "role": "commander",
+        "rationale": "Empty evidence hash test",
+        "evidence_hash": "   ",
+    }
+    res_empty = client.post("/api/decisions/approve", json=payload_empty, headers=headers)
+    assert res_empty.status_code == 422
+    assert "evidence_hash is required and cannot be empty" in res_empty.json()["detail"]
+
+    # Case 2: Omitted evidence_hash field
+    payload_omitted = {
+        "recommendation_id": "rec-123",
+        "decision": "APPROVED",
+        "operator_id": "OP-01",
+        "role": "commander",
+        "rationale": "Omitted evidence hash test",
+    }
+    res_omitted = client.post("/api/decisions/approve", json=payload_omitted, headers=headers)
+    assert res_omitted.status_code == 422
+    assert "evidence_hash is required and cannot be empty" in res_omitted.json()["detail"]
+
+
+def test_decision_endpoint_admin_role_rejected(client):
+    """Verify that admin role is rejected with 403 because it is unauthorized in Module 4."""
+    payload = {
+        "recommendation_id": "rec-123",
+        "decision": "APPROVED",
+        "operator_id": "ADMIN-01",
+        "role": "admin",
+        "rationale": "Admin attempting operational approval",
+        "evidence_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    }
+    headers = {"X-Operator-Id": "ADMIN-01", "X-Role": "admin"}
+    res = client.post("/api/decisions/approve", json=payload, headers=headers)
+    assert res.status_code == 403
+    assert "not authorized" in res.json()["detail"].lower()
 
 
 def test_decision_endpoint_authenticated_success(client, standalone_gateway):
@@ -434,11 +497,44 @@ def test_decision_endpoint_authenticated_success(client, standalone_gateway):
     assert data["status"] == "accepted"
     assert "decision_id" in data
     assert data["envelope"]["message_type"] == "ApprovalDecision"
+    # Role normalized to canonical uppercase
+    assert data["envelope"]["payload"]["role"] == "COMMANDER"
+    assert data["envelope"]["payload"]["evidence_hash"] == payload["evidence_hash"]
 
     # Gateway should have recorded it in decisions and audit log
     assert len(standalone_gateway.decisions) == 1
     assert len(standalone_gateway.audit_logs) == 1
     assert standalone_gateway.audit_logs[0]["type"] == "OPERATOR_DECISION"
+
+
+def test_decision_endpoint_role_casing_and_normalization(client, standalone_gateway):
+    """Verify canonical role normalization for operator, supervisor, and rejection workflows."""
+    canonical_test_cases = [
+        ("operator", "AUTHORIZED_OPERATOR", "APPROVED"),
+        ("supervisor", "SUPERVISOR", "REJECTED"),
+        ("duty_officer", "DUTY_OFFICER", "APPROVED"),
+        ("security_supervisor", "SECURITY_SUPERVISOR", "REJECTED"),
+        ("command_director", "COMMAND_DIRECTOR", "APPROVED"),
+    ]
+
+    for raw_role, expected_canonical, decision_val in canonical_test_cases:
+        test_hash = f"sha256:custom-hash-for-{raw_role}"
+        payload = {
+            "recommendation_id": f"rec-{raw_role}",
+            "decision": decision_val,
+            "operator_id": f"OP-{raw_role}",
+            "role": raw_role,
+            "rationale": f"Standard operational evaluation by {raw_role}",
+            "evidence_hash": test_hash,
+        }
+        headers = {"X-Operator-Id": f"OP-{raw_role}", "X-Role": raw_role}
+        res = client.post("/api/decisions/approve", json=payload, headers=headers)
+        assert res.status_code == 200, f"Failed for role {raw_role}: {res.text}"
+        data = res.json()
+        assert data["envelope"]["payload"]["role"] == expected_canonical
+        assert data["envelope"]["payload"]["decision"] == decision_val
+        # Evidence hash preserved byte-for-byte
+        assert data["envelope"]["payload"]["evidence_hash"] == test_hash
 
 
 # ==============================================================================

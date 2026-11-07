@@ -1,8 +1,8 @@
 {
-  "last_updated": "2026-09-29T06:26:44.020952+00:00",
-  "run_id": "run-m4-live-529fca",
+  "last_updated": "2026-11-02T05:08:46.420824+00:00",
+  "run_id": "run-m4-live-1be9bf",
   "processed_event_ids": [
-    "c59fd39c-480c-4d2f-9b9e-96eed2f7c46f"
+    "0b5899bb-9af6-4f11-b121-d65f2e1a02a6"
   ],
   "telemetry": {
     "processed_frames": 1,
@@ -14,9 +14,9 @@
     "malformed_messages": 0,
     "publish_errors": 0,
     "processing_errors": 0,
-    "latency_p50_ms": 2278.22,
-    "latency_p95_ms": 2278.22,
-    "throughput_fps": 0.37,
-    "uptime_seconds": 2.7
+    "latency_p50_ms": 2543.4,
+    "latency_p95_ms": 2543.4,
+    "throughput_fps": 0.34,
+    "uptime_seconds": 2.9
   }
 }

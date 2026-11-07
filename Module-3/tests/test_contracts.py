@@ -70,3 +70,26 @@ def test_envelope_schema_conformance():
 
     env_dict = env.model_dump()
     jsonschema.validate(instance=env_dict, schema=schema)
+
+
+def test_envelope_correlation_id_validation():
+    schema = load_schema("envelope.schema.json")
+    env = CommonEnvelope(
+        message_id="m0000000-0000-4000-8000-000000000001",
+        message_type="DomainAlert",
+        schema_version="1.0.0",
+        run_id="r0000000-0000-4000-8000-000000000001",
+        producer="services/domain-fusion",
+        produced_at="2026-09-25T10:00:00Z",
+        correlation_id=None,
+        causation_id=None,
+        payload={"alert_id": "test"}
+    )
+    assert env.correlation_id is not None
+    assert isinstance(env.correlation_id, str)
+    assert len(env.correlation_id) > 0
+    assert env.causation_id is not None
+    assert isinstance(env.causation_id, str)
+    assert len(env.causation_id) > 0
+    env_dict = env.model_dump()
+    jsonschema.validate(instance=env_dict, schema=schema)

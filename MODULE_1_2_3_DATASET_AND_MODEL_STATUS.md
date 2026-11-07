@@ -118,3 +118,16 @@ Both Module 1 and Module 3 provide complete, tested adapters:
 2. **Preserve Checksums:** Always compute SHA-256 using `compute_bytes_checksum` to maintain cryptographic lineage across module boundaries.
 3. **Respect Ethical Boundaries:** Never add face or pedestrian identification into `APPROVED_CLASS_MAP`.
 
+---
+
+## 7. Model Ownership & Baseline Preservation Policy (Phase 3 Status)
+
+- **Module 2 Pretrained Model Baseline:**
+  - Preserved existing `yolov8n.pt` (SHA-256: `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36`) as the frozen production detector.
+  - No retraining, fine-tuning, or weight replacement is performed.
+  - The complete inference path (`SourceFrame` → `UnitDetector` → `ByteTracker` → `UnitEvent` → Module 3 `DomainAlert`) is verified compatible and passing all integration tests.
+- **Module 4 AI Model Ownership:**
+  - Module 4 AI model training, policy learning, and recommendation ranking optimization are owned and handled independently by another team member.
+  - Module 4 deterministic recommendation gate, cryptographic audit ledger (WAL journal mode), and approval contracts remain 100% operational and verified.
+
+

@@ -163,6 +163,7 @@ class DomainAlertPayload(BaseModel):
     created_at: str
     valid_until: str
     status: AlertStatus = AlertStatus.ACTIVE
+    shadow_evidence: Optional[Dict[str, Any]] = Field(default=None, exclude=True)
 
     @classmethod
     def calculate_evidence_hash(cls, supporting_event_ids: List[str], contradicting_event_ids: List[str], risk_score: float, confidence: float) -> str:
@@ -186,9 +187,16 @@ class CommonEnvelope(BaseModel):
     run_id: str = Field(default_factory=lambda: str(uuid4()))
     producer: str = "services/domain-fusion"
     produced_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
-    correlation_id: Optional[str] = Field(default_factory=lambda: str(uuid4()))
-    causation_id: Optional[str] = Field(default_factory=lambda: str(uuid4()))
+    correlation_id: str = Field(default_factory=lambda: str(uuid4()))
+    causation_id: str = Field(default_factory=lambda: str(uuid4()))
     payload: Dict[str, Any]
+
+    @field_validator("correlation_id", "causation_id", mode="before")
+    @classmethod
+    def _validate_envelope_string_id(cls, v: Any) -> str:
+        if v is None or not str(v).strip():
+            return str(uuid4())
+        return str(v).strip()
 
 
 class ServiceHealthDetails(BaseModel):

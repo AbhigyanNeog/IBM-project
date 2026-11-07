@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-31T19:21:02.293875+00:00",
+  "timestamp": "2026-11-02T05:29:26.901488+00:00",
   "total_samples": 140,
   "datasets_evaluated": [
     "MOT17.zip (Pedestrian Ground Tracking)",
@@ -12,8 +12,8 @@
     "f1_score": 0.8,
     "false_alert_rate": 0.5,
     "brier_score_calibration": 0.3153,
-    "p50_latency_ms": 0.03,
-    "p95_latency_ms": 0.04
+    "p50_latency_ms": 0.01,
+    "p95_latency_ms": 0.01
   },
   "proposed_provenance_weighted": {
     "precision": 1.0,
@@ -21,7 +21,7 @@
     "f1_score": 1.0,
     "false_alert_rate": 0.0,
     "brier_score_calibration": 0.2417,
-    "p50_latency_ms": 0.04,
-    "p95_latency_ms": 0.06
+    "p50_latency_ms": 0.01,
+    "p95_latency_ms": 0.01
   }
 }

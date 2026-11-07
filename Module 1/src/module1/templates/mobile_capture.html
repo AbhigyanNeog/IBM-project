@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEXORA Mobile Camera Client</title>
+  <style>
+    :root {
+      --bg-dark: #0a0e17;
+      --bg-card: #111827;
+      --border: #374151;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #ef4444;
+      --accent-purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px; }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(107, 114, 128, 0.2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-pill.streaming { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); border-color: var(--accent-emerald); }
+    .status-pill.reconnecting { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border-color: var(--accent-amber); }
+    .status-pill.error { background: rgba(239, 68, 68, 0.15); color: var(--accent-rose); border-color: var(--accent-rose); }
+    .status-pill.ready { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); border-color: var(--accent-cyan); }
+    .status-pill.standby { background: rgba(107, 114, 128, 0.15); color: var(--text-muted); border-color: var(--border); }
+
+    .viewfinder-container {
+      position: relative;
+      flex: 1;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      max-height: 55vh;
+      object-fit: cover;
+      background: #000;
+    }
+    #previewImage {
+      width: 100%;
+      height: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      background: #000;
+      display: none;
+    }
+    .empty-prompt {
+      position: absolute;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+    .empty-prompt svg { stroke: var(--accent-cyan); opacity: 0.8; }
+
+    .hud-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-stat {
+      background: rgba(10, 14, 23, 0.85);
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      backdrop-filter: blur(4px);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--text);
+    }
+    .hud-stat span { color: var(--accent-cyan); font-weight: bold; }
+
+    .controls-panel {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Secure Context Notice Banner */
+    .https-alert-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #fef3c7;
+      display: none;
+    }
+    .https-alert-box strong { color: var(--accent-amber); display: block; margin-bottom: 4px; }
+    .btn-https-redirect {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 6px;
+      background: #d97706;
+      border: 1px solid #f59e0b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-https-redirect:active { background: #b45309; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .input-row label {
+      font-size: 12px;
+      color: var(--text-muted);
+      width: 75px;
+      flex-shrink: 0;
+    }
+    .input-field {
+      flex: 1;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--accent-cyan); }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-cyan);
+    }
+    .slider-val { width: 45px; text-align: right; font-family: monospace; color: var(--accent-cyan); font-weight: bold; }
+
+    .btn-action {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn-snap {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .btn-snap:active { background: #1d4ed8; transform: scale(0.98); }
+    .btn-start {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+    .btn-start:active { background: #047857; }
+    .btn-stop {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .btn-stop:active { background: #b91c1c; }
+    .btn-switch-cam {
+      background: rgba(31, 41, 55, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-switch-cam:active { background: #374151; }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .info-banner {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #bae6fd;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .chrome-flag-details {
+      background: rgba(17, 24, 39, 0.7);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .chrome-flag-details summary {
+      cursor: pointer;
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+    .chrome-flag-details code {
+      background: #0b0f19;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      NEXORA CAM
+    </div>
+    <div id="statusPill" class="status-pill standby">
+      <span class="pulse-dot"></span>
+      <span id="statusText">INITIALIZING...</span>
+    </div>
+  </header>
+
+  <div class="viewfinder-container">
+    <video id="videoElement" autoplay playsinline muted></video>
+    <img id="previewImage" alt="Captured Frame Preview" />
+    <div id="emptyPrompt" class="empty-prompt">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span>Tap <strong>'▶ START LIVE STREAMING'</strong> to enable camera</span>
+    </div>
+
+    <div class="hud-overlay">
+      <div class="hud-stat">FPS: <span id="hudFps">0.0</span></div>
+      <div class="hud-stat">SENT: <span id="hudCount">0</span></div>
+      <div class="hud-stat">RTT: <span id="hudRtt">0ms</span></div>
+    </div>
+  </div>
+
+  <div class="controls-panel">
+    <!-- Insecure Context HTTPS Alert -->
+    <div id="httpsAlertBox" class="https-alert-box">
+      <strong>🔒 Secure Context (HTTPS) Required for Continuous Video</strong>
+      <span>Android Chrome blocks live video streaming over plain HTTP. Tap below to switch to the secure HTTPS stream:</span>
+      <button id="btnSwitchToHttps" class="btn-https-redirect" type="button">
+        🔒 Switch to HTTPS Stream (Port 8443)
+      </button>
+    </div>
+
+    <div id="errorBanner" class="error-banner"></div>
+    <div id="infoBanner" class="info-banner"></div>
+
+    <div class="input-row">
+      <label for="sourceIdInput">Source ID:</label>
+      <input type="text" id="sourceIdInput" class="input-field" value="phone-cam-01" placeholder="e.g. phone-cam-01">
+      <button id="switchCamBtn" class="btn-switch-cam" type="button">🔄 Flip Cam</button>
+    </div>
+
+    <!-- Hidden Native File Input for Fallback Photo Snap -->
+    <input type="file" id="cameraSnapInput" accept="image/*" capture="environment" style="display: none;">
+
+    <!-- Button 1: Continuous Live Streaming (getUserMedia via HTTPS) -->
+    <button id="streamToggleBtn" class="btn-action btn-start" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      ▶ START LIVE STREAMING
+    </button>
+
+    <!-- Button 2: Instant Native Camera Snap (Fallback) -->
+    <button id="snapPhotoBtn" class="btn-action btn-snap" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      📸 SNAP & INGEST FRAME (FALLBACK)
+    </button>
+
+    <div class="slider-row">
+      <span>Stream Rate:</span>
+      <input type="range" id="fpsSlider" min="1" max="10" step="1" value="4">
+      <span class="slider-val" id="fpsVal">4 FPS</span>
+    </div>
+
+    <div class="slider-row">
+      <span>Quality:</span>
+      <input type="range" id="qualitySlider" min="0.4" max="0.9" step="0.05" value="0.75">
+      <span class="slider-val" id="qualityVal">75%</span>
+    </div>
+
+    <details class="chrome-flag-details">
+      <summary>⚡ HTTP Continuous Video Setup (Chrome Flag Option)</summary>
+      <div style="margin-top:6px; line-height: 1.5;">
+        If using plain HTTP without self-signed HTTPS certificate:<br>
+        1. Open Chrome tab: <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code><br>
+        2. Enter origin: <code id="originCode">http://...</code><br>
+        3. Select <strong>Enabled</strong> and tap <strong>Relaunch</strong>.
+      </div>
+    </details>
+  </div>
+
+  <script>
+    // 1. URL Parameter and Origin Parsing
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialSourceId = urlParams.get('source_id') || 'phone-cam-01';
+    document.getElementById('sourceIdInput').value = initialSourceId;
+
+    const currentOrigin = window.location.origin;
+    const originCode = document.getElementById('originCode');
+    if (originCode) originCode.textContent = currentOrigin;
+
+    // 2. DOM Elements
+    const video = document.getElementById('videoElement');
+    const previewImage = document.getElementById('previewImage');
+    const emptyPrompt = document.getElementById('emptyPrompt');
+    const snapPhotoBtn = document.getElementById('snapPhotoBtn');
+    const cameraSnapInput = document.getElementById('cameraSnapInput');
+    const streamToggleBtn = document.getElementById('streamToggleBtn');
+    const switchCamBtn = document.getElementById('switchCamBtn');
+    const sourceIdInput = document.getElementById('sourceIdInput');
+    const fpsSlider = document.getElementById('fpsSlider');
+    const fpsVal = document.getElementById('fpsVal');
+    const qualitySlider = document.getElementById('qualitySlider');
+    const qualityVal = document.getElementById('qualityVal');
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const errorBanner = document.getElementById('errorBanner');
+    const infoBanner = document.getElementById('infoBanner');
+    const httpsAlertBox = document.getElementById('httpsAlertBox');
+    const btnSwitchToHttps = document.getElementById('btnSwitchToHttps');
+    const hudFps = document.getElementById('hudFps');
+    const hudCount = document.getElementById('hudCount');
+    const hudRtt = document.getElementById('hudRtt');
+
+    // 3. State Variables
+    let isStreaming = false;
+    let mediaStream = null;
+    let captureIntervalTimer = null;
+    let currentFacingMode = 'environment'; // 'environment' (rear) or 'user' (front)
+    let sequenceCounter = Math.floor(Date.now() % 1000000);
+    let framesSent = 0;
+    let isUploading = false;
+    let recentTimestamps = [];
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    // 4. UI Helpers
+    function showError(msg) {
+      errorBanner.innerHTML = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    function clearError() {
+      errorBanner.style.display = 'none';
+      errorBanner.innerHTML = '';
+    }
+
+    function setStatus(state, text) {
+      statusPill.className = 'status-pill ' + state;
+      statusText.textContent = text;
+    }
+
+    fpsSlider.oninput = () => {
+      fpsVal.textContent = fpsSlider.value + ' FPS';
+      if (isStreaming) restartCaptureInterval();
+    };
+
+    qualitySlider.oninput = () => {
+      qualityVal.textContent = Math.round(qualitySlider.value * 100) + '%';
+    };
+
+    // 5. Secure Context Inspection
+    const isSecureContext = window.isSecureContext || window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const hasMediaDevices = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+
+    if (!isSecureContext || !hasMediaDevices) {
+      httpsAlertBox.style.display = 'block';
+      setStatus('ready', 'HTTP CONTEXT');
+      infoBanner.style.display = 'block';
+      infoBanner.innerHTML = '📷 <strong>Notice:</strong> Over HTTP, use <strong>SNAP & INGEST FRAME</strong> below, or tap the button above to switch to HTTPS for continuous streaming.';
+    } else {
+      setStatus('ready', 'READY (TAP START)');
+    }
+
+    btnSwitchToHttps.onclick = () => {
+      const securePort = '8443';
+      const httpsUrl = 'https://' + window.location.hostname + ':' + securePort + window.location.pathname + window.location.search;
+      window.location.href = httpsUrl;
+    };
+
+    // 6. Camera Lifecycle & Permission Acquisition
+    async function initCamera() {
+      clearError();
+
+      if (!hasMediaDevices) {
+        if (!isSecureContext) {
+          showError('🔒 <strong>Insecure Origin:</strong> Continuous camera stream requires HTTPS.<br>Please switch to port 8443 (HTTPS) or use SNAP & INGEST FRAME below.');
+        } else {
+          showError('⚠️ <code>navigator.mediaDevices.getUserMedia</code> is not available on this browser.');
+        }
+        return false;
+      }
+
+      // Stop existing tracks if switching cameras
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+
+      try {
+        const constraints = {
+          video: {
+            facingMode: { ideal: currentFacingMode },
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        };
+
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = mediaStream;
+        await video.play();
+
+        video.style.display = 'block';
+        previewImage.style.display = 'none';
+        emptyPrompt.style.display = 'none';
+        setStatus('ready', 'VIEWFINDER LIVE');
+        return true;
+      } catch (err) {
+        console.error('Camera acquisition error:', err);
+        const name = err.name || '';
+        const msg = err.message || '';
+
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          showError('⚠️ <strong>Camera Permission Blocked:</strong><br>Please tap the lock / site settings icon in your browser address bar and grant <strong>Camera</strong> access, then tap Retry.');
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          showError('❌ <strong>No Camera Found:</strong> No video input devices detected.');
+        } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+          showError('⚠️ <strong>Camera Hardware In Use:</strong> Another app is using the camera. Please close other camera apps and retry.');
+        } else if (name === 'OverconstrainedError') {
+          // Fallback to minimal constraint
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            video.srcObject = mediaStream;
+            await video.play();
+            video.style.display = 'block';
+            emptyPrompt.style.display = 'none';
+            setStatus('ready', 'VIEWFINDER LIVE');
+            return true;
+          } catch (fbErr) {
+            showError('⚠️ Resolution constraint failed: ' + fbErr.message);
+          }
+        } else if (name === 'SecurityError') {
+          showError('🔒 <strong>Security Error:</strong> Camera access blocked due to insecure context. Use HTTPS on port 8443.');
+        } else {
+          showError('⚠️ Camera error (' + name + '): ' + msg);
+        }
+        return false;
+      }
+    }
+
+    function stopCameraTracks() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      video.srcObject = null;
+    }
+
+    // 7. Camera Flip (Front / Rear)
+    switchCamBtn.onclick = async () => {
+      currentFacingMode = (currentFacingMode === 'environment') ? 'user' : 'environment';
+      cameraSnapInput.setAttribute('capture', currentFacingMode);
+
+      if (mediaStream || isStreaming) {
+        const wasStreaming = isStreaming;
+        if (wasStreaming) {
+          if (captureIntervalTimer) clearInterval(captureIntervalTimer);
+        }
+        const ok = await initCamera();
+        if (ok && wasStreaming) {
+          restartCaptureInterval();
+        }
+      }
+    };
+
+    // 8. Auto-Registration Helper
+    async function autoRegisterSource(sourceId) {
+      try {
+        await fetch('/sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source_id: sourceId,
+            type: 'camera',
+            owner: 'mobile-client',
+            permitted_purpose: 'smartphone live video stream acquisition',
+            expected_location: 'mobile-wifi',
+            enabled: true,
+            retention: 'test-only'
+          })
+        });
+      } catch (e) {
+        console.warn('Auto registration note:', e);
+      }
+    }
+
+    // 9. Frame Uploader to Module 1 Ingestion
+    async function uploadBase64Frame(dataUrl) {
+      if (isUploading) return false;
+      isUploading = true;
+      const t0 = performance.now();
+      sequenceCounter += 1;
+      const sourceId = sourceIdInput.value.trim() || 'phone-cam-01';
+      const capturedAt = new Date().toISOString();
+
+      try {
+        const payload = {
+          source_id: sourceId,
+          sequence: sequenceCounter,
+          captured_at: capturedAt,
+          image_base64: dataUrl,
+          filename: sourceId + '_' + sequenceCounter + '.jpg'
+        };
+
+        const resp = await fetch('/ingest/frame', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rtt = Math.round(performance.now() - t0);
+        hudRtt.textContent = rtt + 'ms';
+
+        if (resp.ok) {
+          framesSent += 1;
+          hudCount.textContent = framesSent;
+          setStatus('streaming', 'INGESTED #' + sequenceCounter);
+
+          const now = performance.now();
+          recentTimestamps.push(now);
+          recentTimestamps = recentTimestamps.filter(t => now - t < 3000);
+          const currentFps = (recentTimestamps.length / 3).toFixed(1);
+          hudFps.textContent = currentFps;
+          return true;
+        } else {
+          if (resp.status === 404) {
+            await autoRegisterSource(sourceId);
+          } else if (resp.status === 409) {
+            sequenceCounter += 50;
+          }
+          setStatus('reconnecting', 'SYNC (' + resp.status + ')');
+          return false;
+        }
+      } catch (networkErr) {
+        console.warn('Network upload error:', networkErr);
+        setStatus('error', 'NET RETRY');
+        showError('Network error uploading frame. Ensure smartphone is connected to the same Wi-Fi.');
+        return false;
+      } finally {
+        isUploading = false;
+      }
+    }
+
+    // 10. Continuous Capture Loop
+    async function captureAndSendVideoFrame() {
+      if (!isStreaming || isUploading || !video.videoWidth) return;
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const quality = parseFloat(qualitySlider.value);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      await uploadBase64Frame(dataUrl);
+    }
+
+    function restartCaptureInterval() {
+      if (captureIntervalTimer) clearInterval(captureIntervalTimer);
+      const targetFps = parseInt(fpsSlider.value) || 4;
+      const intervalMs = Math.round(1000 / targetFps);
+      captureIntervalTimer = setInterval(captureAndSendVideoFrame, intervalMs);
+    }
+
+    // 11. Stream Toggle Button Handler
+    streamToggleBtn.onclick = async () => {
+      if (!isStreaming) {
+        // Start streaming
+        const camReady = await initCamera();
+        if (!camReady) return;
+
+        isStreaming = true;
+        streamToggleBtn.className = 'btn-action btn-stop';
+        streamToggleBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+          </svg>
+          ⏹ STOP LIVE STREAMING
+        `;
+        setStatus('streaming', 'STREAM ACTIVE');
+        restartCaptureInterval();
+      } else {
+        // Stop streaming
+        isStreaming = false;
+        if (captureIntervalTimer) clearInterval(captureIntervalTimer);
+        stopCameraTracks();
+
+        streamToggleBtn.className = 'btn-action btn-start';
+        streamToggleBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          ▶ START LIVE STREAMING
+        `;
+        setStatus('standby', 'STREAM STOPPED');
+        emptyPrompt.style.display = 'flex';
+        video.style.display = 'none';
+        hudFps.textContent = '0.0';
+      }
+    };
+
+    // 12. Instant Native File Snap Handler (Fallback Mode)
+    snapPhotoBtn.onclick = () => {
+      cameraSnapInput.click();
+    };
+
+    cameraSnapInput.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      setStatus('streaming', 'PROCESSING...');
+      clearError();
+
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxDim = 960;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const quality = parseFloat(qualitySlider.value);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+          // Update Viewfinder
+          previewImage.src = dataUrl;
+          previewImage.style.display = 'block';
+          video.style.display = 'none';
+          emptyPrompt.style.display = 'none';
+
+          await uploadBase64Frame(dataUrl);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+      cameraSnapInput.value = '';
+    };
+
+    // If on a secure context on load, attempt to start viewfinder preview
+    if (isSecureContext && hasMediaDevices) {
+      initCamera().catch(() => {});
+    }
+  </script>
+</body>
+</html>

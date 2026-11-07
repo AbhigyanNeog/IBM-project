@@ -89,10 +89,13 @@ class UnitAIPipeline:
                 confidence=tr.confidence,
                 region=BoundingRegion(x=tr.x, y=tr.y, width=tr.width, height=tr.height),
                 position={"center_x": round(tr.center_x, 4), "center_y": round(tr.center_y, 4)},
-                velocity=round(tr.velocity, 4),
+                velocity=round(tr.velocity_mag, 4),
                 direction=round(tr.direction, 2),
                 track_history=tr.history,
                 observed_at=now_iso(),
+                attributes={
+                    "kinematics": tr.get_kinematics_dict(),
+                },
                 provenance={
                     "source_id": source_id,
                     "image_path": str(img_p),
@@ -202,10 +205,13 @@ class UnitAIPipeline:
                     confidence=tr.confidence,
                     region=BoundingRegion(x=tr.x, y=tr.y, width=tr.width, height=tr.height),
                     position={"center_x": round(tr.center_x, 4), "center_y": round(tr.center_y, 4)},
-                    velocity=round(tr.velocity, 4),
+                    velocity=round(tr.velocity_mag, 4),
                     direction=round(tr.direction, 2),
                     track_history=tr.history,
                     observed_at=frame_time,
+                    attributes={
+                        "kinematics": tr.get_kinematics_dict(),
+                    },
                     provenance={
                         "source_id": source_id,
                         "frame_idx": frame_idx,

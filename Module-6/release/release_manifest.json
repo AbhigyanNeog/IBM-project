@@ -202,8 +202,8 @@
     },
     {
       "path": "src/module6/gateway.py",
-      "sha256": "966cc614909bd0230601df06085f7838f6a214d0b08f41f9745d51ffca1ba8d3",
-      "size_bytes": 36784
+      "sha256": "7932f9d2aea6804adc54a8c67bbb666c74fde0ec012b954f9cc77faec32960e2",
+      "size_bytes": 38705
     },
     {
       "path": "src/module6/health.py",
@@ -261,7 +261,7 @@
       "size_bytes": 9401
     }
   ],
-  "created_at": "2026-10-30T09:45:06Z",
+  "created_at": "2026-11-02T06:06:39Z",
   "disclosures": {
     "container_image_signing": "NOT_PERFORMED (Upstream base image nats:2.10.22-alpine is referenced; no custom container image was built or signed in Module 6)",
     "key_management": "Private signing keys are held strictly in secure offline custody and are never committed to version control. The release public key is provided for independent signature verification."

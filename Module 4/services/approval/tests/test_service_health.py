@@ -26,11 +26,18 @@ class TestServiceHealth(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        # Load canonical Module 3 JSON schema
-        schema_path = Path("D:/IBM/IBM-project/Module-3/contracts/service_health.schema.json")
-        if not schema_path.exists():
-            # Fallback path if working from relative root
-            schema_path = Path(__file__).resolve().parents[4] / "IBM-project" / "Module-3" / "contracts" / "service_health.schema.json"
+        # Dynamically locate canonical Module 3 JSON schema relative to repository root
+        current_file = Path(__file__).resolve()
+        candidates = [
+            current_file.parents[4] / "Module-3" / "contracts" / "service_health.schema.json",
+            current_file.parents[3].parent / "Module-3" / "contracts" / "service_health.schema.json",
+            current_file.parents[4] / "IBM-project" / "Module-3" / "contracts" / "service_health.schema.json",
+        ]
+        schema_path = next((p for p in candidates if p.is_file()), None)
+        if schema_path is None:
+            raise FileNotFoundError(
+                f"Could not locate service_health.schema.json in candidates: {candidates}"
+            )
         with open(schema_path, "r", encoding="utf-8") as f:
             cls.canonical_schema = json.load(f)
 

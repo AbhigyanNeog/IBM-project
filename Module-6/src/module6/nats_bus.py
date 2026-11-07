@@ -249,9 +249,12 @@ class NatsBus:
                 if not is_valid:
                     err_msg = f"Received message on {subject} failed contract validation: {[str(e) for e in errors]}"
                     logger.error(err_msg)
-                    if manual_ack:
-                        await raw_msg.nak()
-                    raise ContractValidationError(err_msg, errors)
+                    # Non-recoverable contract violation: acknowledge to avoid poison-pill retry loops
+                    try:
+                        await raw_msg.ack()
+                    except Exception:
+                        pass
+                    return
 
             await callback(decoded, raw_msg)
             if not manual_ack:

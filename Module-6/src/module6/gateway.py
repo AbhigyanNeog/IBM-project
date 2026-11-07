@@ -74,12 +74,15 @@ def now_iso() -> str:
 class DecisionApprovalRequest(BaseModel):
     """Payload model for authenticated operator approval action."""
     recommendation_id: str = Field(..., description="ID of the recommendation being decided upon")
-    decision: str = Field(..., description="Decision action: APPROVED, REJECTED, or MODIFIED")
+    decision: str = Field(..., description="Decision action: APPROVED or REJECTED")
     operator_id: str = Field(..., description="Identity of authenticated operator (e.g. OP-01)")
     role: str = Field(..., description="Operator RBAC role (e.g. commander, operator, supervisor)")
-    rationale: str = Field(..., description="Operational justification for the decision")
-    evidence_hash: Optional[str] = Field(None, description="Cryptographic SHA-256 evidence hash")
-    modifications: Optional[Dict[str, Any]] = Field(None, description="Optional modifications if MODIFIED")
+    rationale: Optional[str] = Field(None, description="Operational justification for the decision")
+    reason: Optional[str] = Field(None, description="Operational justification alias")
+    evidence_hash: Optional[str] = Field(None, description="Cryptographic SHA-256 evidence hash of the recommendation")
+    decision_id: Optional[str] = Field(None, description="Client-generated unique decision ID")
+    signed_at: Optional[str] = Field(None, description="Client signing timestamp")
+    modifications: Optional[Dict[str, Any]] = Field(None, description="Deprecated: modifications are not supported in Phase 2D.1")
 
 
 class ApiGateway:
@@ -251,9 +254,10 @@ class ApiGateway:
                     callback=self._handle_nats_message,
                     validate_received=False,  # Evaluated explicitly inside handler
                     manual_ack=True,
+                    deliver_all=True,  # Hydrate existing stream events into gateway cache upon connection
                 )
                 self._subscriptions.append(sub)
-                logger.debug("Gateway subscribed to %s", subject)
+                logger.debug("Gateway subscribed to %s (deliver_all=True)", subject)
             except Exception as e:
                 logger.error("Failed to subscribe to %s: %s", subject, e)
 
@@ -312,8 +316,14 @@ class ApiGateway:
         if msg_type == MessageType.SERVICE_HEALTH.value:
             self.health_aggregator.process_message(envelope)
         elif msg_type == MessageType.DOMAIN_ALERT.value:
+            alert_id = (envelope.get("payload") or {}).get("alert_id")
+            if alert_id:
+                self.alerts = deque([a for a in self.alerts if (a.get("payload") or {}).get("alert_id") != alert_id], maxlen=200)
             self.alerts.appendleft(envelope)
         elif msg_type == MessageType.RECOMMENDATION.value:
+            rec_id = (envelope.get("payload") or {}).get("recommendation_id")
+            if rec_id:
+                self.recommendations = deque([r for r in self.recommendations if (r.get("payload") or {}).get("recommendation_id") != rec_id], maxlen=200)
             self.recommendations.appendleft(envelope)
         elif msg_type in (MessageType.APPROVAL_DECISION.value, MessageType.DECISION_STATUS.value):
             self.decisions.appendleft(envelope)
@@ -419,9 +429,25 @@ def create_app(gateway: Optional[ApiGateway] = None) -> FastAPI:
     )
 
     # CORS Configuration: allow local development and air-gapped web clients safely
+    cors_env = os.environ.get("GATEWAY_CORS_ORIGINS", "")
+    if cors_env:
+        cors_origins = [o.strip() for o in cors_env.split(",") if o.strip()]
+    else:
+        cors_origins = [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8005",
+            "http://127.0.0.1:8005",
+            "http://localhost:8080",
+            "http://127.0.0.1:8080",
+            "http://localhost:80",
+            "http://127.0.0.1:80",
+        ]
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=cors_origins,
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
         allow_credentials=True,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["*"],
@@ -721,45 +747,69 @@ def create_app(gateway: Optional[ApiGateway] = None) -> FastAPI:
         Strictly rejects unauthenticated or unauthorized decision attempts.
         """
         # 1. Authenticate Operator
-        effective_op_id = x_operator_id or req.operator_id
-        effective_role = x_role or req.role
+        effective_op_id = (x_operator_id or req.operator_id or "").strip()
+        raw_role = (x_role or req.role or "").strip().upper()
 
-        if not effective_op_id or not effective_role:
+        if not effective_op_id or not raw_role:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Authentication required: X-Operator-Id and X-Role headers (or valid credentials) must be supplied.",
             )
 
-        # 2. Check RBAC Authorization
-        allowed_roles = {"commander", "supervisor", "operator", "admin"}
-        if effective_role.lower() not in allowed_roles:
+        # 2. Check RBAC Authorization & Canonical Role Normalization
+        CANONICAL_ROLES: dict[str, str] = {
+            "COMMANDER": "COMMANDER",
+            "SUPERVISOR": "SUPERVISOR",
+            "OPERATOR": "AUTHORIZED_OPERATOR",
+            "AUTHORIZED_OPERATOR": "AUTHORIZED_OPERATOR",
+            "COMMAND_DIRECTOR": "COMMAND_DIRECTOR",
+            "DUTY_OFFICER": "DUTY_OFFICER",
+            "SECURITY_SUPERVISOR": "SECURITY_SUPERVISOR",
+        }
+        canonical_role = CANONICAL_ROLES.get(raw_role)
+        if not canonical_role:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Role '{effective_role}' is not authorized to submit operational approval decisions.",
+                detail=f"Role '{x_role or req.role}' is not authorized to submit operational approval decisions.",
             )
 
-        decision_upper = req.decision.upper()
-        if decision_upper not in ("APPROVED", "REJECTED", "MODIFIED"):
+        # 3. Decision Type Validation (Module 4 only supports APPROVED and REJECTED)
+        decision_upper = req.decision.strip().upper()
+        if decision_upper not in ("APPROVED", "REJECTED"):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid decision '{req.decision}'. Allowed values: APPROVED, REJECTED, MODIFIED.",
+                detail=f"Invalid decision '{req.decision}'. Allowed values: APPROVED, REJECTED.",
             )
 
-        # 3. Construct schema-valid ApprovalDecision envelope
+        # 4. Require Exact Non-Empty Evidence Hash
+        evidence_hash = (req.evidence_hash or "").strip()
+        if not evidence_hash:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="evidence_hash is required and cannot be empty.",
+            )
+
+        # 5. Construct schema-valid ApprovalDecision envelope
         iso_now = now_iso()
-        decision_id = f"dec-{uuid.uuid4().hex[:12]}"
+        decision_id = (req.decision_id or "").strip() or f"dec-{uuid.uuid4().hex[:12]}"
+        signed_at = (req.signed_at or "").strip() or iso_now
+        effective_reason = (req.rationale or req.reason or "").strip()
+        if not effective_reason:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="rationale or reason is required and cannot be empty.",
+            )
+
         decision_payload = {
             "decision_id": decision_id,
             "recommendation_id": req.recommendation_id,
-            "evidence_hash": req.evidence_hash or "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "evidence_hash": evidence_hash,
             "operator_id": effective_op_id,
-            "role": effective_role,
+            "role": canonical_role,
             "decision": decision_upper,
-            "reason": req.rationale,
-            "signed_at": iso_now,
+            "reason": effective_reason,
+            "signed_at": signed_at,
         }
-        if req.modifications:
-            decision_payload["modifications"] = req.modifications
 
         envelope = build_envelope(
             message_type=MessageType.APPROVAL_DECISION,
@@ -769,7 +819,7 @@ def create_app(gateway: Optional[ApiGateway] = None) -> FastAPI:
             validate=False,
         )
 
-        # 4. Strict Validation
+        # 6. Strict Validation
         is_valid, errors = validate_message(envelope, raise_on_error=False)
         if not is_valid:
             raise HTTPException(
@@ -777,7 +827,7 @@ def create_app(gateway: Optional[ApiGateway] = None) -> FastAPI:
                 detail=f"ApprovalDecision failed schema validation: {[str(e) for e in errors]}",
             )
 
-        # 5. Publish to NATS if connected, and ingest in gateway state
+        # 7. Publish to NATS if connected, and ingest in gateway state
         if gw.is_nats_connected and gw.bus is not None:
             try:
                 await gw.bus.publish(envelope)
@@ -793,8 +843,8 @@ def create_app(gateway: Optional[ApiGateway] = None) -> FastAPI:
         audit_entry = {
             "timestamp": iso_now,
             "type": "OPERATOR_DECISION",
-            "message": f"Operator {effective_op_id} ({effective_role}) executed {decision_upper} on {req.recommendation_id}",
-            "details": f"Rationale: {req.rationale}",
+            "message": f"Operator {effective_op_id} ({canonical_role}) executed {decision_upper} on {req.recommendation_id}",
+            "details": f"Rationale: {effective_reason}",
             "envelope_id": envelope["message_id"],
         }
         gw.audit_logs.appendleft(audit_entry)

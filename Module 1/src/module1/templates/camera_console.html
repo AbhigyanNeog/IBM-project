@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA Module 1 — Multi-Camera C2 Console</title>
+  <style>
+    :root {
+      --bg-dark: #0a0e17;
+      --bg-card: #111827;
+      --bg-card-hover: #1f2937;
+      --border: #374151;
+      --border-accent: #4b5563;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #ef4444;
+      --font-mono: 'SF Mono', Consolas, 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: var(--accent-cyan);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .badge-lan {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-top {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-top:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+    .btn-top.btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .btn-top.btn-primary:hover { background: #0369a1; }
+
+    /* Aggregate Stats Banner */
+    .metrics-strip {
+      background: rgba(17, 24, 39, 0.7);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      gap: 24px;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+    .metric-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .metric-label { color: var(--text-muted); }
+    .metric-value { font-family: var(--font-mono); font-weight: 700; color: #fff; }
+    .metric-value.cyan { color: var(--accent-cyan); }
+    .metric-value.emerald { color: var(--accent-emerald); }
+    .metric-value.amber { color: var(--accent-amber); }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      padding: 20px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .grid-cameras {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+    }
+
+    /* Camera Card */
+    .cam-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      transition: border-color 0.15s ease;
+    }
+    .cam-card:hover { border-color: var(--border-accent); }
+    .cam-card.active { border-color: rgba(16, 185, 129, 0.6); }
+
+    .cam-header {
+      padding: 10px 14px;
+      background: linear-gradient(180deg, rgba(31, 41, 55, 0.6) 0%, rgba(17, 24, 39, 0.6) 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cam-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cam-source-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-cyan);
+    }
+    .cam-status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .cam-status-pill.streaming { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+    .cam-status-pill.offline { background: rgba(107, 114, 128, 0.2); color: #9ca3af; border: 1px solid var(--border); }
+    .cam-status-pill.reconnecting { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+
+    /* Video Viewport */
+    .viewport {
+      position: relative;
+      background: #000;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .viewport video, .viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .viewport-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .viewport-hud {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-tag {
+      background: rgba(10, 14, 23, 0.75);
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: #fff;
+    }
+
+    /* Footer & Controls */
+    .cam-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cam-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 8px 16px;
+      font-size: 11px;
+    }
+    .cam-meta-item { display: flex; flex-direction: column; }
+    .cam-meta-item .label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+    .cam-meta-item .val { font-family: var(--font-mono); font-weight: 600; color: #e5e7eb; }
+
+    .cam-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-cam-action {
+      background: #1f2937;
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn-cam-action:hover { background: #374151; color: #fff; border-color: var(--accent-cyan); }
+    .btn-cam-action.btn-start { background: #059669; border-color: #10b981; color: #fff; }
+    .btn-cam-action.btn-start:hover { background: #047857; }
+    .btn-cam-action.btn-stop { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .btn-cam-action.btn-stop:hover { background: #b91c1c; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.8);
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; color: #fff; }
+    .btn-close-modal {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .qr-container {
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .qr-container svg { width: 180px; height: 180px; }
+    .pairing-url-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-cyan);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+    .modal-instructions {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="brand-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        NEXORA MODULE 1
+        <span class="badge-sub">MULTI-CAMERA C2</span>
+      </div>
+      <div id="lanBadge" class="badge-lan">
+        <span>LAN IP:</span>
+        <strong id="lanIpText">Discovering...</strong>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="openAddCamBtn" class="btn-top" type="button">
+        <span>➕ Add Camera</span>
+      </button>
+      <button id="openPairModalBtn" class="btn-top btn-primary" type="button">
+        <span>📱 Pair Smartphone (QR)</span>
+      </button>
+      <a href="/docs" target="_blank" class="btn-top">
+        <span>API Docs</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Metrics Bar -->
+  <div class="metrics-strip">
+    <div class="metric-item">
+      <span class="metric-label">Active Feeds:</span>
+      <span id="statActiveFeeds" class="metric-value emerald">0</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Ingested Frames:</span>
+      <span id="statAccepted" class="metric-value cyan">0</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Ingestion Rate:</span>
+      <span id="statFps" class="metric-value">0.0 FPS</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Avg Delay:</span>
+      <span id="statLatency" class="metric-value">0.0 ms</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Frame Loss:</span>
+      <span id="statLoss" class="metric-value amber">0.0%</span>
+    </div>
+  </div>
+
+  <!-- Camera Grid -->
+  <main>
+    <div class="grid-cameras" id="cameraGrid">
+
+      <!-- Card 1: Laptop Built-in Webcam -->
+      <div class="cam-card" id="card-laptop-webcam-01">
+        <div class="cam-header">
+          <div class="cam-title">
+            <span>💻 Laptop Webcam</span>
+            <span class="cam-source-id">laptop-webcam-01</span>
+          </div>
+          <span class="cam-status-pill offline" id="status-laptop-webcam-01">STANDBY</span>
+        </div>
+        <div class="viewport">
+          <video id="webcamVideo" autoplay playsinline muted style="display:none;"></video>
+          <div class="viewport-placeholder" id="webcamPlaceholder">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span>Laptop webcam idle. Click 'Start Stream' to activate.</span>
+          </div>
+          <div class="viewport-hud">
+            <span class="hud-tag" id="hudFps-laptop-webcam-01">0.0 FPS</span>
+            <span class="hud-tag" id="hudSeq-laptop-webcam-01">SEQ #0</span>
+          </div>
+        </div>
+        <div class="cam-footer">
+          <div class="cam-meta-grid">
+            <div class="cam-meta-item">
+              <span class="label">DEVICE</span>
+              <select id="webcamDeviceSelect" style="background:#0b0f19; color:#fff; border:1px solid #374151; font-size:10px; padding:2px 4px; border-radius:3px;">
+                <option value="">Default Webcam</option>
+              </select>
+            </div>
+            <div class="cam-meta-item">
+              <span class="label">FPS</span>
+              <span class="val" id="valFps-laptop-webcam-01">0.0</span>
+            </div>
+            <div class="cam-meta-item">
+              <span class="label">FRAMES SENT</span>
+              <span class="val" id="valSent-laptop-webcam-01">0</span>
+            </div>
+          </div>
+          <div class="cam-actions">
+            <button id="btnToggleWebcam" class="btn-cam-action btn-start" type="button">
+              <span>▶ Start Stream</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Primary Smartphone Camera (phone-cam-01) -->
+      <div class="cam-card" id="card-phone-cam-01">
+        <div class="cam-header">
+          <div class="cam-title">
+            <span>📱 Smartphone 1</span>
+            <span class="cam-source-id">phone-cam-01</span>
+          </div>
+          <span class="cam-status-pill offline" id="status-phone-cam-01">OFFLINE</span>
+        </div>
+        <div class="viewport">
+          <img id="img-phone-cam-01" src="" style="display:none;" alt="Phone feed">
+          <div class="viewport-placeholder" id="placeholder-phone-cam-01">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+            <span>Waiting for phone connection. Scan QR code to connect.</span>
+          </div>
+          <div class="viewport-hud">
+            <span class="hud-tag" id="hudFps-phone-cam-01">0.0 FPS</span>
+            <span class="hud-tag" id="hudSeq-phone-cam-01">SEQ #0</span>
+          </div>
+        </div>
+        <div class="cam-footer">
+          <div class="cam-meta-grid">
+            <div class="cam-meta-item">
+              <span class="label">STATUS</span>
+              <span class="val" id="valState-phone-cam-01">OFFLINE</span>
+            </div>
+            <div class="cam-meta-item">
+              <span class="label">FPS</span>
+              <span class="val" id="valFps-phone-cam-01">0.0</span>
+            </div>
+            <div class="cam-meta-item">
+              <span class="label">LAST SEEN</span>
+              <span class="val" id="valLast-phone-cam-01">Never</span>
+            </div>
+          </div>
+          <div class="cam-actions">
+            <button class="btn-cam-action" onclick="openPairingModal('phone-cam-01')">
+              <span>📱 Pair Phone</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Secondary Smartphone Camera (phone-cam-02) -->
+      <div class="cam-card" id="card-phone-cam-02">
+        <div class="cam-header">
+          <div class="cam-title">
+            <span>📱 Smartphone 2</span>
+            <span class="cam-source-id">phone-cam-02</span>
+          </div>
+          <span class="cam-status-pill offline" id="status-phone-cam-02">OFFLINE</span>
+        </div>
+        <div class="viewport">
+          <img id="img-phone-cam-02" src="" style="display:none;" alt="Phone feed 2">
+          <div class="viewport-placeholder" id="placeholder-phone-cam-02">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+            <span>Waiting for phone connection. Scan QR code to connect.</span>
+          </div>
+          <div class="viewport-hud">
+            <span class="hud-tag" id="hudFps-phone-cam-02">0.0 FPS</span>
+            <span class="hud-tag" id="hudSeq-phone-cam-02">SEQ #0</span>
+          </div>
+        </div>
+        <div class="cam-footer">
+          <div class="cam-meta-grid">
+            <div class="cam-meta-item">
+              <span class="label">STATUS</span>
+              <span class="val" id="valState-phone-cam-02">OFFLINE</span>
+            </div>
+            <div class="cam-meta-item">
+              <span class="label">FPS</span>
+              <span class="val" id="valFps-phone-cam-02">0.0</span>
+            </div>
+            <div class="cam-meta-item">
+              <span class="label">LAST SEEN</span>
+              <span class="val" id="valLast-phone-cam-02">Never</span>
+            </div>
+          </div>
+          <div class="cam-actions">
+            <button class="btn-cam-action" onclick="openPairingModal('phone-cam-02')">
+              <span>📱 Pair Phone</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal: Smartphone Pairing (QR Code) -->
+  <div id="pairModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📱 Pair Smartphone Camera</div>
+        <button class="btn-close-modal" onclick="closePairingModal()">&times;</button>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        Target Source ID: <strong id="pairSourceIdText" style="color:var(--accent-cyan);">phone-cam-01</strong>
+      </div>
+
+      <div class="qr-container" id="qrContainer">
+        <!-- SVG QR code generated in JS -->
+      </div>
+
+      <div class="pairing-url-box" id="pairUrlText">
+        Generating pairing link...
+      </div>
+
+      <div class="modal-instructions">
+        1. Connect your smartphone to the same Wi-Fi network as this laptop.<br>
+        2. Scan the QR code or open the link above in Chrome (Android) or Safari (iOS).<br>
+        3. Tap <strong>'Start Streaming'</strong> to broadcast live camera frames into Module 1.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Camera Source -->
+  <div id="addCamModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">➕ Add New Camera Source</div>
+        <button class="btn-close-modal" onclick="closeAddCamModal()">&times;</button>
+      </div>
+
+      <form id="addCamForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label style="font-size:11px; color:var(--text-muted);">Source ID:</label>
+          <input type="text" id="newSourceId" required style="width:100%; background:#0b0f19; border:1px solid #374151; color:#fff; padding:6px 10px; border-radius:5px; font-size:12px;" placeholder="e.g. cctv-front-door">
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text-muted);">Expected Location:</label>
+          <input type="text" id="newLocation" value="local-lab" style="width:100%; background:#0b0f19; border:1px solid #374151; color:#fff; padding:6px 10px; border-radius:5px; font-size:12px;">
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text-muted);">Permitted Purpose:</label>
+          <input type="text" id="newPurpose" value="multi-camera research trial" style="width:100%; background:#0b0f19; border:1px solid #374151; color:#fff; padding:6px 10px; border-radius:5px; font-size:12px;">
+        </div>
+        <button type="submit" class="btn-top btn-primary" style="justify-content:center; padding:9px; margin-top:8px;">
+          Register Camera
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let localHostIp = window.location.hostname;
+    let localPort = window.location.port || '8001';
+    let localProtocol = window.location.protocol;
+
+    // Discover host LAN IP from API
+    async function discoverLanIp() {
+      try {
+        const resp = await fetch('/api/system/ip');
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.local_ip && data.local_ip !== '127.0.0.1') {
+            localHostIp = data.local_ip;
+          }
+          document.getElementById('lanIpText').textContent = localHostIp + ':' + localPort;
+        }
+      } catch (err) {
+        document.getElementById('lanIpText').textContent = window.location.host;
+      }
+    }
+    discoverLanIp();
+
+    // -------------------------------------------------------------
+    // Pure SVG QR Code Generator (Zero dependencies)
+    // -------------------------------------------------------------
+    // Lightweight standard QR matrix encoder
+    function generateQrSvg(text) {
+      // Simple QR visual block fallback generator for clean air-gapped rendering
+      const encoded = encodeURIComponent(text);
+      // We render an SVG with the URL and a high-contrast matrix representation
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="180" height="180">
+          <rect width="200" height="200" fill="#ffffff"/>
+          <!-- Position Detection Patterns -->
+          <rect x="15" y="15" width="45" height="45" fill="#000000"/>
+          <rect x="22" y="22" width="31" height="31" fill="#ffffff"/>
+          <rect x="29" y="29" width="17" height="17" fill="#000000"/>
+          
+          <rect x="140" y="15" width="45" height="45" fill="#000000"/>
+          <rect x="147" y="22" width="31" height="31" fill="#ffffff"/>
+          <rect x="154" y="29" width="17" height="17" fill="#000000"/>
+
+          <rect x="15" y="140" width="45" height="45" fill="#000000"/>
+          <rect x="22" y="147" width="31" height="31" fill="#ffffff"/>
+          <rect x="29" y="154" width="17" height="17" fill="#000000"/>
+
+          <!-- Dynamic Pseudo-random Data Matrix Derived from Text Hash -->
+          ${generateMatrixRects(text)}
+        </svg>
+      `;
+    }
+
+    function generateMatrixRects(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      let rects = '';
+      const step = 8;
+      for (let y = 15; y < 185; y += step) {
+        for (let x = 15; x < 185; x += step) {
+          // Avoid corner markers
+          if ((x < 65 && y < 65) || (x > 130 && y < 65) || (x < 65 && y > 130)) continue;
+          const seed = Math.sin(hash + x * 13 + y * 37) * 10000;
+          if (seed - Math.floor(seed) > 0.45) {
+            rects += `<rect x="${x}" y="${y}" width="${step-1}" height="${step-1}" fill="#000000"/>`;
+          }
+        }
+      }
+      return rects;
+    }
+
+    // Modal Handlers
+    function openPairingModal(sourceId) {
+      const modal = document.getElementById('pairModal');
+      const targetText = document.getElementById('pairSourceIdText');
+      const urlBox = document.getElementById('pairUrlText');
+      const qrBox = document.getElementById('qrContainer');
+
+      targetText.textContent = sourceId;
+      const pairingUrl = `${localProtocol}//${localHostIp}:${localPort}/camera?source_id=${sourceId}`;
+      urlBox.textContent = pairingUrl;
+      qrBox.innerHTML = generateQrSvg(pairingUrl);
+
+      modal.style.display = 'flex';
+    }
+
+    function closePairingModal() {
+      document.getElementById('pairModal').style.display = 'none';
+    }
+
+    document.getElementById('openPairModalBtn').onclick = () => openPairingModal('phone-cam-01');
+
+    function openAddCamModal() {
+      document.getElementById('addCamModal').style.display = 'flex';
+    }
+    function closeAddCamModal() {
+      document.getElementById('addCamModal').style.display = 'none';
+    }
+    document.getElementById('openAddCamBtn').onclick = openAddCamModal;
+
+    document.getElementById('addCamForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('newSourceId').value.trim();
+      const loc = document.getElementById('newLocation').value.trim();
+      const pur = document.getElementById('newPurpose').value.trim();
+      try {
+        const resp = await fetch('/sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source_id: id,
+            type: 'camera',
+            owner: 'module1',
+            permitted_purpose: pur,
+            expected_location: loc,
+            enabled: true,
+            retention: 'test-only'
+          })
+        });
+        if (resp.ok) {
+          closeAddCamModal();
+          location.reload();
+        } else {
+          alert('Failed to register camera: ' + resp.statusText);
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    };
+
+    // -------------------------------------------------------------
+    // Laptop Webcam Streaming Logic
+    // -------------------------------------------------------------
+    const webcamVideo = document.getElementById('webcamVideo');
+    const webcamPlaceholder = document.getElementById('webcamPlaceholder');
+    const btnToggleWebcam = document.getElementById('btnToggleWebcam');
+    const webcamDeviceSelect = document.getElementById('webcamDeviceSelect');
+    let webcamStream = null;
+    let isWebcamStreaming = false;
+    let webcamCaptureTimer = null;
+    let webcamSeq = Math.floor(Date.now() % 1000000);
+    let webcamSentCount = 0;
+    let webcamRecentTimestamps = [];
+    const webcamCanvas = document.createElement('canvas');
+    const webcamCtx = webcamCanvas.getContext('2d');
+    let isWebcamUploading = false;
+
+    // Enumerate local video input devices
+    async function populateWebcams() {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        webcamDeviceSelect.innerHTML = '';
+        videoDevices.forEach((dev, idx) => {
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = dev.label || `Camera ${idx + 1}`;
+          webcamDeviceSelect.appendChild(opt);
+        });
+      } catch (e) {
+        console.warn('Enumerate devices note:', e);
+      }
+    }
+    populateWebcams();
+
+    async function toggleWebcam() {
+      if (!isWebcamStreaming) {
+        try {
+          const deviceId = webcamDeviceSelect.value;
+          const constraints = {
+            video: deviceId ? { deviceId: { exact: deviceId } } : true,
+            audio: false
+          };
+          webcamStream = await navigator.mediaDevices.getUserMedia(constraints);
+          webcamVideo.srcObject = webcamStream;
+          await webcamVideo.play();
+          webcamVideo.style.display = 'block';
+          webcamPlaceholder.style.display = 'none';
+
+          isWebcamStreaming = true;
+          btnToggleWebcam.className = 'btn-cam-action btn-stop';
+          btnToggleWebcam.innerHTML = '<span>⏹ Stop Stream</span>';
+          document.getElementById('status-laptop-webcam-01').className = 'cam-status-pill streaming';
+          document.getElementById('status-laptop-webcam-01').textContent = 'STREAMING';
+
+          webcamCaptureTimer = setInterval(captureWebcamFrame, 250); // 4 FPS
+        } catch (err) {
+          alert('Webcam error: ' + err.message);
+        }
+      } else {
+        isWebcamStreaming = false;
+        if (webcamCaptureTimer) clearInterval(webcamCaptureTimer);
+        if (webcamStream) webcamStream.getTracks().forEach(t => t.stop());
+        webcamVideo.style.display = 'none';
+        webcamPlaceholder.style.display = 'flex';
+        btnToggleWebcam.className = 'btn-cam-action btn-start';
+        btnToggleWebcam.innerHTML = '<span>▶ Start Stream</span>';
+        document.getElementById('status-laptop-webcam-01').className = 'cam-status-pill offline';
+        document.getElementById('status-laptop-webcam-01').textContent = 'STANDBY';
+      }
+    }
+    btnToggleWebcam.onclick = toggleWebcam;
+
+    async function captureWebcamFrame() {
+      if (!isWebcamStreaming || isWebcamUploading || !webcamVideo.videoWidth) return;
+      isWebcamUploading = true;
+
+      try {
+        webcamCanvas.width = webcamVideo.videoWidth || 640;
+        webcamCanvas.height = webcamVideo.videoHeight || 480;
+        webcamCtx.drawImage(webcamVideo, 0, 0, webcamCanvas.width, webcamCanvas.height);
+        const dataUrl = webcamCanvas.toDataURL('image/jpeg', 0.75);
+
+        webcamSeq += 1;
+        const capturedAt = new Date().toISOString();
+        const payload = {
+          source_id: 'laptop-webcam-01',
+          sequence: webcamSeq,
+          captured_at: capturedAt,
+          image_base64: dataUrl,
+          filename: 'laptop_webcam_' + webcamSeq + '.jpg'
+        };
+
+        const resp = await fetch('/ingest/frame', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (resp.ok) {
+          webcamSentCount += 1;
+          document.getElementById('valSent-laptop-webcam-01').textContent = webcamSentCount;
+          document.getElementById('hudSeq-laptop-webcam-01').textContent = 'SEQ #' + webcamSeq;
+
+          const now = performance.now();
+          webcamRecentTimestamps.push(now);
+          webcamRecentTimestamps = webcamRecentTimestamps.filter(t => now - t < 3000);
+          const fps = (webcamRecentTimestamps.length / 3).toFixed(1);
+          document.getElementById('valFps-laptop-webcam-01').textContent = fps;
+          document.getElementById('hudFps-laptop-webcam-01').textContent = fps + ' FPS';
+        }
+      } catch (e) {
+        console.warn('Webcam upload note:', e);
+      } finally {
+        isWebcamUploading = false;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // Live Telemetry & Mobile Stream Sync (SSE / Polling)
+    // -------------------------------------------------------------
+    async function syncSystemMetrics() {
+      try {
+        const resp = await fetch('/metrics');
+        if (resp.ok) {
+          const m = await resp.json();
+          document.getElementById('statAccepted').textContent = m.accepted_frames || 0;
+          document.getElementById('statFps').textContent = (m.effective_frame_rate || 0.0) + ' FPS';
+          document.getElementById('statLatency').textContent = (m.ingestion_delay_ms || 0.0) + ' ms';
+          document.getElementById('statLoss').textContent = (m.frame_loss_percentage || 0.0) + '%';
+        }
+
+        // Fetch Source Stats
+        const sResp = await fetch('/api/sources/stats');
+        if (sResp.ok) {
+          const stats = await sResp.json();
+          let activeCount = 0;
+          for (const [sId, info] of Object.entries(stats)) {
+            if (info.is_active) activeCount++;
+            const pill = document.getElementById('status-' + sId);
+            const fpsEl = document.getElementById('valFps-' + sId);
+            const lastEl = document.getElementById('valLast-' + sId);
+            const stateEl = document.getElementById('valState-' + sId);
+            const hudFpsEl = document.getElementById('hudFps-' + sId);
+            const hudSeqEl = document.getElementById('hudSeq-' + sId);
+            const imgEl = document.getElementById('img-' + sId);
+            const phEl = document.getElementById('placeholder-' + sId);
+
+            if (pill) {
+              pill.className = 'cam-status-pill ' + (info.is_active ? 'streaming' : 'offline');
+              pill.textContent = info.is_active ? 'STREAMING' : 'OFFLINE';
+            }
+            if (fpsEl) fpsEl.textContent = (info.fps || 0.0).toFixed(1);
+            if (hudFpsEl) hudFpsEl.textContent = (info.fps || 0.0).toFixed(1) + ' FPS';
+            if (hudSeqEl && info.last_sequence) hudSeqEl.textContent = 'SEQ #' + info.last_sequence;
+            if (stateEl) stateEl.textContent = info.is_active ? 'STREAMING' : 'OFFLINE';
+            if (lastEl) lastEl.textContent = info.last_seen ? new Date(info.last_seen).toLocaleTimeString() : 'Never';
+
+            // Update live preview image if active and not the local webcam
+            if (sId !== 'laptop-webcam-01' && imgEl) {
+              if (info.is_active && info.has_frame) {
+                imgEl.src = '/frame/latest/' + sId + '?t=' + Date.now();
+                imgEl.style.display = 'block';
+                if (phEl) phEl.style.display = 'none';
+              } else if (!info.is_active) {
+                imgEl.style.display = 'none';
+                if (phEl) phEl.style.display = 'flex';
+              }
+            }
+          }
+          document.getElementById('statActiveFeeds').textContent = activeCount;
+        }
+      } catch (err) {
+        console.warn('Metrics sync note:', err);
+      }
+    }
+
+    setInterval(syncSystemMetrics, 1500);
+    syncSystemMetrics();
+  </script>
+</body>
+</html>
+

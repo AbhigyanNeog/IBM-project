@@ -27,9 +27,14 @@ class AppConfig(BaseModel):
     contradiction_penalty_factor: float = float(os.getenv("CONTRADICTION_PENALTY", "0.45"))
     min_confidence_to_alert: float = float(os.getenv("MIN_CONFIDENCE_TO_ALERT", "0.35"))
 
-    # Alert Expiry & Lifecycle
-    alert_ttl_seconds: float = float(os.getenv("ALERT_TTL_SECONDS", "30.0"))
+    # Alert Expiry & Lifecycle (default: 3600s / 1 hour for operational review)
+    alert_ttl_seconds: float = float(os.getenv("ALERT_TTL_SECONDS", "3600.0"))
     stale_source_timeout_seconds: float = float(os.getenv("STALE_SOURCE_TIMEOUT_SEC", "10.0"))
+
+    # Stage 1 & 2: Kinematic Shadow-Mode Anomaly Pipeline Configuration (Disabled by default)
+    enable_shadow_anomaly_fusion: bool = os.getenv("ENABLE_SHADOW_ANOMALY_FUSION", "0").lower() in ("1", "true", "yes")
+    shadow_temporal_drift_seconds: float = float(os.getenv("SHADOW_TEMPORAL_DRIFT_SEC", "5.0"))
+    shadow_log_concise: bool = os.getenv("SHADOW_LOG_CONCISE", "1").lower() in ("1", "true", "yes")
 
     # Class-Specific Baseline Threat Priors (0.0 to 1.0)
     # Calibrated across VisDrone-DET/MOT, MOT17, and Lab Surveillance objects

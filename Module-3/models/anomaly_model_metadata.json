@@ -1,0 +1,152 @@
+{
+  "model_version": "v1.0.0-phase3",
+  "date_trained": "2026-11-05 05:36:44Z",
+  "dataset_mode": "real_video",
+  "dataset_provenance": "UCF-Crime Genuine Features (dim=4096, Real Video)",
+  "kinematic_model": {
+    "name": "KinematicTrajectoryTCN",
+    "in_dim": 12,
+    "hidden_dim": 32,
+    "parameters": 13569,
+    "final_metrics": {
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "fpr_at_90_recall": 0.0,
+      "total_evaluated_bags": 100,
+      "anomaly_bags": 50,
+      "normal_bags": 50
+    },
+    "onnx_file": "kinematic_anomaly_tcn.onnx",
+    "cpu_latency": {
+      "mean_latency_ms": 0.115,
+      "p95_latency_ms": 0.178,
+      "p99_latency_ms": 0.292,
+      "min_latency_ms": 0.086,
+      "meets_target_under_10ms": true
+    }
+  },
+  "video_model": {
+    "name": "TemporalAnomalyTCN",
+    "in_dim": 4096,
+    "hidden_dim": 64,
+    "parameters": 338945,
+    "onnx_file": "anomaly_tcn.onnx",
+    "cpu_latency": {
+      "mean_latency_ms": 0.348,
+      "p95_latency_ms": 0.536,
+      "p99_latency_ms": 0.585,
+      "min_latency_ms": 0.266,
+      "meets_target_under_10ms": true
+    },
+    "val_metrics": {
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "fpr_at_90_recall": 0.0,
+      "total_evaluated_bags": 2,
+      "anomaly_bags": 1,
+      "normal_bags": 1
+    },
+    "test_metrics": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.4167,
+      "fpr_at_90_recall": 1.0,
+      "total_evaluated_bags": 3,
+      "anomaly_bags": 2,
+      "normal_bags": 1
+    },
+    "dataset_compatibility": "UCF-Crime genuine 4096-dim features",
+    "status": "TRAINED_WITH_REAL_UCF_CRIME_DATA"
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9303,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.0491,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.9295,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.9943,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.9687,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.0941,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.0647,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.8901,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.0512,
+      "val_roc_auc": 0.0,
+      "val_pr_auc": 0.25
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.9841,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.1498,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.9174,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.9905,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.8394,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.9733,
+      "val_roc_auc": 1.0,
+      "val_pr_auc": 1.0
+    }
+  ]
+}

@@ -1,8 +1,26 @@
 import React from 'react';
-import { ShieldCheck, Wifi, WifiOff, RefreshCw, Radio, DownloadCloud } from 'lucide-react';
+import {
+  ShieldCheck,
+  Wifi,
+  WifiOff,
+  RefreshCw,
+  Radio,
+  DownloadCloud,
+  Globe,
+  Video,
+  Columns,
+} from 'lucide-react';
 import { useOperationalState } from '../../context/OperationalStateContext';
 
-export const StatusHeader: React.FC = () => {
+interface StatusHeaderProps {
+  activeView?: 'globe' | 'cameras' | 'split';
+  setActiveView?: (view: 'globe' | 'cameras' | 'split') => void;
+}
+
+export const StatusHeader: React.FC<StatusHeaderProps> = ({
+  activeView,
+  setActiveView,
+}) => {
   const {
     streamVersion,
     syncStatus,
@@ -24,23 +42,53 @@ export const StatusHeader: React.FC = () => {
     <header className="status-header">
       <div className="header-left">
         <div className="logo-badge">
-          <Radio size={20} className="pulse-icon" />
-          <h1>MODULE 5: SHARED OPERATIONAL PICTURE</h1>
+          <Radio size={18} className="pulse-icon text-cyan" />
+          <h1>HEV COMMAND SYSTEM</h1>
         </div>
-        <span className="subtitle">Air-Gapped God's Eye View & Operator Interface</span>
+        <span className="subtitle">Air-Gapped God's Eye C2</span>
       </div>
 
       <div className="header-center">
+        {/* View Mode Switching Controls (Integrated into Header) */}
+        {setActiveView && (
+          <div className="header-view-tabs" role="tablist" aria-label="Operational View Modes">
+            <button
+              className={`header-view-tab ${activeView === 'globe' ? 'active' : ''}`}
+              onClick={() => setActiveView('globe')}
+              title="Full 3D Tactical Globe (Cesium WGS-84)"
+            >
+              <Globe size={13} />
+              <span>3D Globe</span>
+            </button>
+            <button
+              className={`header-view-tab ${activeView === 'cameras' ? 'active' : ''}`}
+              onClick={() => setActiveView('cameras')}
+              title="Live Multi-Camera Feeds (Laptop Webcam & Phones)"
+            >
+              <Video size={13} />
+              <span>Live Cameras</span>
+            </button>
+            <button
+              className={`header-view-tab ${activeView === 'split' ? 'active' : ''}`}
+              onClick={() => setActiveView('split')}
+              title="Split Tactical View: 3D Globe + Live Cameras"
+            >
+              <Columns size={13} />
+              <span>Split Command</span>
+            </button>
+          </div>
+        )}
+
         <div className="telemetry-pill">
-          <span className="telemetry-label">STREAM VERSION:</span>
+          <span className="telemetry-label">STREAM:</span>
           <span className="telemetry-value font-mono">v{streamVersion}</span>
         </div>
 
         <div className="telemetry-pill">
-          <span className="telemetry-label">SYNC STATE:</span>
+          <span className="telemetry-label">SYNC:</span>
           <span className={`sync-indicator sync-${syncStatus.toLowerCase()}`}>
-            {syncStatus === 'SYNCHRONIZED' && <Wifi size={14} />}
-            {syncStatus !== 'SYNCHRONIZED' && <WifiOff size={14} />}
+            {syncStatus === 'SYNCHRONIZED' && <Wifi size={13} />}
+            {syncStatus !== 'SYNCHRONIZED' && <WifiOff size={13} />}
             {syncStatus}
           </span>
         </div>

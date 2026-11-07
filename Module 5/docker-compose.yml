@@ -44,6 +44,8 @@ services:
     build:
       context: ./operator-frontend
       dockerfile: Dockerfile
+      secrets:
+        - corporate-ca
     container_name: module5-frontend-prod
     restart: unless-stopped
     ports:
@@ -63,4 +65,8 @@ services:
 networks:
   module5-net:
     driver: bridge
+
+secrets:
+  corporate-ca:
+    environment: CORPORATE_CA
 

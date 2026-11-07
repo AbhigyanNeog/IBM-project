@@ -103,3 +103,33 @@ def test_query_endpoints(client):
     assert "events" in events_data
     assert isinstance(events_data["events"], list)
 
+
+def test_detect_live_frame_endpoint(client):
+    """Test real-time base64 frame inference with YOLOv8n & ByteTrack."""
+    import base64
+    import cv2
+    import numpy as np
+
+    img = np.zeros((128, 128, 3), dtype=np.uint8)
+    img[:, :] = (100, 100, 100)
+    ok, buf = cv2.imencode(".jpg", img)
+    assert ok
+    b64 = "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+
+    resp = client.post(
+        "/detect/frame",
+        json={
+            "source_id": "laptop-webcam-01",
+            "image_base64": b64,
+            "conf_threshold": 0.35,
+        }
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "success"
+    assert data["source_id"] == "laptop-webcam-01"
+    assert "inference_latency_ms" in data
+    assert "annotated_base64" in data
+    assert "model_id" in data
+
+

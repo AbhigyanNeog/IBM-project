@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional, Protocol, Sequence, Set
 
-from services.approval.audit import AuditEntry
+from services.approval.audit import AuditEntry, export_audit_ledger_to_jsonl
 from services.approval.contracts import (
     ApprovalDecision,
     DomainAlert,
@@ -106,6 +106,10 @@ class ApprovalStorageProtocol(Protocol):
 
     def get_last_audit_entry(self) -> Optional[AuditEntry]:
         """Retrieve the most recent audit entry in sequence order."""
+        ...
+
+    def export_audit_to_jsonl(self, output_path: str | Path) -> int:
+        """Export all audit entries to a JSONL file."""
         ...
 
     def record_invalidation(
@@ -222,6 +226,9 @@ class InMemoryApprovalStorage:
 
     def get_last_audit_entry(self) -> Optional[AuditEntry]:
         return self._audit_entries[-1] if self._audit_entries else None
+
+    def export_audit_to_jsonl(self, output_path: str | Path) -> int:
+        return export_audit_ledger_to_jsonl(self._audit_entries, output_path)
 
     def record_invalidation(
         self,
@@ -809,6 +816,10 @@ class SQLiteApprovalStorage:
     def get_last_audit_entry(self) -> Optional[AuditEntry]:
         entries = self.get_audit_entries()
         return entries[-1] if entries else None
+
+    def export_audit_to_jsonl(self, output_path: str | Path) -> int:
+        entries = self.get_audit_entries()
+        return export_audit_ledger_to_jsonl(entries, output_path)
 
     def record_invalidation(
         self,

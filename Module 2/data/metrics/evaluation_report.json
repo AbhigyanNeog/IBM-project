@@ -36,10 +36,10 @@
         "f1": 0.5128
       }
     },
-    "latency_p50_ms": 223.2,
-    "latency_p90_ms": 255.92,
-    "latency_p95_ms": 267.75,
-    "throughput_fps": 4.48,
+    "latency_p50_ms": 31.64,
+    "latency_p90_ms": 33.35,
+    "latency_p95_ms": 34.37,
+    "throughput_fps": 31.6,
     "device": "cpu",
     "model_id": "yolov8n:0.35:cpu",
     "model_hash": "sha256:f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"

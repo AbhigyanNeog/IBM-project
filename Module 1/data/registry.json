@@ -76,5 +76,44 @@
     "dataset_version": null,
     "dataset_split": null,
     "registration_timestamp": "2026-11-01T06:10:50.748961+00:00"
+  },
+  {
+    "source_id": "laptop-webcam-01",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "laptop built-in camera live acquisition",
+    "expected_location": "local-workstation",
+    "enabled": true,
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-03T10:44:13.492713+00:00"
+  },
+  {
+    "source_id": "phone-cam-01",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "primary smartphone camera live acquisition",
+    "expected_location": "field-mobile-01",
+    "enabled": true,
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-03T10:44:13.493412+00:00"
+  },
+  {
+    "source_id": "phone-cam-02",
+    "type": "camera",
+    "owner": "module1",
+    "permitted_purpose": "secondary smartphone camera live acquisition",
+    "expected_location": "field-mobile-02",
+    "enabled": true,
+    "retention": "test-only",
+    "dataset_name": null,
+    "dataset_version": null,
+    "dataset_split": null,
+    "registration_timestamp": "2026-11-03T10:44:13.493764+00:00"
   }
 ]

@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import List
 from pydantic import BaseModel, Field
 
-# Base repository root directory (c:\Users\ramya\Downloads\IBM-project)
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+# Base repository root directory (with container-safe fallback)
+_parents = Path(__file__).resolve().parents
+_REPO_ROOT = _parents[3] if len(_parents) > 3 else Path("/upstream")
 
 
 class Settings(BaseModel):
@@ -77,6 +78,9 @@ class Settings(BaseModel):
     )
     MODULE4_API_KEY: str = Field(
         default_factory=lambda: os.getenv("MODULE4_API_KEY", "")
+    )
+    GATEWAY_URL: str = Field(
+        default_factory=lambda: os.getenv("GATEWAY_URL", "http://gateway:8000" if os.path.exists("/.dockerenv") else "")
     )
     UPSTREAM_POLL_INTERVAL_SECONDS: float = Field(
         default_factory=lambda: float(os.getenv("UPSTREAM_POLL_INTERVAL_SECONDS", "10.0"))

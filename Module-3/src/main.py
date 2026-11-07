@@ -3,6 +3,8 @@ import json
 import logging
 import os
 import sys
+import uuid
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from typing import Dict, List, Optional
 from fastapi import FastAPI, HTTPException, status
@@ -86,9 +88,16 @@ async def try_connect_nats():
         js = nc.jetstream()
         logger.info(f"Connected to NATS bus at {config.nats_url}")
 
+        main_loop = asyncio.get_running_loop()
+
         # Set publisher callback
         def nats_publish(subject: str, data: dict):
-            asyncio.create_task(nc.publish(subject, json.dumps(data).encode("utf-8")))
+            payload_bytes = json.dumps(data).encode("utf-8")
+            try:
+                loop = asyncio.get_running_loop()
+                loop.create_task(nc.publish(subject, payload_bytes))
+            except RuntimeError:
+                asyncio.run_coroutine_threadsafe(nc.publish(subject, payload_bytes), main_loop)
 
         service.set_publisher(nats_publish)
 
@@ -96,21 +105,60 @@ async def try_connect_nats():
         async def unit_event_handler(msg):
             try:
                 data = json.loads(msg.data.decode())
-                env = CommonEnvelope(**data)
+                if "payload" in data and "message_type" in data:
+                    env = CommonEnvelope(**data)
+                else:
+                    corr = str(data.get("parent_frame_id") or data.get("event_id") or uuid.uuid4())
+                    env = CommonEnvelope(
+                        message_id=str(data.get("event_id") or uuid.uuid4()),
+                        message_type="UnitEvent",
+                        schema_version="1.0.0",
+                        run_id="run-live",
+                        producer="Module 2",
+                        produced_at=str(data.get("created_at") or data.get("timestamp") or datetime.now(timezone.utc).isoformat()),
+                        correlation_id=corr,
+                        causation_id=corr,
+                        payload=data,
+                    )
                 service.process_unit_event(env)
                 await msg.ack()
             except Exception as e:
                 logger.error(f"Error handling UnitEvent on NATS: {e}")
+                try:
+                    await msg.ack()
+                except Exception:
+                    pass
 
         # Subscribe to SourceHealth
         async def source_health_handler(msg):
             try:
                 data = json.loads(msg.data.decode())
-                env = CommonEnvelope(**data)
+                if "payload" in data and "message_type" in data:
+                    env = CommonEnvelope(**data)
+                else:
+                    raw_id = str(data.get("event_id") or uuid.uuid4())
+                    # Ensure reason is string
+                    if data.get("reason") is None:
+                        data["reason"] = ""
+                    env = CommonEnvelope(
+                        message_id=raw_id,
+                        message_type="SourceHealth",
+                        schema_version="1.0.0",
+                        run_id="run-live",
+                        producer="Module 1",
+                        produced_at=str(data.get("last_seen") or datetime.now(timezone.utc).isoformat()),
+                        correlation_id=raw_id,
+                        causation_id=raw_id,
+                        payload=data,
+                    )
                 service.process_source_health(env)
                 await msg.ack()
             except Exception as e:
                 logger.error(f"Error handling SourceHealth on NATS: {e}")
+                try:
+                    await msg.ack()
+                except Exception:
+                    pass
 
         await js.subscribe(config.unit_event_subject, cb=unit_event_handler, durable="domain_fusion_unit_sub")
         await js.subscribe(config.source_health_subject, cb=source_health_handler, durable="domain_fusion_health_sub")
@@ -158,6 +206,37 @@ def get_health():
     return service.get_service_health()
 
 
+@app.get("/shadow/metrics", tags=["Observability"])
+def get_shadow_metrics():
+    """
+    Returns isolated telemetry and diagnostic metrics for kinematic shadow-mode inference.
+    All metrics are isolated from baseline operational telemetry.
+    Labeled: EXPERIMENTAL / UNVALIDATED — SHADOW MODE.
+    """
+    return service.get_shadow_metrics()
+
+
+@app.get("/metrics", tags=["Observability"])
+def get_metrics():
+    """Compatibility alias returning shadow observability metrics."""
+    return service.get_shadow_metrics()
+
+
+@app.get("/shadow/evidence/latest", tags=["Observability"])
+def get_latest_shadow_evidence(track_id: Optional[str] = None, event_id: Optional[str] = None):
+    """Retrieves the latest structured shadow evidence record."""
+    ev = service.get_latest_shadow_evidence(track_id=track_id, event_id=event_id)
+    if not ev:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No shadow evidence available.")
+    return ev
+
+
+@app.get("/shadow/evidence/history", tags=["Observability"])
+def get_shadow_evidence_history(limit: int = 50):
+    """Retrieves recent structured shadow evidence history."""
+    return service.get_shadow_evidence_history(limit=limit)
+
+
 @app.get("/alerts", response_model=List[DomainAlertPayload], tags=["Alerts"])
 def get_alerts(status_filter: Optional[str] = None):
     """Returns active or historical domain alerts."""
@@ -176,13 +255,13 @@ def get_alert_by_id(alert_id: str):
 
 
 @app.post("/events/unit", response_model=Optional[DomainAlertPayload], tags=["Ingestion"])
-def ingest_unit_event(envelope: CommonEnvelope):
+async def ingest_unit_event(envelope: CommonEnvelope):
     """Ingests a UnitEvent, runs fusion and risk scoring, and returns generated DomainAlert."""
     return service.process_unit_event(envelope)
 
 
 @app.post("/events/source-health", response_model=List[DomainAlertPayload], tags=["Ingestion"])
-def ingest_source_health(envelope: CommonEnvelope):
+async def ingest_source_health(envelope: CommonEnvelope):
     """Ingests a SourceHealth update and triggers alert downgrading if required."""
     return service.process_source_health(envelope)
 
@@ -252,6 +331,70 @@ def replay_visdrone_fixture(num_frames: int = 10):
         zone="OSM_MILITARY_RESTRICTED"
     )
     return service.ingest_dataset_batch(events)
+
+
+# --- PHOTOGRAMMETRIC CAMERA CALIBRATION & GEOLOCALIZATION ENDPOINTS ---
+
+@app.get("/cameras/calibrations", tags=["Geolocalization"])
+def list_camera_calibrations():
+    """Returns all currently registered camera calibrations and optical georeferences."""
+    cameras = service.camera_registry.list_all()
+    return {
+        "count": len(cameras),
+        "calibrations": [c.to_dict() for c in cameras]
+    }
+
+
+@app.get("/cameras/calibrations/{source_id}", tags=["Geolocalization"])
+def get_camera_calibration(source_id: str):
+    """Retrieves physical camera calibration for a specific camera source."""
+    cal = service.camera_registry.get(source_id)
+    if not cal:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Camera calibration for '{source_id}' not found."
+        )
+    return cal.to_dict()
+
+
+@app.post("/cameras/calibrations", tags=["Geolocalization"])
+def register_camera_calibration(calibration_data: dict):
+    """Registers or updates physical calibration parameters for a camera."""
+    try:
+        cal = service.camera_registry.register_dict(calibration_data, persist=True)
+        return {
+            "status": "success",
+            "message": f"Camera '{cal.source_id}' successfully calibrated.",
+            "calibration": cal.to_dict()
+        }
+    except Exception as ex:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid calibration parameters: {ex}"
+        )
+
+
+@app.post("/geolocalize", tags=["Geolocalization"])
+def geolocalize_detection(payload: dict):
+    """
+    Direct photogrammetric localization endpoint:
+    Converts normalized bounding box and camera metadata to estimated WGS-84 coordinates.
+    """
+    source_id = str(payload.get("source_id", ""))
+    bbox = payload.get("bbox", {})
+    dynamic_pose = payload.get("dynamic_pose")
+    timestamp = payload.get("timestamp")
+
+    if not source_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="source_id is required")
+
+    result = service.localization_engine.localize_bounding_box(
+        source_id=source_id,
+        bbox=bbox,
+        dynamic_pose=dynamic_pose,
+        timestamp=timestamp
+    )
+    return result.to_dict()
 
 
 def start_server():
